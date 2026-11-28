@@ -98,6 +98,12 @@ foreign-guild, text and inaccessible channels are excluded. Success dismisses th
 sheet; failures retain it with feedback. This follows the existing store flow and
 the [member move contract](https://docs.discord.com/developers/resources/guild#modify-guild-member).
 
+Disconnect uses the existing null-serializing transport so the same member PATCH
+sends `channel_id: null` instead of an empty object. It rechecks voice membership
+and MOVE_MEMBERS permission, dismisses only on success and reports failures.
+The user-sheet and real HTTP serialization suites cover these paths; a permitted
+disconnect still needs verification in a live guild call on a dedicated device.
+
 All 53 selected JVM tests, app/test Kotlin/Java compilation, resource linking and
 app/SDK Android compatibility lint pass. Voice fixtures initialize the existing
 test store graph and explicitly control main/ringing schedulers, so these tests

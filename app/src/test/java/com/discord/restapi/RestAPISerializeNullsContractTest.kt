@@ -41,6 +41,19 @@ class RestAPISerializeNullsContractTest {
     }
 
     @Test
+    fun `voice disconnect sends an explicit null channel through the shared transport`() {
+        RestAPI.install(RestAPIBuilder(server.url("/api/").toString(), CookieJar.NO_COOKIES), emptyList())
+        server.enqueue(MockResponse().setResponseCode(204))
+        RestAPI.apiSerializeNulls.disconnectGuildMember(10L, 42L, RestAPIParams.GuildMemberDisconnect())
+            .toBlocking().first()
+        val request = server.takeRequest()
+        assertEquals("PATCH", request.method)
+        assertEquals("/api/v9/guilds/10/members/42", request.path)
+        assertEquals("{\"channel_id\":null}", request.body.readUtf8())
+        org.junit.Assert.assertNotNull(request.getHeader("X-Super-Properties"))
+    }
+
+    @Test
     fun `friend request sends personalized note`() {
         RestAPI.install(
             RestAPIBuilder(server.url("/api/").toString(), CookieJar.NO_COOKIES),

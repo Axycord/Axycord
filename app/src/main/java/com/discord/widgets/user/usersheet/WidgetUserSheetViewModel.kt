@@ -708,11 +708,22 @@ class WidgetUserSheetViewModel(
     /** Kicks the user out of the voice channel by clearing their channel assignment. */
     @JvmOverloads
     fun disconnectUser(channel: Channel? = null) {
-        val guildId = (channel ?: storeState?.channel)?.guildId?.takeIf { it != 0L } ?: return
-        restAPI.api.disconnectGuildMember(guildId, userId, RestAPIParams.GuildMemberDisconnect())
+        val guildId = (channel ?: storeState?.channel)?.guildId?.takeIf { it != 0L }
+            ?: storeState?.guild?.id ?: this.guildId ?: return
+        val voiceState = storeState?.currentChannelVoiceStates?.get(userId)
+        if (voiceState == null || voiceState.guildId != guildId || voiceState.channelId == null ||
+            !PermissionUtils.can(Permission.MOVE_MEMBERS, getVoiceMovePermissions()[voiceState.channelId])) {
+            eventSubject.onNext(Event.ShowToast(R.string.channel_locked))
+            return
+        }
+        restAPI.apiSerializeNulls.disconnectGuildMember(guildId, userId, RestAPIParams.GuildMemberDisconnect())
             .restSubscribeOn()
             .ui(this)
-            .appSubscribe(WidgetUserSheetViewModel::class.java) { }
+            .appSubscribe(
+                errorClass = WidgetUserSheetViewModel::class.java,
+                errorHandler = { eventSubject.onNext(Event.ShowToast(R.string.error_occurred_try_again)) },
+                onCompleted = { eventSubject.onNext(Event.DismissSheet) },
+            ) { }
     }
 
     private fun patchGuildMember(request: (Long) -> Observable<Void>) = withGuild { guildId ->

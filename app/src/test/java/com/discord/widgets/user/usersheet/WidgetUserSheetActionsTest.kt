@@ -334,6 +334,40 @@ class WidgetUserSheetActionsTest {
 
     private fun moveState() = stageStoreState().copy(currentChannelVoiceStates = mapOf(USER_ID to voiceState(USER_ID)))
 
+    @Test
+    fun `disconnect uses the null client and dismisses only after success`() {
+        var request: Pair<Long, Long>? = null
+        val normal = Proxy.newProxyInstance(RestAPIInterface::class.java.classLoader, arrayOf(RestAPIInterface::class.java)) { _, _, _ ->
+            throw AssertionError("Disconnect must use the null-serializing client")
+        } as RestAPIInterface
+        val nulls = Proxy.newProxyInstance(RestAPIInterface::class.java.classLoader, arrayOf(RestAPIInterface::class.java)) { _, method, args ->
+            check(method.name == "disconnectGuildMember")
+            request = (args[0] as Long) to (args[1] as Long)
+            Observable.empty<Void>()
+        } as RestAPIInterface
+        RestAPI.install(normal, nulls)
+        val model = moveViewModel(stageChannel().copy(id = STAGE_ID + 1))
+        val events = mutableListOf<WidgetUserSheetViewModel.Event>()
+        model.observeEvents().subscribe(events::add)
+        model.disconnectUser()
+        assertEquals(GUILD_ID to USER_ID, request)
+        assertEquals(listOf(WidgetUserSheetViewModel.Event.DismissSheet), events)
+    }
+
+    @Test
+    fun `disconnect rejects absent voice membership and lost move permission`() {
+        val model = stageViewModel(states = Observable.just(moveState()), movePermissions = { emptyMap() })
+        val events = mutableListOf<WidgetUserSheetViewModel.Event>()
+        model.observeEvents().subscribe(events::add)
+        model.disconnectUser()
+        assertEquals(listOf(WidgetUserSheetViewModel.Event.ShowToast(R.string.channel_locked)), events)
+        val disconnected = stageViewModel()
+        disconnected.observeEvents().subscribe(events::add)
+        disconnected.disconnectUser()
+        assertEquals(2, events.size)
+        assertFalse(events.contains(WidgetUserSheetViewModel.Event.DismissSheet))
+    }
+
     private fun moveViewModel(
         target: Channel,
         states: Observable<WidgetUserSheetViewModel.StoreState?> = Observable.just(moveState()),
