@@ -136,6 +136,21 @@ locked-screen playback, audio routes/focus, account changes and popup positionin
 `player/VoiceMessagePlaybackService.kt`, `player/VoiceMessageMiniPlayer.kt` and
 `widgets/chat/list/VoiceMessageView.kt` under `app/src/main/java/com/discord/`.
 
+### Private-call participant avatars
+
+DM/group calls resolve recipient IDs and connected user IDs through the observable
+user store, retaining embedded recipients only as a fallback. Missing user objects
+can hydrate later; name/avatar updates refresh the same call card without a
+channel reload. Self is not duplicated. Call rows read the published participant
+store directly, removing the silent empty-source seam, and use generated bindings.
+The identified gap is in participant data, not Appearance theme settings.
+The two new participant regressions and all 25 voice-store tests pass, along with
+app/test compilation and resource linking.
+Dedicated-device comparison of an active DM/group call remains open at
+`stores/StoreVoiceParticipants.kt` and
+`widgets/chat/list/adapter/WidgetChatListAdapterItemCallMessage.kt` under
+`app/src/main/java/com/discord/`, against live CALL_CREATE/VOICE_STATE_UPDATE data.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency

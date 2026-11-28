@@ -123,7 +123,6 @@ import com.discord.utilities.fcm.PushDeviceSync
 import com.discord.utilities.feature.DmListCustomization
 import com.discord.widgets.settings.NotificationStore
 import com.discord.widgets.phone.PhoneCountryCodes
-import com.discord.widgets.chat.list.adapter.WidgetChatListAdapterItemCallMessage
 import com.discord.widgets.chat.input.ChatInputGuardActions
 import com.discord.widgets.chat.input.ChatInputStoreBindings
 import com.discord.widgets.chat.input.WidgetChatInput
@@ -1871,7 +1870,6 @@ class StoreStream private constructor(
         messageAck.init(channelsSelected.observeResolvedSelectedChannel(), chat, messagesLoader)
         stageChannelSelfPresence.init()
         NotificationStore.resolver = { notifications }
-        WidgetChatListAdapterItemCallMessage.voiceParticipants = { channelId -> voiceParticipants.get(channelId) }
 
         // The voice-channel selection is a store output, not a gateway event, so it is fanned out
         // here rather than from `initGatewaySocketListeners`.

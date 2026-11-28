@@ -4,18 +4,19 @@ import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
+import com.discord.databinding.WidgetChatListAdapterItemCallBinding
+import com.discord.databinding.WidgetCollapsedVoiceUserListItemBinding
 import com.discord.i18n.i18nFormat
 import com.discord.models.message.Message
 import com.discord.models.user.CoreUser
 import com.discord.stores.StoreVoiceParticipants
+import com.discord.stores.StoreStream
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.images.MGImages
 import com.discord.utilities.rx.appSubscribe
@@ -27,7 +28,6 @@ import com.discord.widgets.channels.list.items.CollapsedUser
 import com.discord.widgets.chat.list.FragmentLifecycleListener
 import com.discord.widgets.chat.list.entries.ChatListEntry
 import com.discord.widgets.chat.list.entries.MessageEntry
-import com.discord.views.VitoImageView
 import rx.Observable
 import rx.Subscription
 import java.util.concurrent.TimeUnit
@@ -45,15 +45,7 @@ class WidgetChatListAdapterItemCallMessage(
     adapter: WidgetChatListAdapter,
 ) : WidgetChatListItem(R.layout.widget_chat_list_adapter_item_call, adapter), FragmentLifecycleListener {
 
-    private val icon: ImageView = itemView.findViewById(R.id.chat_list_adapter_item_call_icon)
-    private val title: TextView = itemView.findViewById(R.id.chat_list_adapter_item_call_title)
-    private val subtitle: TextView = itemView.findViewById(R.id.chat_list_adapter_item_call_subtitle)
-    private val unjoinedOngoingSubtitle: View =
-        itemView.findViewById(R.id.chat_list_adapter_item_call_unjoined_ongoing_subtitle)
-    private val unjoinedCallDuration: TextView =
-        itemView.findViewById(R.id.chat_list_adapter_item_unjoined_call_duration)
-    private val participants: RecyclerView =
-        itemView.findViewById(R.id.chat_list_adapter_item_call_participants)
+    private val binding = WidgetChatListAdapterItemCallBinding.bind(itemView)
 
     private val participantsAdapter = ParticipantsAdapter()
     private var chatListEntry: ChatListEntry? = null
@@ -61,10 +53,10 @@ class WidgetChatListAdapterItemCallMessage(
     private var ongoingCallDurationSubscription: Subscription? = null
 
     init {
-        participants.layoutManager =
-            LinearLayoutManager(participants.context, RecyclerView.HORIZONTAL, false)
-        participants.adapter = participantsAdapter
-        participants.setHasFixedSize(false)
+        binding.chatListAdapterItemCallParticipants.layoutManager =
+            LinearLayoutManager(itemView.context, RecyclerView.HORIZONTAL, false)
+        binding.chatListAdapterItemCallParticipants.adapter = participantsAdapter
+        binding.chatListAdapterItemCallParticipants.setHasFixedSize(false)
         itemView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = resetCurrentChatListEntry()
             override fun onViewDetachedFromWindow(v: View) = clearSubscriptions()
@@ -88,7 +80,7 @@ class WidgetChatListAdapterItemCallMessage(
         chatListEntry = data
         val messageEntry = data as MessageEntry
         clearSubscriptions()
-        voiceParticipants(messageEntry.message.channelId)
+        StoreStream.getVoiceParticipants().get(messageEntry.message.channelId)
             .map { State(it, messageEntry) }
             .computationLatest()
             .ui()
@@ -110,8 +102,8 @@ class WidgetChatListAdapterItemCallMessage(
         val author = message.author ?: return
 
         configureSubtitle(state.messageEntry, callStatus)
-        icon.setImageDrawable(getCallDrawable(callStatus))
-        title.setText(getTitleString(callStatus))
+        binding.chatListAdapterItemCallIcon.setImageDrawable(getCallDrawable(callStatus))
+        binding.chatListAdapterItemCallTitle.setText(getTitleString(callStatus))
         itemView.setOnClickListener {
             adapter.eventHandler.onCallMessageClicked(message.channelId, callStatus)
         }
@@ -148,8 +140,8 @@ class WidgetChatListAdapterItemCallMessage(
         // While the call is running and the viewer is not in it, the duration lives in its own row
         // beside a "join" prompt rather than as the plain subtitle.
         val isUnjoinedOngoing = callStatus == CallStatus.ACTIVE_UNJOINED
-        unjoinedOngoingSubtitle.visibility = if (isUnjoinedOngoing) View.VISIBLE else View.GONE
-        subtitle.visibility = if (isUnjoinedOngoing) View.GONE else View.VISIBLE
+        binding.chatListAdapterItemCallUnjoinedOngoingSubtitle.visibility = if (isUnjoinedOngoing) View.VISIBLE else View.GONE
+        binding.chatListAdapterItemCallSubtitle.visibility = if (isUnjoinedOngoing) View.GONE else View.VISIBLE
 
         when (callStatus) {
             CallStatus.ACTIVE_UNJOINED, CallStatus.ACTIVE_JOINED -> {
@@ -160,16 +152,16 @@ class WidgetChatListAdapterItemCallMessage(
                     val elapsed = TimeUtils
                         .toFriendlyString(startedAtMs, adapter.clock.currentTimeMillis())
                         .toString()
-                    subtitle.text = elapsed
-                    unjoinedCallDuration.text = elapsed
+                    binding.chatListAdapterItemCallSubtitle.text = elapsed
+                    binding.chatListAdapterItemUnjoinedCallDuration.text = elapsed
                     // Digits are not the same width as colons, so the row would jitter every second
                     // without a floor computed from the string that is about to be shown.
-                    unjoinedCallDuration.minWidth =
-                        unjoinedCallDuration.paddingStart + minWidthPxForTime(elapsed)
+                    binding.chatListAdapterItemUnjoinedCallDuration.minWidth =
+                        binding.chatListAdapterItemUnjoinedCallDuration.paddingStart + minWidthPxForTime(elapsed)
                 }
             }
             CallStatus.INACTIVE_JOINED, CallStatus.INACTIVE_UNJOINED -> {
-                subtitle.text = subtitle.i18nFormat(
+                binding.chatListAdapterItemCallSubtitle.text = binding.chatListAdapterItemCallSubtitle.i18nFormat(
                     R.string.call_ended_description,
                     "duration" to TimeUtils.toFriendlyStringSimple(message.getCallDuration()),
                     "timestamp" to TimeUtils
@@ -250,28 +242,25 @@ class WidgetChatListAdapterItemCallMessage(
         override fun getItemCount() = users.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ParticipantViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.widget_collapsed_voice_user_list_item, parent, false),
+            WidgetCollapsedVoiceUserListItemBinding.inflate(LayoutInflater.from(parent.context), parent, false),
         )
 
         override fun onBindViewHolder(holder: ParticipantViewHolder, position: Int) =
             holder.bind(users[position])
     }
 
-    private class ParticipantViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val avatar: VitoImageView = itemView.findViewById(R.id.widget_collapsed_user_imageview)
+    private class ParticipantViewHolder(private val binding: WidgetCollapsedVoiceUserListItemBinding) : RecyclerView.ViewHolder(binding.root) {
         private val avatarChangeDetector = MGImages.DistinctChangeDetector()
-        private val count: TextView = itemView.findViewById(R.id.widget_collapsed_user_count)
 
         fun bind(item: CollapsedUser) {
             if (item.emptySlot) {
-                avatar.visibility = View.INVISIBLE
-                count.visibility = View.VISIBLE
-                count.text = "+${item.extraCount}"
+                binding.widgetCollapsedUserImageview.visibility = View.INVISIBLE
+                binding.widgetCollapsedUserCount.visibility = View.VISIBLE
+                binding.widgetCollapsedUserCount.text = "+${item.extraCount}"
             } else {
-                avatar.visibility = View.VISIBLE
-                count.visibility = View.GONE
-                IconUtils.setIcon(avatar, item.user, R.dimen.avatar_size_medium, changeDetector = avatarChangeDetector)
+                binding.widgetCollapsedUserImageview.visibility = View.VISIBLE
+                binding.widgetCollapsedUserCount.visibility = View.GONE
+                IconUtils.setIcon(binding.widgetCollapsedUserImageview, item.user, R.dimen.avatar_size_medium, changeDetector = avatarChangeDetector)
             }
         }
     }
@@ -280,15 +269,6 @@ class WidgetChatListAdapterItemCallMessage(
         /** The pile shows at most three faces before collapsing the rest into a "+N" bubble. */
         private const val MAX_USERS_SHOWN: Int = 3
 
-        /**
-         * Who is in the call. Reconstruction seam: `StoreVoiceParticipants` exists but is not
-         * published by `StoreStream`, so until something installs a real source every call card
-         * renders as if nobody were connected — which is also the correct rendering for a call that
-         * has already ended. See `docs/parity-audit/followups.md`.
-         */
-        @JvmStatic
-        var voiceParticipants: (Long) -> Observable<Map<Long, StoreVoiceParticipants.VoiceUser>> =
-            { Observable.just(emptyMap()) }
     }
 }
 

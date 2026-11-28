@@ -183,8 +183,9 @@ class StoreVoiceParticipants(
         channel: Channel,
         voiceStates: Map<Long, VoiceState>,
     ): Observable<Collection<User>> = when {
-        channel.isPrivate ->
-            Observable.just<Collection<User>>(channel.recipients.orEmpty().map { CoreUser(it) })
+        channel.isPrivate -> usersStore.observeMeId().switchMap { meId ->
+            observePrivateCallUsers(channel, voiceStates.keys, meId) { ids -> usersStore.observeUsers(ids, fetchMissing = true) }
+        }
         channel.isGuildVocal -> usersStore.observeMeId().switchMap { meId ->
             guildsStore.observeComputed(channel.guildId)
                 .map { members -> members.keys }
@@ -268,6 +269,20 @@ class StoreVoiceParticipants(
     fun selectParticipant(userId: Long?) = selectedParticipantSubject.onNext(userId)
 
     companion object {
+        /** READY can carry recipient IDs before user objects; resolve and refresh them from the user store. */
+        internal fun observePrivateCallUsers(
+            channel: Channel,
+            connectedUserIds: Collection<Long>,
+            meId: Long,
+            observeUsers: (Collection<Long>) -> Observable<Map<Long, User>>,
+        ): Observable<Collection<User>> {
+            val fallback = channel.recipients.orEmpty().associateBy { it.id }
+            val ids = (channel.recipientIds.orEmpty() + fallback.keys + connectedUserIds).distinct().filter { it != meId }
+            return observeUsers(ids).map { users ->
+                ids.mapNotNull { id -> users[id] ?: fallback[id]?.let(::CoreUser) }
+            }
+        }
+
         /** The reference seeds the subject with `0L`, which no user id can collide with. */
         const val NO_SELECTED_PARTICIPANT = 0L
 
