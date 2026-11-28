@@ -114,6 +114,28 @@ check for volume/mute, reconnect restoration and permitted/rejected moves,
 against the existing UI/native flow. This slice is published in 2.0; release
 artifact verification is recorded below.
 
+### Persistent voice-message playback
+
+Voice notes use one unexported media-playback foreground service. Chat/forwarded
+rows subscribe to its session and release only their UI subscriptions on recycle
+or pause. Switching notes releases the previous player; completion, decoding
+failure, logout/account changes, task removal and two minutes paused release the
+session. ExoPlayer handles media audio focus, unplugged headphones and wake mode.
+
+A themed in-app mini player overlays the activity above navigation/input instead
+of remeasuring chat rows. It provides pause/resume, seek, speed and stop; keyboard
+and system-bar insets reposition it. Android MediaSession/notification controls
+address the same player. New background playback follows the
+[Android media-service requirements](https://developer.android.com/media/implement/playback-app).
+Four session regression tests and four existing player-configuration tests pass,
+including UI detachment/rebinding, replacement cleanup, seek/speed boundaries,
+completion and decoding failures.
+App/test compilation, resource linking and Android compatibility lint pass.
+Dedicated-device verification remains open for scroll/rebind, switching DMs,
+locked-screen playback, audio routes/focus, account changes and popup positioning:
+`player/VoiceMessagePlaybackService.kt`, `player/VoiceMessageMiniPlayer.kt` and
+`widgets/chat/list/VoiceMessageView.kt` under `app/src/main/java/com/discord/`.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency

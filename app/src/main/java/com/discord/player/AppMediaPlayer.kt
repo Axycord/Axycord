@@ -80,6 +80,7 @@ class AppMediaPlayer(
      */
     val events: Observable<Event> = eventSubject.onBackpressureBuffer()
     val volume: Observable<Float> = volumeSubject
+    val errors: Observable<Unit> = rxPlayerEventListener.playerErrors.map { Unit }
 
     init {
         compositeSubscription.add(
@@ -189,6 +190,20 @@ class AppMediaPlayer(
 
     @MainThread fun durationMs(): Long = exoPlayer.duration.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
 
+    @MainThread fun isPlaybackRequested(): Boolean = exoPlayer.playWhenReady
+
+    /** Used by the foreground voice-message owner, independently of inline video playback. */
+    @MainThread
+    fun configureBackgroundAudio() {
+        exoPlayer.setAudioAttributes(
+            com.google.android.exoplayer2.audio.AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),
+            true,
+        )
+        exoPlayer.setHandleAudioBecomingNoisy(true)
+        exoPlayer.setWakeMode(C.WAKE_MODE_LOCAL)
+    }
+
     /** Stops playback and releases the ExoPlayer. The instance is unusable afterwards. */
     @MainThread
     fun release() {
@@ -221,10 +236,11 @@ class AppMediaPlayer(
                     )
             }
             Player.STATE_ENDED -> {
-                eventSubject.onNext(Event.Ended)
+                val finalPosition = exoPlayer.currentPosition
                 positionPollingSubscription?.unsubscribe()
                 positionPollingSubscription = null
-                eventSubject.onNext(Event.CurrentPositionUpdate(exoPlayer.currentPosition))
+                eventSubject.onNext(Event.Ended)
+                eventSubject.onNext(Event.CurrentPositionUpdate(finalPosition))
             }
         }
     }

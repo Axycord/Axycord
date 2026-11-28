@@ -426,6 +426,7 @@ class WidgetChatListAdapterItemForwardedMessage(
 
     override fun onResume() {
         mediaViews.forEach(InlineMediaView::onResume)
+        voiceMessageViews.forEach(VoiceMessageView::refreshPlayback)
         embedHolders.forEach(WidgetChatListAdapterItemEmbed::onResume)
     }
 

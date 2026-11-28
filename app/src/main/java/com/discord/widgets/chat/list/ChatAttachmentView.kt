@@ -134,7 +134,10 @@ class ChatAttachmentView @JvmOverloads constructor(
         audioPlayer.releasePlayer()
     }
 
-    fun onResume() = inlineMedia.onResume()
+    fun onResume() {
+        inlineMedia.onResume()
+        voiceMessage.refreshPlayback()
+    }
 
     private fun configureSpoiler(
         entry: AttachmentEntry,

@@ -239,6 +239,7 @@ open class AppActivity : AppTransitionActivity(), AppComponent, AuthUiActions {
             // Pushed screens (settings pages, profile editing) do not stretch across a wide window.
             if (this::class == AppActivity::class) OverlappingPanelsLayout.applyDockedContentWidth(binding.appRoot)
             ThemeWallpaper.decorate(this, binding.root)
+            com.discord.player.VoiceMessageMiniPlayer.attach(binding.root)
             configureDeveloperShortcut()
             onBackPressedDispatcher.addCallback(backPressedCallback)
             pendingLaunchIntent = savedInstanceState?.pendingIntent() ?: intent
