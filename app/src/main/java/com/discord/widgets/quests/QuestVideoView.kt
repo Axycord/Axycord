@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import com.discord.views.SkeletonProgressBar
 import android.widget.TextView
 import com.discord.stores.StoreStream
 import com.discord.utilities.feature.NativeFeatureSession
@@ -36,7 +37,7 @@ internal class QuestVideoView(
 ) : LinearLayout(context) {
     private val palette = QuestPalette(context)
     private val playerView = PlayerView(context).apply { useController = false }
-    private val buffering = ProgressBar(context)
+    private val buffering = SkeletonProgressBar(context)
     private val timeline = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
         max = 1_000
         progressTintList = ColorStateList.valueOf(palette.progress)

@@ -6,7 +6,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.ProgressBar
+import com.discord.views.SkeletonProgressBar
 import android.widget.RelativeLayout
 
 class DimmerView @JvmOverloads constructor(
@@ -14,7 +14,7 @@ class DimmerView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : RelativeLayout(context, attrs, defStyleAttr) {
-    private val dimmerProgressBar = ProgressBar(context).also {
+    private val dimmerProgressBar = SkeletonProgressBar(context).also {
         it.visibility = View.GONE
         addView(it)
     }

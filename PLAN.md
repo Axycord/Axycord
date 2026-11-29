@@ -169,6 +169,26 @@ and click-listener path. Repeated channel changes, search returns and header/plu
 customization still need a device check at `widgets/home/WidgetHome.kt`.
 All five header regression tests, app/test compilation and resource linking pass.
 
+### Skeleton loading
+
+The shared stock/custom theme policy installs a Material-compatible view inflater
+that substitutes the existing XML ProgressBar controls with a binding-compatible
+skeleton subclass. The inventory contains 75 such XML indicators. Programmatic
+dimmer and quest-buffering loaders use the same class. Determinate progress keeps
+its original drawable and behavior. Constrained controls retain their geometry;
+roomy loading areas can show a 320×176dp block of three avatar/text rows instead.
+
+Skeleton colors come from the active theme/tint, shapes mirror in RTL, and cached
+geometry avoids per-frame allocations. Native drawable visibility/detachment stops
+shimmer; reduced motion or disabled Android animations keeps static placeholders.
+The inflater's reflective constructor has an explicit R8 keep rule. Dedicated-device
+verification is preceded by five passing geometry/bounds/RTL/reflection tests,
+app/test compilation, resource linking and Android compatibility lint. Device
+verification remains open for stock/custom themes, dialogs, compact buttons,
+media buffering, large fonts and determinate upload/download progress at
+`views/SkeletonProgressBar.kt` and `utilities/theme/ThemeRuntime.kt` under
+`app/src/main/java/com/discord/`, against the existing layouts and loader states.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency
