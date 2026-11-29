@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_chat_status_indicators">Chat Status Indicators</string>
+    <string name="feature_chat_status_indicators_description">Show online status indicators on chat avatars</string>
+    <string name="feature_header_status_indicators">Header Status Indicators</string>
+    <string name="feature_header_status_indicators_description">Show online status indicators in direct-message headers</string>
+</resources>

@@ -115,7 +115,7 @@ object WidgetHomeHeaderManager {
         widgetHome.actionBarTitleLayout?.setPresence(
             model.dmPresence,
             headerStatusVisible(
-                featureEnabled = FeatureFlags.chatHeaderStatusIndicatorsEnabled(),
+                featureEnabled = FeatureFlags.headerStatusIndicatorsEnabled(),
                 customizationsEnabled = custom,
                 profileVisible = profileVisible,
                 statusVisible = HeaderCustomization.identityVisible(surface, Identity.STATUS),

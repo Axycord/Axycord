@@ -14,6 +14,47 @@ class ClientPreferenceSnapshotTest {
     @After
     fun tearDown() = SharedPreferencesProvider.setInstanceForTesting(null)
 
+    @Test fun `split status flags inherit legacy state and retain independent choices in new backups`() {
+        val source = preferences()
+        val prefs = source.getValue("default")
+        SharedPreferencesProvider.setInstanceForTesting(prefs)
+        assertEquals(false, FeatureFlags.chatStatusIndicatorsEnabled())
+        assertEquals(false, FeatureFlags.headerStatusIndicatorsEnabled())
+        prefs.values[ClientSettings.LEGACY_STATUS_INDICATORS_KEY] = true
+        assertEquals(true, FeatureFlags.chatStatusIndicatorsEnabled())
+        assertEquals(true, FeatureFlags.headerStatusIndicatorsEnabled())
+        val inherited = ClientPreferenceSnapshot.capture(source)
+        assertEquals(true, inherited.booleans["prefs:default/${ClientSettings.chatStatusIndicators.key}"])
+        assertEquals(true, inherited.booleans["prefs:default/${ClientSettings.headerStatusIndicators.key}"])
+        FeatureFlags.setChatStatusIndicatorsEnabled(false)
+        assertEquals(false, FeatureFlags.chatStatusIndicatorsEnabled())
+        assertEquals(true, FeatureFlags.headerStatusIndicatorsEnabled())
+        val saved = ClientPreferenceSnapshot.capture(source)
+        assertTrue(saved.booleans.keys.none { it.endsWith(ClientSettings.LEGACY_STATUS_INDICATORS_KEY) })
+        val destination = preferences()
+        destination.getValue("default").values[ClientSettings.LEGACY_STATUS_INDICATORS_KEY] = true
+        ClientPreferenceSnapshot.restore(destination, saved)
+        SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+        assertEquals(false, FeatureFlags.chatStatusIndicatorsEnabled())
+        assertEquals(true, FeatureFlags.headerStatusIndicatorsEnabled())
+        FeatureFlags.setHeaderStatusIndicatorsEnabled(false)
+        assertEquals(false, FeatureFlags.chatStatusIndicatorsEnabled())
+        assertEquals(false, FeatureFlags.headerStatusIndicatorsEnabled())
+    }
+
+    @Test fun `old backups replace both status choices without retaining destination preferences`() {
+        for (legacy in listOf(false, true)) {
+            val destination = preferences()
+            destination.getValue("default").values[ClientSettings.chatStatusIndicators.key] = !legacy
+            destination.getValue("default").values[ClientSettings.headerStatusIndicators.key] = !legacy
+            ClientPreferenceSnapshot.restore(destination, Payload(mapOf(
+                "prefs:default/${ClientSettings.LEGACY_STATUS_INDICATORS_KEY}" to legacy), emptyMap()))
+            SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+            assertEquals(legacy, FeatureFlags.chatStatusIndicatorsEnabled())
+            assertEquals(legacy, FeatureFlags.headerStatusIndicatorsEnabled())
+        }
+    }
+
     @Test
     fun `all feature flags and every customization family round trip without repair`() {
         val source = preferences()
@@ -24,7 +65,8 @@ class ClientPreferenceSnapshotTest {
             FeatureFlags::setFetchUncachedUsersEnabled, FeatureFlags::setViewProfileImagesEnabled,
             FeatureFlags::setDisableServerProfilesEnabled,
             FeatureFlags::setChatboxCustomizationsEnabled, FeatureFlags::setHeaderCustomizationsEnabled,
-            FeatureFlags::setTypingUserAvatarsEnabled, FeatureFlags::setChatHeaderStatusIndicatorsEnabled,
+            FeatureFlags::setTypingUserAvatarsEnabled, FeatureFlags::setChatStatusIndicatorsEnabled,
+            FeatureFlags::setHeaderStatusIndicatorsEnabled,
             FeatureFlags::setMoreGifProvidersEnabled, FeatureFlags::setGifUrlToInputEnabled,
             FeatureFlags::setQuickMessageActionsEnabled, FeatureFlags::setMessageCustomizationsEnabled,
             FeatureFlags::setMessageLimitCounterEnabled, FeatureFlags::setAvatarDecorationsEnabled,
@@ -32,7 +74,7 @@ class ClientPreferenceSnapshotTest {
             FeatureFlags::setProfileFramesEnabled, FeatureFlags::setNitroSpoofEnabled,
             FeatureFlags::setSilentTypingEnabled, FeatureFlags::setCapitalizeSentencesEnabled,
         ).forEachIndexed { index, setter -> setter(index % 2 == 0) }
-        assertEquals(23, defaults.values.size)
+        assertEquals(24, defaults.values.size)
         ChatInputCustomization.save(ChatInputCustomization.Button.entries.mapIndexed { index, button ->
             ChatInputCustomization.Entry(button, ChatInputCustomization.Zone.entries[index % 5])
         })

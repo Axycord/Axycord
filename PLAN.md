@@ -230,6 +230,29 @@ Dedicated-device/backend verification remains open at
 Main settings retains one Axycord Support Server row, linked to
 `https://discord.gg/hybgNPC4e5`; the duplicate generic Support row and its unused
 click handler/URL are removed.
+
+### Independent status indicators
+
+Feature Flags exposes independent Chat Status Indicators and Header Status
+Indicators. Chat avatars use the chat choice; live DM headers and the header
+customization preview use the header choice. New installations default both off.
+Each setting falls back to the saved legacy combined key until explicitly
+changed. Backup capture exports the effective separate values; old backups
+remain accepted and clear destination overrides during restore. The retired
+combined key is compatibility metadata, not an active registered flag or row.
+The shared message holder uses its three generated bindings for stable row
+views; dynamic accessory traversal remains dynamic.
+Visible chat rows reapply the current chat flag on resume and suspend their
+presence subscriptions while paused, so returning from Settings updates existing
+rows without requiring a scroll/rebind.
+The 34 focused registry, backup/migration, settings-layout/navigation and
+header/message customization tests pass, as do app/test compilation, resource
+linking and Android lint.
+
+Device verification remains open at `widgets/chat/list/adapter/WidgetChatListAdapterItemMessage.kt`,
+`widgets/home/WidgetHome.kt` and `widgets/settings/WidgetSettingsFeatureFlags.kt`
+under `app/src/main/java/com/discord/`, against each independent flag combination
+and normal/compact/failed message layouts.
 The custom Axycord badge/opt-in registry is deferred by maintainer request.
 
 ### Plugins

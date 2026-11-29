@@ -146,9 +146,13 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             isChecked = FeatureFlags.readableRoleColorsEnabled()
             setOnCheckedListener(FeatureFlags::setReadableRoleColorsEnabled)
         }
-        binding.settingsFeatureChatHeaderStatusIndicators.apply {
-            isChecked = FeatureFlags.chatHeaderStatusIndicatorsEnabled()
-            setOnCheckedListener(FeatureFlags::setChatHeaderStatusIndicatorsEnabled)
+        binding.settingsFeatureChatStatusIndicators.apply {
+            isChecked = FeatureFlags.chatStatusIndicatorsEnabled()
+            setOnCheckedListener(FeatureFlags::setChatStatusIndicatorsEnabled)
+        }
+        binding.settingsFeatureHeaderStatusIndicators.apply {
+            isChecked = FeatureFlags.headerStatusIndicatorsEnabled()
+            setOnCheckedListener(FeatureFlags::setHeaderStatusIndicatorsEnabled)
         }
         binding.settingsFeatureMoreGifProviders.apply {
             isChecked = FeatureFlags.moreGifProvidersEnabled()

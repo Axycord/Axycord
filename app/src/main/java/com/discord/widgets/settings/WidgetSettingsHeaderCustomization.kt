@@ -225,7 +225,7 @@ class WidgetSettingsHeaderCustomization : AppFragment(R.layout.widget_settings_h
                 if (HeaderCustomization.identityVisible(surface, Identity.TITLE)) View.VISIBLE else View.GONE
             val presence = channel?.getDMRecipient()?.id
                 ?.let { StoreStream.getPresences().getPresences()[it] }
-            val showStatus = FeatureFlags.chatHeaderStatusIndicatorsEnabled() &&
+            val showStatus = FeatureFlags.headerStatusIndicatorsEnabled() &&
                 HeaderCustomization.identityVisible(surface, Identity.AVATAR) &&
                 HeaderCustomization.identityVisible(surface, Identity.STATUS) &&
                 channel?.isDMStatusVisible(presence) == true

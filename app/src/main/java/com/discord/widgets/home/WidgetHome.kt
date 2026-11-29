@@ -557,7 +557,7 @@ class WidgetHome : AppFragment(R.layout.widget_home), WidgetChatList.Host {
         actionBarTitleLayout?.setPresence(
             presence,
             WidgetHomeHeaderManager.headerStatusVisible(
-                featureEnabled = FeatureFlags.chatHeaderStatusIndicatorsEnabled(),
+                featureEnabled = FeatureFlags.headerStatusIndicatorsEnabled(),
                 customizationsEnabled = customHeader,
                 profileVisible = !customHeader ||
                     HeaderCustomization.identityVisible(headerSurface, Identity.AVATAR),

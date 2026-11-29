@@ -36,8 +36,12 @@ object ClientSettings {
     class BooleanSetting(
         key: String, default: Boolean = false, scope: Scope = Scope.DEFAULT,
         backupPolicy: BackupPolicy = BackupPolicy.INCLUDE,
+        private val fallbackKey: String? = null,
     ) : Setting<Boolean>(key, Type.BOOLEAN, default, scope, backupPolicy) {
-        override fun get(preferences: SharedPreferences) = preferences.getBoolean(key, default)
+        override fun get(preferences: SharedPreferences): Boolean {
+            val readKey = if (fallbackKey != null && !preferences.contains(key)) fallbackKey else key
+            return preferences.getBoolean(readKey, default)
+        }
         override fun put(editor: SharedPreferences.Editor, value: Boolean) { editor.putBoolean(key, value) }
     }
 
@@ -100,7 +104,9 @@ object ClientSettings {
     val readableRoleColors = register(BooleanSetting("feature_readable_role_colors"))
     /** Off by default: the modern menus and channel settings are the default and this brings the old ones back. */
     val legacyUi = register(BooleanSetting("feature_legacy_message_menu"))
-    val chatHeaderStatusIndicators = register(BooleanSetting("feature_chat_header_status_indicators"))
+    const val LEGACY_STATUS_INDICATORS_KEY = "feature_chat_header_status_indicators"
+    val chatStatusIndicators = register(BooleanSetting("feature_chat_status_indicators", fallbackKey = LEGACY_STATUS_INDICATORS_KEY))
+    val headerStatusIndicators = register(BooleanSetting("feature_header_status_indicators", fallbackKey = LEGACY_STATUS_INDICATORS_KEY))
     val moreGifProviders = register(BooleanSetting("feature_more_gif_providers"))
     val gifUrlToInput = register(BooleanSetting("feature_gif_url_to_input"))
     val quickMessageActions = register(BooleanSetting("feature_quick_message_actions"))
@@ -244,6 +250,8 @@ object ClientSettings {
     fun resolve(scope: String, key: String): Setting<*>? {
         registry["$scope/$key"]?.let { return it }
         if (scope != Scope.DEFAULT.id) return null
+        // Accept old backups without exposing the retired combined setting as an active flag.
+        if (key == LEGACY_STATUS_INDICATORS_KEY) return BooleanSetting(key)
         if (headerPluginPattern.matches(key) || pluginEnabled.matches(key)) return BooleanSetting(key, true)
         if (packageEnabled.matches(key)) return BooleanSetting(key)
         val forum = forumPreference.matchEntire(key) ?: return null

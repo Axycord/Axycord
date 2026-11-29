@@ -115,17 +115,24 @@ class WidgetChatListAdapterItemMessage(
         val standalone: ViewGroup,
     )
 
+    private val textBinding = if (layout == R.layout.widget_chat_list_adapter_item_text)
+        WidgetChatListAdapterItemTextBinding.bind(itemView) else null
+    private val minimalBinding = if (layout == R.layout.widget_chat_list_adapter_item_minimal)
+        WidgetChatListAdapterItemMinimalBinding.bind(itemView) else null
+    private val failedBinding = if (layout == R.layout.widget_chat_list_adapter_item_failed)
+        WidgetChatListAdapterItemFailedBinding.bind(itemView) else null
+
     private val pluginContainers = when (layout) {
         R.layout.widget_chat_list_adapter_item_text ->
-            WidgetChatListAdapterItemTextBinding.bind(itemView).let {
+            requireNotNull(textBinding).let {
                 PluginContainers(it.pluginMessageHeader, it.pluginMessageContent, it.pluginMessageStandalone)
             }
         R.layout.widget_chat_list_adapter_item_minimal ->
-            WidgetChatListAdapterItemMinimalBinding.bind(itemView).let {
+            requireNotNull(minimalBinding).let {
                 PluginContainers(null, it.pluginMessageContent, it.pluginMessageStandalone)
             }
         R.layout.widget_chat_list_adapter_item_failed ->
-            WidgetChatListAdapterItemFailedBinding.bind(itemView).let {
+            requireNotNull(failedBinding).let {
                 PluginContainers(it.pluginMessageHeader, it.pluginMessageContent, it.pluginMessageStandalone)
             }
         else -> error("Unsupported message layout $layout")
@@ -138,62 +145,37 @@ class WidgetChatListAdapterItemMessage(
         override val timestamp: TextView? get() = itemTimestamp
     }
 
-    private val itemText: SimpleDraweeSpanTextView =
-        itemView.findViewById(R.id.chat_list_adapter_item_text)
-    private val itemAttachments: LinearLayout? =
-        itemView.findViewById(R.id.chat_list_adapter_item_attachments)
-    private val itemAvatar: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_avatar)
-    private val itemAvatarDecoration: AvatarDecorationView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_avatar_decoration)
-    private val itemStatus: StatusView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_status)
+    private val itemText: SimpleDraweeSpanTextView get() = requireNotNull(textBinding?.chatListAdapterItemText ?: minimalBinding?.chatListAdapterItemText ?: failedBinding?.chatListAdapterItemText)
+    private val itemAttachments: LinearLayout? get() = textBinding?.chatListAdapterItemAttachments ?: minimalBinding?.chatListAdapterItemAttachments
+    private val itemAvatar: ImageView? get() = textBinding?.chatListAdapterItemTextAvatar ?: failedBinding?.chatListAdapterItemTextAvatar
+    private val itemAvatarDecoration: AvatarDecorationView? get() = textBinding?.chatListAdapterItemTextAvatarDecoration
+    private val itemStatus: StatusView? get() = textBinding?.chatListAdapterItemTextStatus
     private var presenceSubscription: Subscription? = null
     override val subscription: Subscription? get() = presenceSubscription
-    private val itemName: TextView? = itemView.findViewById(R.id.chat_list_adapter_item_text_name)
-    private val itemRoleIcon: RoleIconView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_role_icon)
-    private val itemTag: TextView? = itemView.findViewById(R.id.chat_list_adapter_item_text_tag)
-    private val itemGuildTag: GuildTagView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_guild_tag)
-    private val replyHolder: View? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_decorator)
-    private val replyLinkItem: View? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_decorator_reply_link_icon)
-    private val replyLeadingViewsHolder: View? =
-        itemView.findViewById(R.id.chat_list_adapter_item_reply_leading_views)
-    private val replyName: TextView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_decorator_reply_name)
-    private val replyGuildTag: GuildTagView? =
-        itemView.findViewById<GuildTagView>(R.id.chat_list_adapter_item_text_reply_guild_tag)?.apply { setSize(10f) }
-    private val replyIcon: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_decorator_reply_icon)
-    private val replyAvatar: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_decorator_avatar)
-    private val replyText: SimpleDraweeSpanTextView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_reply_content)
-    private val itemTimestamp: TextView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_timestamp)
-    private val failedUploadList: FailedUploadList? =
-        itemView.findViewById(R.id.chat_list_adapter_item_failed_upload_list)
-    private val itemAlertText: TextView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_alert_text)
-    private val itemLoadingText: TextView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_loading)
-    private val backgroundHighlight: View? =
-        itemView.findViewById(R.id.chat_list_adapter_item_highlighted_bg)
-    private val gutterHighlight: View? =
-        itemView.findViewById(R.id.chat_list_adapter_item_gutter_bg)
-    private val loadingDots: TypingDots? = itemView.findViewById(R.id.chat_overlay_typing_dots)
-    private val sendError: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_text_error)
-    private val threadEmbedSpine: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_thread_embed_spine)
-    private val threadStarterMessageHeader: View? =
-        itemView.findViewById(R.id.thread_starter_message_header)
-    private val communicationDisabledIcon: ImageView? =
-        itemView.findViewById(R.id.chat_list_adapter_item_communication_disabled_icon)
-    private val chatGuideline: Guideline? = itemView.findViewById(R.id.uikit_chat_guideline)
+    private val itemName: TextView? get() = textBinding?.chatListAdapterItemTextName ?: failedBinding?.chatListAdapterItemTextName
+    private val itemRoleIcon: RoleIconView? get() = textBinding?.chatListAdapterItemTextRoleIcon
+    private val itemTag: TextView? get() = textBinding?.chatListAdapterItemTextTag
+    private val itemGuildTag: GuildTagView? get() = textBinding?.chatListAdapterItemTextGuildTag
+    private val replyHolder: View? get() = textBinding?.chatListAdapterItemTextDecorator
+    private val replyLinkItem: View? get() = textBinding?.chatListAdapterItemTextDecoratorReplyLinkIcon
+    private val replyLeadingViewsHolder: View? get() = textBinding?.chatListAdapterItemReplyLeadingViews
+    private val replyName: TextView? get() = textBinding?.chatListAdapterItemTextDecoratorReplyName
+    private val replyGuildTag: GuildTagView? get() = textBinding?.chatListAdapterItemTextReplyGuildTag
+    private val replyIcon: ImageView? get() = textBinding?.chatListAdapterItemTextDecoratorReplyIcon
+    private val replyAvatar: ImageView? get() = textBinding?.chatListAdapterItemTextDecoratorAvatar
+    private val replyText: SimpleDraweeSpanTextView? get() = textBinding?.chatListAdapterItemTextReplyContent
+    private val itemTimestamp: TextView? get() = textBinding?.chatListAdapterItemTextTimestamp
+    private val failedUploadList: FailedUploadList? get() = failedBinding?.chatListAdapterItemFailedUploadList
+    private val itemAlertText: TextView? get() = failedBinding?.chatListAdapterItemAlertText
+    private val itemLoadingText: TextView? get() = textBinding?.chatListAdapterItemTextLoading
+    private val backgroundHighlight: View? get() = textBinding?.chatListAdapterItemHighlightedBg ?: minimalBinding?.chatListAdapterItemHighlightedBg
+    private val gutterHighlight: View? get() = textBinding?.chatListAdapterItemGutterBg ?: minimalBinding?.chatListAdapterItemGutterBg
+    private val loadingDots: TypingDots? get() = textBinding?.chatOverlayTypingDots
+    private val sendError: ImageView? get() = textBinding?.chatListAdapterItemTextError
+    private val threadEmbedSpine: ImageView? get() = textBinding?.chatListAdapterItemThreadEmbedSpine
+    private val threadStarterMessageHeader: View? get() = textBinding?.threadStarterMessageHeader
+    private val communicationDisabledIcon: ImageView? get() = textBinding?.chatListAdapterItemCommunicationDisabledIcon
+    private val chatGuideline: Guideline? get() = textBinding?.uikitChatGuideline
 
     /**
      * Allocated once per row rather than on every bind — nameView/tagView/timestampView never
@@ -228,6 +210,7 @@ class WidgetChatListAdapterItemMessage(
     }
 
     init {
+        replyGuildTag?.setSize(10f)
         itemView.setOnClickListener {
             val message = boundMessage ?: return@setOnClickListener
             adapter.eventHandler.onMessageClicked(message, boundIsThreadStarterMessage, itemView)
@@ -257,6 +240,8 @@ class WidgetChatListAdapterItemMessage(
 
         configureItemTag(message, entry.isGuildForumPostAuthor)
         itemGuildTag?.bind(message.author?.primaryGuild)
+        val backgroundHighlight = backgroundHighlight
+        val gutterHighlight = gutterHighlight
         if (backgroundHighlight != null && gutterHighlight != null) {
             configureCellHighlight(message, backgroundHighlight, gutterHighlight, entry.isPendingReply)
         }
@@ -271,6 +256,7 @@ class WidgetChatListAdapterItemMessage(
         // An interaction that is still running replaces the body with a status line; otherwise the
         // body is parsed. Whichever view ends up carrying the text is the one accessibility reads.
         configureInteractionMessage(entry)
+        val itemLoadingText = itemLoadingText
         val spokenTextView = if (shouldShowInteractionMessage(message) && itemLoadingText != null) {
             itemLoadingText
         } else {
@@ -439,13 +425,12 @@ class WidgetChatListAdapterItemMessage(
         message.messageReference?.guildId == PUBLIC_GUILD_ANNOUNCEMENTS_GUILD_ID ||
             message.author?.id == PUBLIC_GUILD_UPDATES_WEBHOOK_USER_ID
 
-    private fun configureAvatar(entry: MessageEntry, message: Message) {
-        val itemAvatar = itemAvatar ?: return
+    private fun configurePresence(message: Message) {
         val statusUser = message.author?.let(::CoreUser)
         presenceSubscription?.unsubscribe()
         presenceSubscription = null
         val status = itemStatus
-        if (status != null && statusUser != null && FeatureFlags.chatHeaderStatusIndicatorsEnabled()) {
+        if (status != null && statusUser != null && FeatureFlags.chatStatusIndicatorsEnabled()) {
             fun showPresence(presence: Presence?) {
                 val visible = UserUtils.isStatusVisible(statusUser, presence, true)
                 status.visibility = if (visible) View.VISIBLE else View.GONE
@@ -461,6 +446,11 @@ class WidgetChatListAdapterItemMessage(
         } else {
             status?.visibility = View.GONE
         }
+    }
+
+    private fun configureAvatar(entry: MessageEntry, message: Message) {
+        val itemAvatar = itemAvatar ?: return
+        configurePresence(message)
         val guildMember = chatIdentityMember(entry.author)
         itemAvatarDecoration?.bind(guildMember?.avatarDecoration ?: message.author?.avatarDecorationData?.value)
         itemAvatar.setOnClickListener {
@@ -810,9 +800,16 @@ class WidgetChatListAdapterItemMessage(
         (holder as? MGRecyclerViewHolder<WidgetChatListAdapter, ChatListEntry>)?.let { adapter.recycleAccessory(type, it) }
     }
 
-    override fun onPause() = forEachAccessoryLifecycleListener { it.onPause() }
+    override fun onPause() {
+        presenceSubscription?.unsubscribe()
+        presenceSubscription = null
+        forEachAccessoryLifecycleListener { it.onPause() }
+    }
 
-    override fun onResume() = forEachAccessoryLifecycleListener { it.onResume() }
+    override fun onResume() {
+        boundMessage?.let(::configurePresence)
+        forEachAccessoryLifecycleListener { it.onResume() }
+    }
 
     private fun forEachAccessoryLifecycleListener(action: (FragmentLifecycleListener) -> Unit) {
         val container = itemAttachments ?: return

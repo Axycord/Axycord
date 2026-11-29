@@ -63,7 +63,17 @@ object ClientPreferenceSnapshot {
     /** Same path as the Context API, without Android construction or process-global test state. */
     internal fun capture(preferences: Map<String, SharedPreferences>): Payload = try {
         require(preferences.keys == scopes)
-        val stored = preferences.mapValues { it.value.all.toMap() }
+        val stored = preferences.mapValues { (scope, prefs) ->
+            prefs.all.toMutableMap().apply {
+                // Export effective independent choices before either new toggle has been used.
+                if (scope == Scope.DEFAULT.id && containsKey(ClientSettings.LEGACY_STATUS_INDICATORS_KEY)) {
+                    val legacy = remove(ClientSettings.LEGACY_STATUS_INDICATORS_KEY)
+                    require(legacy is Boolean)
+                    getOrPut(ClientSettings.chatStatusIndicators.key) { legacy }
+                    getOrPut(ClientSettings.headerStatusIndicators.key) { legacy }
+                }
+            }
+        }
         val booleans = linkedMapOf<String, Boolean>()
         val strings = linkedMapOf<String, String>()
         stored.forEach { (scope, values) ->
