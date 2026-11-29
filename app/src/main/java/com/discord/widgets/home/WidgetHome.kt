@@ -519,9 +519,17 @@ class WidgetHome : AppFragment(R.layout.widget_home), WidgetChatList.Host {
         toolbar.setNavigationOnClickListener {
             if (isMessageRequest) returnToMessageRequests() else handleCenterPanelBack()
         }
-        if (toolbar.menu.size() == 0) {
-            toolbar.inflateMenu(R.menu.menu_chat_toolbar)
-        }
+        setActionBarOptionsMenu(R.menu.menu_chat_toolbar, onSelected = { item ->
+            when (item.itemId) {
+                R.id.menu_chat_start_call -> privateCallLauncher().launchVoiceCall(channel.id)
+                R.id.menu_chat_start_video_call -> privateCallLauncher().launchVideoCall(channel.id)
+                R.id.menu_chat_stop_call -> StoreStream.getVoiceChannelSelected().selectVoiceChannel(0L).subscribe({}, {})
+                R.id.menu_chat_search -> openSearch(channel)
+                R.id.menu_chat_side_panel -> panels.openEndPanel()
+                R.id.menu_chat_pins -> WidgetChannelPinnedMessages.show(requireContext(), channel.id)
+                else -> Unit
+            }
+        })
         val visibleActions = WidgetHomeHeaderManager.customizeMenu(
             toolbar.menu,
             requireContext(),
@@ -539,19 +547,6 @@ class WidgetHome : AppFragment(R.layout.widget_home), WidgetChatList.Host {
         toolbar.menu.findItem(R.id.menu_chat_side_panel)?.isVisible = visibleActions[Action.MEMBERS] != false
         toolbar.menu.findItem(R.id.menu_chat_pins)?.isVisible = visibleActions[Action.PINS] != false
         WidgetHomeHeaderManager.configurePluginActions(toolbar.menu, requireContext(), channel)
-        toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.menu_chat_start_call -> true.also { privateCallLauncher().launchVoiceCall(channel.id) }
-                R.id.menu_chat_start_video_call -> true.also { privateCallLauncher().launchVideoCall(channel.id) }
-                R.id.menu_chat_stop_call -> true.also {
-                    StoreStream.getVoiceChannelSelected().selectVoiceChannel(0L).subscribe({}, {})
-                }
-                R.id.menu_chat_search -> true.also { openSearch(channel) }
-                R.id.menu_chat_side_panel -> true.also { panels.openEndPanel() }
-                R.id.menu_chat_pins -> true.also { WidgetChannelPinnedMessages.show(requireContext(), channel.id) }
-                else -> false
-            }
-        }
         val headerSurface = if (channel.isPrivate()) Surface.DM else Surface.CHANNEL
         val customHeader = FeatureFlags.headerCustomizationsEnabled()
         actionBarTitleLayout?.setIdentityVisibility(

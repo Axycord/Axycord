@@ -162,6 +162,13 @@ and group names, large fonts, RTL and narrow windows on a dedicated device at
 `app/src/main/java/com/discord/views/ToolbarTitleLayout.kt`, against the existing
 `view_toolbar_title.xml` constraints and toolbar menu bounds.
 
+Chat toolbar refreshes use the shared menu reset/inflate path already used by the
+home header manager. Each refresh replaces old actions before applying visibility,
+custom order and plugin contributions, removing the separate conditional inflation
+and click-listener path. Repeated channel changes, search returns and header/plugin
+customization still need a device check at `widgets/home/WidgetHome.kt`.
+All five header regression tests, app/test compilation and resource linking pass.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency
