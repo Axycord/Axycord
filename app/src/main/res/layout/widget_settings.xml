@@ -57,7 +57,6 @@
             <TextView android:id="@+id/app_info_header" style="@style/UiKit.Settings.Item.Header"/>
             <TextView android:id="@+id/updates" android:text="@string/updater_title" app:drawableStartCompat="@drawable/ic_file_download_grey_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/changelog" android:text="@string/change_log" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
-            <TextView android:id="@+id/support" android:text="@string/support" app:drawableStartCompat="@drawable/ic_help_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/support_server" android:text="@string/axycord_join_support_server" app:drawableStartCompat="@drawable/ic_community_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/upload_debug_logs" android:text="@string/upload_debug_logs" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/acknowledgements" android:text="@string/acknowledgements" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>

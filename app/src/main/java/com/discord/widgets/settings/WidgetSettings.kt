@@ -115,9 +115,6 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
         // colour, so it is launched through the screen router rather than pushed into this tab.
         binding.qrScanner.setOnClickListener { WidgetQRScanner.launch(requireContext()) }
 
-        binding.support.setOnClickListener {
-            UriHandler.handle(it.context, SUPPORT_URL)
-        }
         binding.supportServer.setOnClickListener {
             UriHandler.handle(it.context, SUPPORT_SERVER_URL)
         }
@@ -241,7 +238,6 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
             R.id.developer_options_divider,
             R.id.developer_options_header,
             R.id.app_info_header,
-            R.id.support,
             R.id.support_server,
             R.id.acknowledgements,
             *implementedRouteIds.toTypedArray(),
@@ -254,8 +250,7 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
     }
 
     companion object {
-        private const val SUPPORT_URL = "https://github.com/Axycord/Axycord/issues"
-        private const val SUPPORT_SERVER_URL = "https://github.com/Axycord/Axycord/issues"
+        private const val SUPPORT_SERVER_URL = "https://discord.gg/hybgNPC4e5"
         private const val ACKNOWLEDGEMENTS_URL = "https://discord.com/acknowledgements"
 
         /** Rows that push a settings page into this tab, by row id. [WidgetSettingsSearch] indexes these pages. */

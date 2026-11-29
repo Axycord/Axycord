@@ -226,6 +226,10 @@ tests, app compilation, resource linking and Android lint pass.
 Dedicated-device/backend verification remains open at
 `widgets/user/badges/WidgetUserBadges.kt` and `BadgeDirectoryViewModel.kt` under
 `app/src/main/java/com/discord/`, against the referenced current Discord client.
+
+Main settings retains one Axycord Support Server row, linked to
+`https://discord.gg/hybgNPC4e5`; the duplicate generic Support row and its unused
+click handler/URL are removed.
 The custom Axycord badge/opt-in registry is deferred by maintainer request.
 
 ### Plugins
