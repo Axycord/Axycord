@@ -151,6 +151,17 @@ Dedicated-device comparison of an active DM/group call remains open at
 `widgets/chat/list/adapter/WidgetChatListAdapterItemCallMessage.kt` under
 `app/src/main/java/com/discord/`, against live CALL_CREATE/VOICE_STATE_UPDATE data.
 
+### Chat header titles
+
+The shared title/subtitle are constrained to their allocated toolbar width,
+including space for trailing identity icons. Long names stay on one line and use
+native marquee; reduced motion uses end truncation instead. App compilation and
+resource linking pass. Unchanged text is not
+reassigned on presence/store refreshes, so scrolling can complete. Verify long DM
+and group names, large fonts, RTL and narrow windows on a dedicated device at
+`app/src/main/java/com/discord/views/ToolbarTitleLayout.kt`, against the existing
+`view_toolbar_title.xml` constraints and toolbar menu bounds.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency

@@ -2,6 +2,7 @@ package com.discord.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.ColorInt
@@ -28,6 +29,23 @@ class ToolbarTitleLayout @JvmOverloads constructor(
     private var hasIcon = false
     private var showingAvatar = false
 
+    init {
+        binding.toolbarTitle.apply {
+            setSingleLine(true)
+            marqueeRepeatLimit = -1
+            minWidth = 0
+            layoutParams = (layoutParams as LayoutParams).apply {
+                constrainedWidth = true
+                endToEnd = LayoutParams.UNSET
+                endToStart = binding.toolbarTitleTrailingIcon.id
+            }
+        }
+        binding.toolbarTitleSubtext.layoutParams = (binding.toolbarTitleSubtext.layoutParams as LayoutParams).apply {
+            constrainedWidth = true
+            endToEnd = binding.toolbarTitle.id
+        }
+    }
+
     val title: android.widget.TextView
         get() = binding.toolbarTitle
 
@@ -36,7 +54,10 @@ class ToolbarTitleLayout @JvmOverloads constructor(
         @DrawableRes leadingDrawableRes: Int? = null,
         @DrawableRes trailingDrawableRes: Int? = null,
     ) {
-        binding.toolbarTitle.text = title
+        if (binding.toolbarTitle.text != title) binding.toolbarTitle.text = title
+        val scroll = !com.discord.stores.StoreStream.getAccessibility().isReducedMotionEnabled()
+        binding.toolbarTitle.ellipsize = if (scroll) TextUtils.TruncateAt.MARQUEE else TextUtils.TruncateAt.END
+        binding.toolbarTitle.isSelected = scroll
         hasIcon = leadingDrawableRes != null
         showingAvatar = false
         binding.toolbarAvatar.visibility = View.GONE
