@@ -532,15 +532,23 @@ manifest and checksums and is marked latest stable.
 
 ### Release 3.0
 
-The 30 November 2026 release candidate uses version name `3.0`, the unchanged
+[Public release v3.0](https://github.com/Axycord/Axycord/releases/tag/v3.0), dated
+30 November 2026, publishes source `d17adcbd1aea0fad798f0837d8d62b91f9994da6`,
+version name `3.0` and version code `218150838`, with the unchanged
 `mmaarij.axycord` package and existing v1/v2 signing identity. It includes the
 post-2.0 voice-note player, call/avatar/header repairs, themed skeleton loaders,
 badge directory/visibility controls, screen-capture lifecycle repairs, separate
 chat/header status flags and one Axycord Support link. README release notes and
 download links are dated 30 November 2026. The custom Axycord badge/registry is
-deferred. Source tests and compatibility lint for these changes pass; release
-packaging/signature/metadata verification is required before publication.
-The existing device-verification targets above remain open.
+deferred. The signed release build, app/SDK release compatibility lint, 16 focused
+updater tests and four SDK ABI tests pass, in addition to the source checks above.
+All five APKs pass signature, package/version/source, release-label, Firebase and
+voice-playback-service, native ABI and ZIP-alignment verification. The universal
+APK is `169467361` bytes with SHA-256
+`6caf39aa70881b4d4f2345950fe296e29f8ff554260c9034078ec8fb6af65b13`.
+The published tag, seven server asset digests, public manifest/checksum downloads
+and GitHub latest-stable selection are verified. The existing device-verification
+targets above remain open; no phone was used for release checks.
 
 ### Release 2.0
 
