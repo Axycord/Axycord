@@ -189,6 +189,25 @@ media buffering, large fonts and determinate upload/download progress at
 `views/SkeletonProgressBar.kt` and `utilities/theme/ThemeRuntime.kt` under
 `app/src/main/java/com/discord/`, against the existing layouts and loader states.
 
+### Screen capture lifecycle
+
+Screen capture initializes its size/rate before WebRTC starts delivering frames.
+Rotation resizing is coalesced onto the main handler, outside the texture
+callback: the packaged WebRTC `stopCapture`/`changeCaptureFormat` methods hold
+the capturer monitor while waiting on that texture thread. Frame delivery no
+longer waits for the same monitor. Stop cancels queued resizing and keepalive;
+quality changes retain their requested longest side for subsequent rotations.
+Encoder dimensions preserve aspect ratio and stay positive multiples of 16;
+failed resizes retain the old accepted size for retry. Optional playback audio
+permission failures do not interrupt video initialization.
+Capture-size regression and packaged native-symbol contract tests pass, along
+with app/test compilation and resource linking.
+
+Device checks remain open at `rtcconnection/mediaengine/ScreenCapturer.kt` under
+`app/src/main/java/com/discord/`: rotate, split screen, quality change, stop/start
+and remote late joins, against the packaged
+`third_party/webrtc-discord-333.5/webrtc-discord-333.5.aar` implementation.
+
 ### Badge directory and visibility
 
 The User Settings Badges row and profile badge taps open native catalog/details

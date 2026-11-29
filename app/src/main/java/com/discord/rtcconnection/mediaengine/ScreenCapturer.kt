@@ -2,19 +2,21 @@ package com.discord.rtcconnection.mediaengine
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Point
 import android.graphics.Rect
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.RequiresApi
 import co.discord.media_engine.NativeCapturerObserver
 import co.discord.media_engine.SoundshareAudioSource
 import com.discord.app.AppLog
 import com.discord.utilities.display.getScreenSize
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.webrtc.CapturerObserver
 import org.webrtc.ScreenCapturerAndroid
 import org.webrtc.SurfaceTextureHelper
@@ -52,13 +54,14 @@ internal class ScreenCapturer(
     private lateinit var surfaceTextureHelper: SurfaceTextureHelper
     private lateinit var appContext: Context
 
-    private var frameRate: Int = 0
+    @Volatile private var frameRate: Int = 0
+    @Volatile private var capturing = false
     private var keepaliveIntervalNs: Int = 0
-    private var lastFrameTimestampNs: Long? = null
+    @Volatile private var lastFrameTimestampNs: Long? = null
 
-    private val lastMeasuredSize = Rect()
-    private val currentScreenSize = Rect()
-    private val captureSize = Point()
+    @Volatile private var lastMeasuredSize: Rect? = null
+    private val resizeHandler = Handler(Looper.getMainLooper())
+    private val resizePending = AtomicBoolean()
     private var requestedLongestSide: Int = 0
 
     private var keepaliveSubscription: Subscription? = null
@@ -77,14 +80,22 @@ internal class ScreenCapturer(
 
     @Synchronized
     override fun startCapture(width: Int, height: Int, framerate: Int) {
+        requestedLongestSide = maxOf(width, height)
+        setFrameRate(framerate)
+        val measuredSize = getScreenSize(appContext)
+        val size = screenCaptureSize(measuredSize.width(), measuredSize.height(), requestedLongestSide)
+            ?: screenCaptureSize(width, height, requestedLongestSide) ?: return
+        lastMeasuredSize = measuredSize.takeIf { it.width() > 0 && it.height() > 0 }
+        capturing = true
         try {
-            super.startCapture(width, height, framerate)
+            super.startCapture(size.first, size.second, framerate)
         } catch (t: Throwable) {
+            capturing = false
+            setFrameRate(0)
+            lastMeasuredSize = null
             AppLog.e(TAG, "error starting screen capture", t)
             return
         }
-        requestedLongestSide = maxOf(width, height)
-        setFrameRate(framerate)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             createPlaybackCaptureRecord()?.let(soundshareAudioSource::startRecording)
         }
@@ -93,23 +104,42 @@ internal class ScreenCapturer(
 
     @Synchronized
     override fun stopCapture() {
-        super.stopCapture()
-        soundshareAudioSource.stopRecording()
-        frameRate = 0
+        capturing = false
+        setFrameRate(0)
+        keepaliveSubscription?.unsubscribe()
+        keepaliveSubscription = null
+        resizeHandler.removeCallbacksAndMessages(null)
+        resizePending.set(false)
         lastFrameTimestampNs = null
+        lastMeasuredSize = null
+        try {
+            super.stopCapture()
+        } finally {
+            soundshareAudioSource.stopRecording()
+        }
     }
 
     @Synchronized
     override fun changeCaptureFormat(width: Int, height: Int, framerate: Int) {
-        applyCaptureSize(lastMeasuredSize, maxOf(width, height))
+        requestedLongestSide = maxOf(width, height)
         setFrameRate(framerate)
+        if (capturing && frameRate > 0) applyCaptureSize(getScreenSize(appContext))
     }
 
     override fun onFrame(frame: VideoFrame) {
-        currentScreenSize.set(getScreenSize(appContext))
-        if (currentScreenSize != lastMeasuredSize) {
-            lastMeasuredSize.set(currentScreenSize)
-            applyCaptureSize(currentScreenSize, requestedLongestSide)
+        val measuredSize = getScreenSize(appContext)
+        if (capturing && measuredSize != lastMeasuredSize && resizePending.compareAndSet(false, true)) {
+            // WebRTC's synchronized stop/resize waits for this texture thread. Never take the
+            // capturer monitor here: let this frame return before a different thread resizes it.
+            resizeHandler.post {
+                try {
+                    synchronized(this) {
+                        if (capturing && frameRate > 0) applyCaptureSize(getScreenSize(appContext))
+                    }
+                } finally {
+                    resizePending.set(false)
+                }
+            }
         }
         lastFrameTimestampNs = frame.timestampNs
         thumbnailEmitter?.onVideoFrame(frame)
@@ -124,29 +154,17 @@ internal class ScreenCapturer(
     }
 
     /**
-     * Scales [measuredSize] so its longest side is [longestSide], then rounds each dimension to the
-     * nearest multiple of 16.
+     * Only record an accepted size, so a failed resize is retried on the next frame.
      */
     @Synchronized
-    private fun applyCaptureSize(measuredSize: Rect, longestSide: Int) {
-        val longest = maxOf(measuredSize.width(), measuredSize.height())
-        if (longest <= 0) return
-        val scale = longestSide.toFloat() / longest
-        captureSize.set(
-            (measuredSize.width() * scale).toInt(),
-            (measuredSize.height() * scale).toInt(),
-        )
-        captureSize.set(captureSize.x.roundToMacroblock(), captureSize.y.roundToMacroblock())
+    private fun applyCaptureSize(measuredSize: Rect) {
+        val size = screenCaptureSize(measuredSize.width(), measuredSize.height(), requestedLongestSide) ?: return
         try {
-            super.changeCaptureFormat(captureSize.x, captureSize.y, frameRate)
+            super.changeCaptureFormat(size.first, size.second, frameRate)
+            lastMeasuredSize = Rect(measuredSize)
         } catch (t: Throwable) {
             AppLog.e(TAG, "error resizing screen capture", t)
         }
-    }
-
-    private fun Int.roundToMacroblock(): Int {
-        val remainder = this % MACROBLOCK
-        return if (remainder >= MACROBLOCK / 2) this + MACROBLOCK - remainder else this - remainder
     }
 
     /**
@@ -194,12 +212,12 @@ internal class ScreenCapturer(
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun createPlaybackCaptureRecord(): AudioRecord? {
         val projection = getMediaProjection() ?: return null
-        val config = AudioPlaybackCaptureConfiguration.Builder(projection)
-            .addMatchingUsage(android.media.AudioAttributes.USAGE_MEDIA)
-            .addMatchingUsage(android.media.AudioAttributes.USAGE_GAME)
-            .addMatchingUsage(android.media.AudioAttributes.USAGE_UNKNOWN)
-            .build()
         return try {
+            val config = AudioPlaybackCaptureConfiguration.Builder(projection)
+                .addMatchingUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(android.media.AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(android.media.AudioAttributes.USAGE_UNKNOWN)
+                .build()
             AudioRecord.Builder()
                 .setAudioFormat(
                     AudioFormat.Builder()
@@ -218,7 +236,6 @@ internal class ScreenCapturer(
 
     private companion object {
         private const val TAG = "ScreenCapturer"
-        private const val MACROBLOCK = 16
         private const val MIN_KEEPALIVE_FPS = 10
         private const val NANOS_PER_SECOND = 1_000_000_000
         private const val NANOS_PER_MILLI = 1_000_000L
