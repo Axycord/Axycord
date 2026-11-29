@@ -15,7 +15,7 @@ tasks.configureEach {
     }
 }
 
-val clientVersion = "2.0"
+val clientVersion = "3.0"
 val buildId = providers.environmentVariable("AXYCORD_BUILD_ID").orElse("local")
 val headCommit = providers.exec {
     workingDir(rootDir)

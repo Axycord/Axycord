@@ -530,6 +530,18 @@ were verified for Firebase resources, notification components, package/version,
 embedded source revision and v1/v2 signatures. The release includes its updater
 manifest and checksums and is marked latest stable.
 
+### Release 3.0
+
+The 30 November 2026 release candidate uses version name `3.0`, the unchanged
+`mmaarij.axycord` package and existing v1/v2 signing identity. It includes the
+post-2.0 voice-note player, call/avatar/header repairs, themed skeleton loaders,
+badge directory/visibility controls, screen-capture lifecycle repairs, separate
+chat/header status flags and one Axycord Support link. README release notes and
+download links are dated 30 November 2026. The custom Axycord badge/registry is
+deferred. Source tests and compatibility lint for these changes pass; release
+packaging/signature/metadata verification is required before publication.
+The existing device-verification targets above remain open.
+
 ### Release 2.0
 
 [Public release v2.0](https://github.com/Axycord/Axycord/releases/tag/v2.0)
@@ -545,15 +557,15 @@ The updater manifest binds the universal APK's size `169433734` and SHA-256
 Release preparation passes app/SDK release Android compatibility lint, 25 selected
 updater/Mentions JVM tests and four SDK ABI tests, in addition to the 53 VC/source
 tests recorded above. The tag, all seven server asset digests, public manifest
-and checksum downloads are verified, and GitHub's public latest endpoint serves
-v2.0. Live-device volume/mute/move, reconnect and UI verification remain open;
+and checksum downloads were verified, and GitHub's public latest endpoint served
+v2.0 at publication. Live-device volume/mute/move, reconnect and UI verification remain open;
 Phase 11 remains in progress.
 
 ## Compatibility Decisions
 
 | Area | Retained decision |
 | --- | --- |
-| Axycord branding | Maintained by `mmaarij`. Client text, source/resource names and theme exports use Axycord. Application ID is `mmaarij.axycord`, version name is `2.0`, and updates come from `Axycord/Axycord` GitHub Releases. Plugin API, Gradle IDs and codegen use `mmaarij.axycord`; plugins require a rebuild against the renamed SDK. Cloud backup and theme imports retain legacy format compatibility. Discord namespaces and JNI names preserve their binary contracts. |
+| Axycord branding | Maintained by `mmaarij`. Client text, source/resource names and theme exports use Axycord. Application ID is `mmaarij.axycord`, version name is `3.0`, and updates come from `Axycord/Axycord` GitHub Releases. Plugin API, Gradle IDs and codegen use `mmaarij.axycord`; plugins require a rebuild against the renamed SDK. Cloud backup and theme imports retain legacy format compatibility. Discord namespaces and JNI names preserve their binary contracts. |
 | Modern features | Backport confirmed modern usernames, profile cosmetics, polls, forwarding, bot components, Apps/Activities and other explicitly requested features without replacing the native UI architecture |
 | Display names | Use the shared guild nickname/global name/username resolution; do not invent precedence separately per screen |
 | Gateway | Use zstd only, streaming Gson and CLIENT_STATE_V2; the Fastjson2 experiment and zlib fallback were removed |

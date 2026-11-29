@@ -19,7 +19,8 @@
 | --- | --- |
 | Client | Axycord |
 | Maintainer | Maarij |
-| Version | [2.0](https://github.com/Axycord/Axycord/releases/tag/v2.0) |
+| Version | [3.0](https://github.com/Axycord/Axycord/releases/tag/v3.0) |
+| Updated | 30 November 2026 |
 | Application ID | `mmaarij.axycord` |
 | Android | 6.0 / API 23 or newer |
 | Updates | Published stable releases in `Axycord/Axycord` |
@@ -37,21 +38,21 @@ verification. See [PLAN.md](PLAN.md) for the current status.
 
 ## Download and updates
 
-The latest stable release is [Axycord 2.0](https://github.com/Axycord/Axycord/releases/tag/v2.0).
+The latest stable release is [Axycord 3.0](https://github.com/Axycord/Axycord/releases/tag/v3.0), dated **30 November 2026**.
 Choose an APK for your device, or use the universal build if you are unsure.
 
 | Device | Download |
 | --- | --- |
-| Any supported architecture | [Universal APK](https://github.com/Axycord/Axycord/releases/download/v2.0/app-universal-release.apk) |
-| Most current Android phones | [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v2.0/app-arm64-v8a-release.apk) |
-| 32-bit ARM devices | [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v2.0/app-armeabi-v7a-release.apk) |
-| x86-64 devices and emulators | [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v2.0/app-x86_64-release.apk) |
-| 32-bit x86 devices and emulators | [x86 APK](https://github.com/Axycord/Axycord/releases/download/v2.0/app-x86-release.apk) |
+| Any supported architecture | [Universal APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-universal-release.apk) |
+| Most current Android phones | [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-arm64-v8a-release.apk) |
+| 32-bit ARM devices | [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-armeabi-v7a-release.apk) |
+| x86-64 devices and emulators | [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-x86_64-release.apk) |
+| 32-bit x86 devices and emulators | [x86 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-x86-release.apk) |
 
-Install over your existing Axycord installation, then restart the app. Version 2.0
-keeps the application ID and signing certificate used by v1.0 and v1.0.1, allowing
+Install over your existing Axycord installation, then restart the app. Version 3.0
+keeps the application ID and signing certificate used by v1.0, v1.0.1 and v2.0, allowing
 in-place updates that retain app data. Release checksums are available in
-[SHA256SUMS.txt](https://github.com/Axycord/Axycord/releases/download/v2.0/SHA256SUMS.txt).
+[SHA256SUMS.txt](https://github.com/Axycord/Axycord/releases/download/v3.0/SHA256SUMS.txt).
 
 The app checks GitHub's latest stable release when it enters the foreground,
 at most once every six hours per installed source build. The Updates screen also
@@ -60,10 +61,9 @@ Users start downloads and approve installation. The updater verifies the APK's
 size, SHA-256, package, version and signing identity. You can also browse
 [all releases](https://github.com/Axycord/Axycord/releases).
 
-## Unreleased
+## What's new in 3.0 — 30 November 2026
 
-These changes are on `main` after v2.0. They are **not included in the existing
-v2.0 APKs** linked above.
+Version 3.0 includes the following changes since v2.0.
 
 - **Voice and calls:** member Disconnect sends an explicit channel removal;
   private-call participant avatars refresh as user data arrives.
@@ -200,7 +200,7 @@ nondecreasing version code. Drafts and prereleases are excluded.
 
 The Axycord plugin API uses the `mmaarij.axycord.plugins.api` namespace.
 The packaging plugin ID is `mmaarij.axycord.plugin`, with the `axycordPlugin` DSL.
-Axycord 2.0 uses plugin API level **3**. Plugins built against the old Microcord
+Axycord 3.0 uses plugin API level **3**. Plugins built against the old Microcord
 SDK need to be rebuilt against the Axycord API; use the
 [Axycord Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
 and [plugin API documentation](docs/plugin-api.md) when creating a plugin.
