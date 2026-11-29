@@ -1,10 +1,19 @@
-# Axycord
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Axycord logo" width="96" height="96">
+</p>
 
-Axycord is a native Android Discord client maintained by **Maarij**. It keeps the
-classic Android interface and adds support for newer messaging features,
-custom themes and APK plugins.
+<h1 align="center">Axycord</h1>
 
-![Axycord logo](app/src/main/res/mipmap-xxxhdpi/ic_launcher.png)
+<p align="center">
+  A native Android Discord client with custom themes, plugins and modern features.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Axycord/Axycord/releases/latest">Download</a> ·
+  <a href="https://discord.gg/hybgNPC4e5">Discord</a> ·
+  <a href="docs/plugin-api.md">Plugin API</a> ·
+  <a href="LICENSE">License</a>
+</p>
 
 | Setting | Value |
 | --- | --- |
@@ -23,6 +32,7 @@ verification. See [PLAN.md](PLAN.md) for the current status.
 - [Axycord](https://github.com/Axycord/Axycord)
 - [Axycord Plugins](https://github.com/Axycord/Axycord-Plugins)
 - [Axycord Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
+- [Axycord Support Server](https://discord.gg/hybgNPC4e5)
 - [Report an issue](https://github.com/Axycord/Axycord/issues)
 
 ## Download and updates
@@ -49,6 +59,39 @@ offers manual checks, release notes, commit history, downloads and installation.
 Users start downloads and approve installation. The updater verifies the APK's
 size, SHA-256, package, version and signing identity. You can also browse
 [all releases](https://github.com/Axycord/Axycord/releases).
+
+## Unreleased
+
+These changes are on `main` after v2.0. They are **not included in the existing
+v2.0 APKs** linked above.
+
+- **Voice and calls:** member Disconnect sends an explicit channel removal;
+  private-call participant avatars refresh as user data arrives.
+- **Voice messages:** the selected note keeps playing while scrolling, switching
+  chats or using another app. A themed in-app mini player offers playback, seek,
+  speed and stop controls, with background notification controls.
+- **Chat headers:** long names scroll within the available title space, preserving
+  action icons. Reduced motion uses truncation. Toolbar refreshes clear stale menu
+  items before restoring actions, addressing duplicate Search buttons.
+- **Loading:** native indeterminate loaders use themed skeletons, with static
+  placeholders for reduced motion. Determinate upload/download progress remains.
+- **Badges:** User Settings → Badges opens a native directory with owned/earnable
+  badges, details, tier milestones, rarity and available progress. Profile badge
+  taps open details. Account owners can show/hide eligible badges; other profiles
+  are read-only and Discord's protected badges remain visible.
+- **Screen sharing:** initializes capture dimensions before frame delivery,
+  moves rotation resizing off the frame callback and cancels pending work on Stop.
+- **Status indicators:** separate Chat and Header switches in Feature Flags.
+  Existing combined preferences and old backups retain their choices; visible
+  chat rows refresh the setting when returning from Settings.
+- **Support:** one Axycord Support Server entry links to
+  [our Discord server](https://discord.gg/hybgNPC4e5).
+
+Focused automated tests, compilation, resource linking and Android lint pass.
+Live-device checks remain open for voice controls, background playback, call
+avatars, headers, loading themes, badge management and screen-share lifecycle.
+See [PLAN.md](PLAN.md) for verification targets and limits. The custom
+Axycord-user badge and opt-in registry are deferred.
 
 ## What's new in 2.0
 
