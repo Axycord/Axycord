@@ -189,6 +189,26 @@ media buffering, large fonts and determinate upload/download progress at
 `views/SkeletonProgressBar.kt` and `utilities/theme/ThemeRuntime.kt` under
 `app/src/main/java/com/discord/`, against the existing layouts and loader states.
 
+### Badge directory and visibility
+
+The User Settings Badges row and profile badge taps open native catalog/details
+screens. They display owned/earnable server-defined badges, static icons, tier
+milestones, rarity and available progress, including numeric IDs outside the
+legacy flag matrix. The account owner can hide/show eligible badges through the
+verified settings PATCH; other profiles are read-only and Staff/Nitro stay
+protected. A fresh catalog merge preserves unrelated hidden preferences and
+does not reset display order. Profile snapshots refresh only after success.
+
+Requests capture the account's authorization header and cancel on account
+changes; view-model state survives rotation and native navigation restores the
+target user/badge arguments. See [the API contract](docs/badge-directory.md).
+Ten focused badge transport/state/regression tests, the settings navigation
+tests, app compilation, resource linking and Android lint pass.
+Dedicated-device/backend verification remains open at
+`widgets/user/badges/WidgetUserBadges.kt` and `BadgeDirectoryViewModel.kt` under
+`app/src/main/java/com/discord/`, against the referenced current Discord client.
+The custom Axycord badge/opt-in registry is deferred by maintainer request.
+
 ### Plugins
 
 Bundled and installed-APK plugins use the typed host API, deterministic dependency

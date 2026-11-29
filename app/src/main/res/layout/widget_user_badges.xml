@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar" />
+    </com.google.android.material.appbar.AppBarLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        <TextView android:text="@string/axycord_badge_hint" android:padding="16dp" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/UiKit.TextView" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <ProgressBar android:id="@+id/badge_loading" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/badge_list" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <androidx.core.widget.NestedScrollView android:id="@+id/badge_detail_scroll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                    <com.discord.views.VitoImageView android:id="@+id/badge_detail_icon" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center_horizontal" />
+                    <TextView android:id="@+id/badge_detail_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="20sp" style="@style/UiKit.TextView.Semibold" />
+                    <TextView android:id="@+id/badge_detail_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" style="@style/UiKit.TextView" />
+                    <LinearLayout android:id="@+id/badge_detail_tiers" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                    <com.discord.views.LoadingButton android:id="@+id/badge_visibility" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" app:lb_text="@string/axycord_badge_hide" />
+                    <TextView android:id="@+id/badge_fixed" android:text="@string/axycord_badge_fixed" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" style="@style/UiKit.TextView" />
+                    <TextView android:id="@+id/badge_guide" android:text="@string/axycord_badge_guide" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="20dp" android:paddingBottom="20dp" android:textColor="?attr/colorTextLink" android:background="?attr/selectableItemBackground" style="@style/UiKit.TextView" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+            <LinearLayout android:id="@+id/badge_error_box" android:visibility="gone" android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+                <TextView android:id="@+id/badge_error" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" style="@style/UiKit.TextView" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/badge_retry" android:text="@string/retry" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" style="@style/UiKit.Material.Button.Secondary" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

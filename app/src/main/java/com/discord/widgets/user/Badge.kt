@@ -224,15 +224,18 @@ data class Badge(
         /**
          * Tap handler for a badge row.
          *
-         * The reference routes an upsell badge into the premium purchase sheet
-         * (`b.a.a.b.c` / `WidgetChoosePlan`), which is not reconstructed; until it is, an upsell
-         * badge falls through to the same tooltip toast as every other badge rather than opening
-         * nothing.
+         * Modern profiles open their owner's directory/details. A badge without a known profile
+         * identity retains its accessible tooltip instead.
          */
         @JvmStatic
-        fun onBadgeClick(fragmentManager: FragmentManager, context: Context): (Badge) -> Unit =
+        @JvmOverloads
+        fun onBadgeClick(fragmentManager: FragmentManager, context: Context,
+            userId: () -> Long? = { com.discord.stores.StoreStream.getUsers().getMe().id }): (Badge) -> Unit =
             { badge ->
-                Toast.makeText(context, badge.tooltip ?: badge.text, Toast.LENGTH_SHORT).show()
+                val target = userId()?.takeIf { it > 0 }
+                if (target != null) com.discord.widgets.user.badges.WidgetUserBadges.open(context, target,
+                    com.discord.widgets.user.badges.BadgeVisibilityPolicy.directoryId(badge.badgeId))
+                else Toast.makeText(context, badge.tooltip ?: badge.text, Toast.LENGTH_SHORT).show()
             }
     }
 }

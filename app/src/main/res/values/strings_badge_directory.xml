@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_badge_directory">Badges</string>
+    <string name="axycord_badge_hint">Profiles display up to six badges. Hidden badges remain in the Badge Directory.</string>
+    <string name="axycord_badge_not_earned">Not earned</string>
+    <string name="axycord_badge_enabled">Enabled on profile</string>
+    <string name="axycord_badge_hidden">Hidden from profile</string>
+    <string name="axycord_badge_show">Show badge</string>
+    <string name="axycord_badge_hide">Hide badge</string>
+    <string name="axycord_badge_fixed">Discord keeps this badge visible.</string>
+    <string name="axycord_badge_failed">Couldn\'t load badges. Try again.</string>
+    <string name="axycord_badge_session_ended">Reopen Badges after signing in to a Discord account.</string>
+    <string name="axycord_badge_empty">No badges are available for this profile.</string>
+    <string name="axycord_badge_updated">Badge updated</string>
+    <string name="axycord_badge_progress">Progress: %1$s / %2$s</string>
+    <string name="axycord_badge_common">Common</string>
+    <string name="axycord_badge_rare">Rare</string>
+    <string name="axycord_badge_epic">Epic</string>
+    <string name="axycord_badge_mythic">Mythic</string>
+    <string name="axycord_badge_guide">Learn how to earn Discord badges</string>
+</resources>

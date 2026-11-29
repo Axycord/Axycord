@@ -418,6 +418,17 @@ interface RestAPIInterface : AxycordFeatureRoutes {
         @Query("with_mutual_friends_count") withMutualFriendsCount: Boolean = false,
     ): Observable<UserProfile>
 
+    @GET("users/{userId}/badges")
+    fun userBadgesGet(@Path("userId") userId: Long, @Header("Authorization") authorization: String): Observable<com.discord.api.user.BadgeDirectoryResponse>
+
+    @GET("users/{userId}/badges/{badgeId}")
+    fun userBadgeGet(@Path("userId") userId: Long, @Path("badgeId") badgeId: Int,
+        @Header("Authorization") authorization: String): Observable<com.discord.api.user.DirectoryBadge>
+
+    @PATCH("users/@me/badges/settings")
+    fun userBadgeSettingsUpdate(@Header("Authorization") authorization: String,
+        @Body settings: com.discord.api.user.BadgeVisibilitySettings): Observable<Void>
+
     @GET("users/{userId}/application-identities")
     fun userApplicationIdentitiesGet(
         @Path("userId") userId: Long,

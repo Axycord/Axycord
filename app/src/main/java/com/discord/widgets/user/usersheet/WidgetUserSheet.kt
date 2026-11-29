@@ -209,7 +209,7 @@ class WidgetUserSheet : AppBottomSheet() {
         }
         bindActionButtons()
         binding.userSheetProfileHeaderView
-            .setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()))
+            .setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()) { argumentsOrDefault.getLong(ARG_USER_ID) })
         bindAdminView()
         bindStageActions()
         bindVoiceSettings()
