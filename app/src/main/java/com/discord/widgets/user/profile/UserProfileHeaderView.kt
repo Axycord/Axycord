@@ -35,6 +35,17 @@ class UserProfileHeaderView(context: Context, attrs: AttributeSet) : LinearLayou
     private var onBannerPress: () -> Unit = {}
     private var onBadgeClick: (Badge) -> Unit = {}
     private var onAvatarRepresentativeColorUpdated: (Int) -> Unit = {}
+    private var badgeOwnerId: Long? = null
+    private var defaultBadges: List<Badge> = emptyList()
+    private var editedBadges: Pair<Long, List<Badge>>? = null
+
+    /** A draft belongs to exactly one profile; never reuse it for a different user. */
+    internal fun previewBadges(ownerId: Long, badges: List<Badge>?) {
+        val next = badges?.let { ownerId to it }
+        if (editedBadges == next) return
+        editedBadges = next
+        if (badgeOwnerId == ownerId) setBadges(badges ?: defaultBadges)
+    }
 
     /**
      * False when the host already paints the profile gradient behind this view. Filling our own
@@ -92,7 +103,9 @@ class UserProfileHeaderView(context: Context, attrs: AttributeSet) : LinearLayou
         )
         binding.userAka.visibility = if (state.showAkas) View.VISIBLE else View.GONE
         binding.userAka.configure(state.guildMembersForAka)
-        setBadges(badgesFor(state))
+        badgeOwnerId = state.user.id
+        defaultBadges = badgesFor(state)
+        setBadges(editedBadges?.takeIf { it.first == state.user.id }?.second ?: defaultBadges)
         PresenceUtils.setCustomStatusText(state.presence, binding.userProfileHeaderCustomStatus)
         binding.avatarEdit.visibility = if (state.editable) View.VISIBLE else View.GONE
         binding.bannerEdit.visibility = if (state.editable) View.VISIBLE else View.GONE

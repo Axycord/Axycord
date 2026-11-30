@@ -80,8 +80,9 @@ data class UserProfile(
     data class ProfileBadge(
         val id: String,
         val description: String,
-        val icon: String,
+        val icon: String?,
         val link: String? = null,
+        @SerializedName("simple_icon_url") val simpleIconUrl: String? = null,
     )
 
     data class ProfileWidget(

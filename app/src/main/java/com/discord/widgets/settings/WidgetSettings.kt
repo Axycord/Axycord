@@ -27,7 +27,6 @@ import com.discord.widgets.settings.account.WidgetSettingsAccount
 import com.discord.widgets.settings.developer.WidgetSettingsDeveloper
 import com.discord.widgets.notice.WidgetNoticeDialog
 import com.discord.widgets.user.Badge
-import com.discord.widgets.user.badges.WidgetUserBadges
 import com.discord.widgets.user.WidgetUserStatusSheet
 import com.discord.widgets.settings.profile.WidgetEditUserOrGuildMemberProfile
 import com.discord.widgets.user.profile.UserProfileHeaderViewModel
@@ -106,7 +105,7 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
             binding.voice, binding.notifications, binding.textImagesSettings, binding.appearance,
             binding.accessibility, binding.behavior, binding.language, binding.activityStatus,
             binding.backend, binding.proxy, binding.featureFlags, binding.plugins,
-            binding.developerOptions, binding.updates, binding.settingsBadgeDirectory)) {
+            binding.developerOptions, binding.updates)) {
             row.setOnClickListener { SettingsNavigation.push(this, routes.getValue(row.id)()) }
         }
         binding.profile.setOnClickListener { WidgetEditUserOrGuildMemberProfile.launch(requireContext()) }
@@ -255,7 +254,6 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
 
         /** Rows that push a settings page into this tab, by row id. [WidgetSettingsSearch] indexes these pages. */
         internal val routes: Map<Int, () -> Fragment> = mapOf(
-            R.id.settings_badge_directory to ::WidgetUserBadges,
             R.id.account to ::WidgetSettingsAccount,
             R.id.privacy to ::WidgetSettingsPrivacy,
             R.id.authorized_apps to ::WidgetSettingsAuthorizedApps,

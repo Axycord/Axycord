@@ -30,16 +30,35 @@ class BadgeTest {
 
         val badges = Badge.getModernBadges(profile)!!
 
-        assertEquals(listOf("unknown_guild_badge", "new_badge"), badges.map(Badge::badgeId))
+        assertEquals(listOf("unknown_guild_badge", "new_badge", "malformed"), badges.map(Badge::badgeId))
         assertEquals(
             listOf(
                 "https://cdn.discordapp.com/badge-icons/def456.png",
                 "https://cdn.discordapp.com/badge-icons/abc123.png",
+                null,
             ),
             badges.map(Badge::iconUrl),
         )
-        assertEquals(listOf("Unknown is safe", "A new badge"), badges.map(Badge::tooltip))
-        assertEquals("https://discord.com/example", badges.last().link)
+        assertEquals(listOf("Unknown is safe", "A new badge", "No asset"), badges.map(Badge::tooltip))
+        assertEquals("https://discord.com/example", badges[1].link)
+        assertEquals(listOf(2L, 2L, 2L), badges.map(Badge::ownerId))
+        assertEquals(com.discord.R.drawable.ic_help_24dp, badges.last().icon)
+    }
+
+    @Test
+    fun `subscription and boost dates come from the viewed profile`() {
+        val profile = gson.fromJson("""{
+            "user":{"id":"42","username":"target"},
+            "premium_since":"2025-02-01T00:00:00Z",
+            "premium_guild_since":"2026-03-01T00:00:00Z",
+            "badges":[
+                {"id":"premium_tenure_12_month","description":"Nitro","icon":"nitro"},
+                {"id":"guild_booster_lvl3","description":"Boosting","icon":"boost"}
+            ]
+        }""", UserProfile::class.java)
+        val badges = Badge.getModernBadges(profile)!!
+        assertEquals(listOf(42L, 42L), badges.map(Badge::ownerId))
+        assertEquals(listOf("2025-02-01T00:00:00Z", "2026-03-01T00:00:00Z"), badges.map(Badge::obtainedAt))
     }
 
     @Test

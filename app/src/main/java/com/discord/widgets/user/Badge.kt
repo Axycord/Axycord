@@ -2,7 +2,6 @@ package com.discord.widgets.user
 
 import com.discord.utilities.rest.ClientBackend
 import android.content.Context
-import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.fragment.app.FragmentManager
 import com.discord.R
@@ -33,6 +32,8 @@ data class Badge(
     val iconUrl: String? = null,
     val badgeId: String? = null,
     val link: String? = null,
+    val ownerId: Long? = null,
+    val obtainedAt: String? = null,
 ) {
 
     companion object {
@@ -64,7 +65,10 @@ data class Badge(
             isMeUserPremium: Boolean,
             isMeUserVerified: Boolean,
             context: Context,
-        ): List<Badge> = getModernBadges(profile) ?: with(UserUtils) {
+        ): List<Badge> {
+            // A stale response for another profile must never be relabelled as this user.
+            if (profile.user.id > 0 && profile.user.id != user.id) return emptyList()
+            return (getModernBadges(profile) ?: with(UserUtils) {
             val badges = ArrayList<Badge>(8)
             val canUpSell = !isMeUserPremium && isMeUserVerified
 
@@ -165,21 +169,50 @@ data class Badge(
                 )
             }
             badges
+        }).map { badge ->
+            badge.copy(ownerId = user.id, obtainedAt = badge.obtainedAt ?: when {
+                badge.badgeId?.let(com.discord.widgets.user.badges.BadgeVisibilityPolicy::directoryId) == 1 ||
+                    badge.icon == R.drawable.ic_profile_badge_nitro_32dp -> profile.premiumSince
+                badge.badgeId?.let(com.discord.widgets.user.badges.BadgeVisibilityPolicy::directoryId) == 12 ||
+                    badge.icon in BOOST_ICONS -> profile.premiumGuildSince
+                else -> null
+            })
         }
+
+        }
+
+        private val BOOST_ICONS = setOf(
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl1_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl2_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl3_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl4_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl5_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl6_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl7_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl8_32dp,
+            R.drawable.ic_profile_badge_premium_guild_subscription_lvl9_32dp,
+        )
 
         /** Puts guild badges first and preserves server order within both arrays. */
         internal fun getModernBadges(profile: UserProfile): List<Badge>? {
             if (profile.badges == null && profile.guildBadges == null) return null
-            return (profile.guildBadges.orEmpty() + profile.badges.orEmpty()).mapNotNull { badge ->
-                badge.icon.takeIf(String::isNotBlank)?.let { icon ->
+            return (profile.guildBadges.orEmpty() + profile.badges.orEmpty()).map { badge ->
+                val image = badge.icon?.takeIf(String::isNotBlank)?.let { "$PROFILE_BADGE_CDN/$it.png" }
+                    ?: badge.simpleIconUrl?.takeIf(String::isNotBlank)
                     Badge(
+                        icon = if (image == null) R.drawable.ic_help_24dp else 0,
                         text = badge.description,
                         tooltip = badge.description,
-                        iconUrl = "$PROFILE_BADGE_CDN/$icon.png",
+                        iconUrl = image,
                         badgeId = badge.id,
                         link = badge.link,
+                        ownerId = profile.user.id.takeIf { it > 0 },
+                        obtainedAt = when (com.discord.widgets.user.badges.BadgeVisibilityPolicy.directoryId(badge.id)) {
+                            1 -> profile.premiumSince
+                            12 -> profile.premiumGuildSince
+                            else -> null
+                        },
                     )
-                }
             }
         }
 
@@ -230,12 +263,10 @@ data class Badge(
         @JvmStatic
         @JvmOverloads
         fun onBadgeClick(fragmentManager: FragmentManager, context: Context,
-            userId: () -> Long? = { com.discord.stores.StoreStream.getUsers().getMe().id }): (Badge) -> Unit =
+            userId: () -> Long? = { null }): (Badge) -> Unit =
             { badge ->
-                val target = userId()?.takeIf { it > 0 }
-                if (target != null) com.discord.widgets.user.badges.WidgetUserBadges.open(context, target,
-                    com.discord.widgets.user.badges.BadgeVisibilityPolicy.directoryId(badge.badgeId))
-                else Toast.makeText(context, badge.tooltip ?: badge.text, Toast.LENGTH_SHORT).show()
+                val target = badge.ownerId?.takeIf { it > 0 } ?: userId()?.takeIf { it > 0 }
+                com.discord.widgets.user.badges.WidgetBadgeDetails.show(fragmentManager, target, badge)
             }
     }
 }

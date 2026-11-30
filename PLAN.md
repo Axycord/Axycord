@@ -210,22 +210,34 @@ and remote late joins, against the packaged
 
 ### Badge directory and visibility
 
-The User Settings Badges row and profile badge taps open native catalog/details
-screens. They display owned/earnable server-defined badges, static icons, tier
-milestones, rarity and available progress, including numeric IDs outside the
-legacy flag matrix. The account owner can hide/show eligible badges through the
-verified settings PATCH; other profiles are read-only and Staff/Nitro stay
-protected. A fresh catalog merge preserves unrelated hidden preferences and
-does not reset display order. Profile snapshots refresh only after success.
+Badge management is implemented for the 3.1 release candidate. The shared REST
+transport negotiates the verified web context for badge endpoints and profile
+reads while retaining the native User-Agent. Live RN-context requests returned
+404/code 0; web context returned 200/23 definitions. Native profile responses
+omitted two selected game badges; web-context responses returned all five in the
+correct order. Other endpoints retain native metadata.
 
-Requests capture the account's authorization header and cancel on account
-changes; view-model state survives rotation and native navigation restores the
-target user/badge arguments. See [the API contract](docs/badge-directory.md).
-Ten focused badge transport/state/regression tests, the settings navigation
-tests, app compilation, resource linking and Android lint pass.
-Dedicated-device/backend verification remains open at
-`widgets/user/badges/WidgetUserBadges.kt` and `BadgeDirectoryViewModel.kt` under
-`app/src/main/java/com/discord/`, against the referenced current Discord client.
+Four-column collections and the three-column customization sheet use actual
+owned/hidden badge data. Profile editing places Badges between Pronouns and Bio;
+the standalone settings route is removed. Details have independent requests and
+retain available original metadata on failure. Visibility/order writes merge
+fresh server data and roll back rejection. Account/session identity scopes
+models and restored routes. Reorder eligibility reads the genuine Me cache.
+Nitro stays visible; Staff remains backend-fixed. Unknown IDs/assets retain
+metadata or a neutral fallback. See [the API contract](docs/badge-directory.md).
+
+Fifty-three focused state, transport, profile and Robolectric checks passed,
+including five base themes; NewApi lint passed. Dedicated BlueStacks checks
+verified catalog/icons, collections, descriptions/counts, hide/unhide, Nitro
+protection, generic reordering, profile updates and persistence across an
+in-place update/restart. Original visibility/order were restored. The final
+sheet expansion, themed detail-row and tile-outline refinements are included
+in the release build. Further live testing was stopped at the maintainer's
+explicit request to publish 3.1. Nitro-specific drag and a second live account
+were not confirmed; account-switch isolation is fixture-tested. Temporary
+diagnostic components were removed. Emulator login/data remain intact.
+
+Release artifact build/verification and publication are pending.
 
 Main settings retains one Axycord Support Server row, linked to
 `https://discord.gg/hybgNPC4e5`; the duplicate generic Support row and its unused
@@ -573,7 +585,7 @@ Phase 11 remains in progress.
 
 | Area | Retained decision |
 | --- | --- |
-| Axycord branding | Maintained by `mmaarij`. Client text, source/resource names and theme exports use Axycord. Application ID is `mmaarij.axycord`, version name is `3.0`, and updates come from `Axycord/Axycord` GitHub Releases. Plugin API, Gradle IDs and codegen use `mmaarij.axycord`; plugins require a rebuild against the renamed SDK. Cloud backup and theme imports retain legacy format compatibility. Discord namespaces and JNI names preserve their binary contracts. |
+| Axycord branding | Maintained by `mmaarij`. Client text, source/resource names and theme exports use Axycord. Application ID is `mmaarij.axycord`, version name is `3.1`, and updates come from `Axycord/Axycord` GitHub Releases. Plugin API, Gradle IDs and codegen use `mmaarij.axycord`; plugins require a rebuild against the renamed SDK. Cloud backup and theme imports retain legacy format compatibility. Discord namespaces and JNI names preserve their binary contracts. |
 | Modern features | Backport confirmed modern usernames, profile cosmetics, polls, forwarding, bot components, Apps/Activities and other explicitly requested features without replacing the native UI architecture |
 | Display names | Use the shared guild nickname/global name/username resolution; do not invent precedence separately per screen |
 | Gateway | Use zstd only, streaming Gson and CLIENT_STATE_V2; the Fastjson2 experiment and zlib fallback were removed |

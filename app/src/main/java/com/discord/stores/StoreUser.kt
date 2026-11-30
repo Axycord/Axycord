@@ -135,6 +135,8 @@ class StoreUser(
     fun refreshDeveloperOverrides() = dispatcher.schedule { markChanged(MeUpdate, UsersUpdate) }
 
     fun getMe(): MeUser = meSnapshot
+    /** Server-backed identity for entitlement checks; the display snapshot may have a developer override. */
+    fun getMeWithoutDeveloperOverrides(): MeUser = meCache.get()
     @StoreThread fun getMeInternal(): MeUser = me
     fun getUsers(): Map<Long, User> = usersSnapshot
     fun getFetchingUserIds(): Set<Long> = fetchingUserIdsSnapshot

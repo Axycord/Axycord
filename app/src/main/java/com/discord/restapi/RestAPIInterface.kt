@@ -419,10 +419,10 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     ): Observable<UserProfile>
 
     @GET("users/{userId}/badges")
-    fun userBadgesGet(@Path("userId") userId: Long, @Header("Authorization") authorization: String): Observable<com.discord.api.user.BadgeDirectoryResponse>
+    fun userBadgesGet(@Path("userId") userId: String, @Header("Authorization") authorization: String): Observable<com.discord.api.user.BadgeDirectoryResponse>
 
     @GET("users/{userId}/badges/{badgeId}")
-    fun userBadgeGet(@Path("userId") userId: Long, @Path("badgeId") badgeId: Int,
+    fun userBadgeGet(@Path("userId") userId: String, @Path("badgeId") badgeId: Int,
         @Header("Authorization") authorization: String): Observable<com.discord.api.user.DirectoryBadge>
 
     @PATCH("users/@me/badges/settings")

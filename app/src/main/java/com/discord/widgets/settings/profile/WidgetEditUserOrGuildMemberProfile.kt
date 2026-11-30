@@ -7,16 +7,13 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.drawable.GradientDrawable
-import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
 import com.discord.api.user.AvatarDecorationData
 import com.discord.api.user.Nameplate
 import com.discord.i18n.I18nHooks
 import com.discord.nullserializable.NullSerializable
-import com.discord.stores.StoreCollectibles
 import androidx.core.view.isVisible
 import com.discord.stores.StoreStream
 import com.discord.utilities.color.ColorCompat
@@ -24,12 +21,8 @@ import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
 import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.user.UserUtils.getDisplayName
-import com.discord.views.DisplayNameTextView
 import com.discord.widgets.settings.premium.PremiumUpsellDialog
-import com.discord.views.AvatarDecorationView
-import com.discord.views.GuildTagView
 import com.discord.views.NameplateView
-import com.discord.widgets.user.profile.ProfileEffectView
 import com.discord.views.VitoImageView
 import androidx.core.widget.doAfterTextChanged
 import com.discord.R
@@ -40,7 +33,6 @@ import com.discord.app.AppToast
 import com.discord.utilities.user.UserUtils.displayName
 import com.discord.app.appViewModels
 import com.discord.media_picker.MediaPicker
-import com.discord.utilities.dimmer.DimmerView
 import com.discord.utilities.images.MGImages
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.bindToComponentLifecycle
@@ -48,13 +40,11 @@ import com.discord.utilities.rx.withDimmer
 import com.discord.utilities.rx.ui
 import com.discord.utilities.textprocessing.AstRenderer
 import com.discord.utilities.textprocessing.MessageRenderContext
-import com.discord.utilities.view.text.LinkifiedTextView
 import com.discord.widgets.user.Badge
-import com.discord.widgets.user.profile.UserProfileHeaderView
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
+import com.discord.widgets.user.badges.BadgeDirectoryViewModel
+import com.discord.widgets.user.badges.WidgetBadgeCustomization
+import com.discord.widgets.user.badges.asProfileBadge
+import com.discord.widgets.user.badges.bindBadgeImage
 import java.util.concurrent.atomic.AtomicBoolean
 import java.io.File
 import java.io.Serializable
@@ -71,55 +61,16 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         handleMediaPickerActivityResult(MediaPickerRequest.CROP.requestCode, result.resultCode, result.data)
     }
 
+    private var _binding: com.discord.databinding.WidgetSettingsUserProfileBinding? = null
+    private val binding get() = requireNotNull(_binding)
     private var bindingText = false
     private var uploadTarget: UploadTarget? = null
     private var avatarSelection: SelectedImage? = null
     private var bannerSelection: SelectedImage? = null
     private var avatarColorHex = DEFAULT_BANNER_COLOR
+    private var badgeModel: BadgeDirectoryViewModel? = null
+    private var previewedBadges: List<Badge>? = null
 
-    private lateinit var root: TouchInterceptingCoordinatorLayout
-    private lateinit var header: UserProfileHeaderView
-    private lateinit var guildExplainer: View
-    private lateinit var guildHelp: TextView
-    private lateinit var nickContainer: View
-    private lateinit var nickname: TextInputLayout
-    private lateinit var displayNameContainer: View
-    private lateinit var displayName: TextInputLayout
-    private lateinit var pronouns: TextInputLayout
-    private lateinit var pronounsHelp: TextView
-    private lateinit var bioHeader: TextView
-    private lateinit var bioHelp: TextView
-    private lateinit var bioPreviewCard: CardView
-    private lateinit var bioPreview: LinkifiedTextView
-    private lateinit var bioEditorCard: CardView
-    private lateinit var bioEditor: TextInputEditText
-    private lateinit var bioEditorWrap: TextInputLayout
-    private lateinit var profileEffect: ProfileEffectView
-    private lateinit var themeColorsHeader: TextView
-    private lateinit var themeColorsCard: CardView
-    private lateinit var themeColorsUpsell: MaterialButton
-    private lateinit var themeColorPrimary: View
-    private lateinit var themeColorAccent: View
-    private lateinit var themeColorsReset: TextView
-    private lateinit var avatarDecorationHeader: TextView
-    private lateinit var nameplateHeader: TextView
-    private lateinit var avatarDecorationCard: CardView
-    private lateinit var avatarDecorationPreviewAvatar: VitoImageView
-    private lateinit var avatarDecorationPreview: AvatarDecorationView
-    private lateinit var avatarDecorationValue: TextView
-    private lateinit var nameplateCard: CardView
-    private lateinit var displayNameStylesHeader: TextView
-    private lateinit var displayNameStylesCard: CardView
-    private lateinit var displayNameStylesRowPreview: DisplayNameTextView
-    private lateinit var nameplatePreview: NameplateView
-    private lateinit var nameplateValue: TextView
-    private lateinit var primaryGuildHeader: TextView
-    private lateinit var primaryGuildCard: CardView
-    private lateinit var primaryGuildIcon: VitoImageView
-    private lateinit var primaryGuildValue: TextView
-    private lateinit var primaryGuildTagPreview: GuildTagView
-    private lateinit var save: FloatingActionButton
-    private lateinit var dimmer: DimmerView
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         uploadTarget = savedInstanceState?.getSerializable(STATE_UPLOAD_TARGET) as? UploadTarget
@@ -130,6 +81,14 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         draft?.let(viewModel::restoreDraft)
         avatarSelection?.let { restoreSelection(it, UploadTarget.AVATAR, draft) }
         bannerSelection?.let { restoreSelection(it, UploadTarget.BANNER, viewModel.draft() ?: draft) }
+    }
+
+    override fun onDestroyView() {
+        binding.root.onInterceptTouchEvent = null
+        _binding = null
+        badgeModel = null
+        previewedBadges = null
+        super.onDestroyView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -152,49 +111,22 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        root = view as TouchInterceptingCoordinatorLayout
-        header = view.findViewById(R.id.user_settings_profile_header_view)
-        profileEffect = view.findViewById(R.id.user_settings_profile_effect)
-        guildExplainer = view.findViewById(R.id.guild_profile_explainer_container)
-        guildHelp = view.findViewById(R.id.guild_member_profile_help_text_overall)
-        nickContainer = view.findViewById(R.id.nick_container)
-        nickname = view.findViewById(R.id.set_nickname_text)
-        displayNameContainer = view.findViewById(R.id.display_name_container)
-        displayName = view.findViewById(R.id.set_display_name_text)
-        pronouns = view.findViewById(R.id.set_pronouns_text)
-        pronounsHelp = view.findViewById(R.id.pronouns_help_text)
-        bioHeader = view.findViewById(R.id.bio_header)
-        bioHelp = view.findViewById(R.id.bio_help_text)
-        bioPreviewCard = view.findViewById(R.id.bio_preview_card)
-        bioPreview = view.findViewById(R.id.bio_preview_text)
-        bioEditorCard = view.findViewById(R.id.bio_editor_card)
-        bioEditor = view.findViewById(R.id.bio_editor_text_input_field)
-        bioEditorWrap = view.findViewById(R.id.bio_editor_text_input_field_wrap)
-        themeColorsHeader = view.findViewById(R.id.theme_colors_header)
-        themeColorsCard = view.findViewById(R.id.theme_colors_card)
-        themeColorsUpsell = view.findViewById(R.id.theme_colors_upsell)
-        themeColorPrimary = view.findViewById(R.id.theme_color_primary)
-        themeColorAccent = view.findViewById(R.id.theme_color_accent)
-        themeColorsReset = view.findViewById(R.id.theme_colors_reset)
-        avatarDecorationHeader = view.findViewById(R.id.avatar_decoration_header)
-        nameplateHeader = view.findViewById(R.id.nameplate_header)
-        avatarDecorationCard = view.findViewById(R.id.avatar_decoration_card)
-        avatarDecorationPreviewAvatar = view.findViewById(R.id.avatar_decoration_preview_avatar)
-        avatarDecorationPreview = view.findViewById(R.id.avatar_decoration_preview)
-        avatarDecorationValue = view.findViewById(R.id.avatar_decoration_value)
-        nameplateCard = view.findViewById(R.id.nameplate_card)
-        displayNameStylesHeader = view.findViewById(R.id.display_name_styles_header)
-        displayNameStylesCard = view.findViewById(R.id.display_name_styles_card)
-        displayNameStylesRowPreview = view.findViewById(R.id.display_name_styles_row_preview)
-        nameplatePreview = view.findViewById(R.id.nameplate_preview)
-        nameplateValue = view.findViewById(R.id.nameplate_value)
-        primaryGuildHeader = view.findViewById(R.id.primary_guild_header)
-        primaryGuildCard = view.findViewById(R.id.primary_guild_card)
-        primaryGuildIcon = view.findViewById(R.id.primary_guild_icon)
-        primaryGuildValue = view.findViewById(R.id.primary_guild_value)
-        primaryGuildTagPreview = view.findViewById(R.id.primary_guild_tag_preview)
-        save = view.findViewById(R.id.save_fab)
-        dimmer = view.findViewById(R.id.dimmer_view)
+        _binding = com.discord.databinding.WidgetSettingsUserProfileBinding.bind(view)
+        val ownProfile = guildId == null
+        binding.profileBadgesHeader.isVisible = ownProfile
+        binding.profileBadgesCard.isVisible = ownProfile
+        if (ownProfile) {
+            val owner = StoreStream.getUsers().getMe().id
+            if (owner > 0) badgeModel = BadgeDirectoryViewModel.obtain(requireActivity(), owner)
+            binding.profileBadgesRow.setOnClickListener {
+                badgeModel?.takeIf { !it.requireViewState().ended }?.let {
+                    WidgetBadgeCustomization.show(parentFragmentManager, it.userId)
+                }
+            }
+            binding.profileBadgesPreview.setOnClickListener { binding.profileBadgesRow.performClick() }
+            // The scrollable preview otherwise consumes taps before the containing row can open.
+            (binding.profileBadgesPreview.parent as View).setOnClickListener { binding.profileBadgesRow.performClick() }
+        }
 
         if (guildId == null) {
             setActionBarTitle(R.string.user_settings_user_profile)
@@ -204,27 +136,27 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         }
         setActionBarDisplayHomeAsUpEnabled()
 
-        nickname.editText?.doAfterTextChanged {
+        binding.setNicknameText.editText?.doAfterTextChanged {
             if (!bindingText) viewModel.updateNickname(it?.toString().orEmpty())
         }
-        nickname.setEndIconOnClickListener { viewModel.updateNickname("") }
-        displayName.editText?.doAfterTextChanged {
+        binding.setNicknameText.setEndIconOnClickListener { viewModel.updateNickname("") }
+        binding.setDisplayNameText.editText?.doAfterTextChanged {
             if (!bindingText) viewModel.updateDisplayName(it?.toString().orEmpty())
         }
-        displayName.setEndIconOnClickListener { viewModel.updateDisplayName("") }
-        pronouns.editText?.doAfterTextChanged {
+        binding.setDisplayNameText.setEndIconOnClickListener { viewModel.updateDisplayName("") }
+        binding.setPronounsText.editText?.doAfterTextChanged {
             if (!bindingText) viewModel.updatePronouns(it?.toString().orEmpty())
         }
-        pronouns.setEndIconOnClickListener { viewModel.updatePronouns("") }
-        bioEditor.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        save.setOnClickListener {
+        binding.setPronounsText.setEndIconOnClickListener { viewModel.updatePronouns("") }
+        binding.bioEditorTextInputField.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        binding.saveFab.setOnClickListener {
             setCurrentBioFromEditor()
-            dimmer.setDimmed(true)
+            binding.dimmerView.setDimmed(true)
             viewModel.saveChanges(view.context)
         }
-        root.onInterceptTouchEvent = ::finishBioEditOutside
-        header.setOnAvatarRepresentativeColorUpdated { color -> avatarColorHex = colorHex(color) }
-        header.setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()))
+        binding.root.onInterceptTouchEvent = ::finishBioEditOutside
+        binding.userSettingsProfileHeaderView.setOnAvatarRepresentativeColorUpdated { color -> avatarColorHex = colorHex(color) }
+        binding.userSettingsProfileHeaderView.setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()))
         parentFragmentManager.setFragmentResultListener(
             WidgetEditProfileBannerSheet.REQUEST_KEY,
             viewLifecycleOwner,
@@ -339,34 +271,68 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         }
         val selectedId = loaded.selectedPrimaryGuildId
         val selected = eligible.firstOrNull { it.id == selectedId }
-        primaryGuildHeader.isVisible = eligible.isNotEmpty()
-        primaryGuildCard.isVisible = eligible.isNotEmpty()
+        binding.primaryGuildHeader.isVisible = eligible.isNotEmpty()
+        binding.primaryGuildCard.isVisible = eligible.isNotEmpty()
         if (eligible.isEmpty()) return
 
-        primaryGuildIcon.isVisible = selected != null
+        binding.primaryGuildIcon.isVisible = selected != null
         if (selected != null) {
-            primaryGuildIcon.setImageURI(IconUtils.getForGuild(selected.id, selected.icon))
+            binding.primaryGuildIcon.setImageURI(IconUtils.getForGuild(selected.id, selected.icon))
         }
-        primaryGuildValue.text = selected?.name
+        binding.primaryGuildValue.text = selected?.name
             ?: getString(R.string.user_settings_primary_guild_tag_placeholder)
-        primaryGuildTagPreview.bind(selected?.asWornTag())
-        primaryGuildCard.setOnClickListener {
+        binding.primaryGuildTagPreview.bind(selected?.asWornTag())
+        binding.primaryGuildCard.setOnClickListener {
             WidgetPrimaryGuildSheet.show(parentFragmentManager, selectedId)
         }
     }
 
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
+        badgeModel?.let { model ->
+            model.observeViewState().ui(this).appSubscribe(WidgetEditUserOrGuildMemberProfile::class.java) { state ->
+                val badges = when {
+                    state.ended -> emptyList()
+                    state.loaded -> state.badges.filter { !it.hidden }.take(6).map { it.asProfileBadge(model.userId) }
+                    else -> state.fallbackBadges.take(6)
+                }
+                binding.userSettingsProfileHeaderView.previewBadges(model.userId, if (state.loaded || state.ended) badges else null)
+                binding.profileBadgesRow.isEnabled = !state.saving && !state.ended
+                if (previewedBadges != badges) {
+                    previewedBadges = badges
+                    binding.profileBadgesPreview.removeAllViews()
+                    badges.forEach { badge ->
+                        binding.profileBadgesPreview.addView(VitoImageView(requireContext()).apply {
+                            contentDescription = badge.text
+                            bindBadgeImage(this, badge, MGImages.DistinctChangeDetector())
+                            // The entire preview is one control, as in the profile editor reference.
+                            isClickable = false
+                        }, android.widget.LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) })
+                    }
+                }
+            }
+            model.refresh()
+        }
         viewModel.observeViewState().bindToComponentLifecycle(this)
             .appSubscribe(WidgetEditUserOrGuildMemberProfile::class.java, onNext = ::configureUI)
         viewModel.observeHeaderViewState().bindToComponentLifecycle(this)
             .appSubscribe(WidgetEditUserOrGuildMemberProfile::class.java) { state ->
                 (state as? com.discord.widgets.user.profile.UserProfileHeaderViewModel.ViewState.Loaded)
                     ?.let { loaded ->
-                        header.updateViewState(loaded)
+                        binding.userSettingsProfileHeaderView.updateViewState(loaded)
+                        val colors = loaded.profileThemeColors(StoreStream.getUserSettingsSystem().isDarkTheme())
+                        binding.profileBadgesHeader.setTextColor(colors?.textDefault ?: ColorCompat.getThemedColor(requireContext(), R.attr.colorHeaderPrimary))
+                        binding.profileBadgesCard.setCardBackgroundColor(colors?.bodySurface ?: ColorCompat.getThemedColor(requireContext(), R.attr.colorBackgroundSecondary))
+                        binding.profileBadgesRow.background = GradientDrawable().apply {
+                            cornerRadius = dp(12).toFloat()
+                            setColor(colors?.sectionOverlay ?: ColorCompat.getThemedColor(requireContext(), R.attr.colorBackgroundSecondary))
+                            setStroke(dp(1), colors?.borderOverlay ?: ColorCompat.getThemedColor(requireContext(), R.attr.colorBackgroundModifierAccent))
+                        }
+                        binding.profileBadgesChevron.imageTintList = android.content.res.ColorStateList.valueOf(
+                            colors?.textMuted ?: ColorCompat.getThemedColor(requireContext(), R.attr.colorInteractiveNormal))
                         // The profile renders the effect over the header, so the editor must too or
                         // an unsaved pick cannot be judged.
-                        profileEffect.bind(
+                        binding.userSettingsProfileEffect.bind(
                             loaded.profileEffect,
                             loaded.reducedMotionEnabled && !loaded.allowAnimationInReducedMotion,
                         )
@@ -374,35 +340,37 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
             }
         viewModel.observeEvents().bindToComponentLifecycle(this)
             .appSubscribe(WidgetEditUserOrGuildMemberProfile::class.java) {
-                dimmer.setDimmed(false)
+                binding.dimmerView.setDimmed(false)
             }
     }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     /**
      * Primary and accent are written as one pair, so editing either sends both and the reset clears
      * both — the API has no way to express half a theme.
      */
     private fun configureThemeColors(loaded: SettingsUserProfileViewModel.ViewState.Loaded) {
-        themeColorsHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        binding.themeColorsHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
             0, 0, R.drawable.ic_nitro_wheel_16dp, 0,
         )
         // Without Nitro the swatches would advertise avatar-derived colours the profile will never
         // use, so the section is the upsell instead of a preview of something unreachable.
         val canEdit = loaded.canEditThemeColors
-        themeColorsCard.visibility = visible(canEdit)
-        themeColorsUpsell.visibility = visible(!canEdit)
-        themeColorsUpsell.setOnClickListener { showPremiumRequired() }
+        binding.themeColorsCard.visibility = visible(canEdit)
+        binding.themeColorsUpsell.visibility = visible(!canEdit)
+        binding.themeColorsUpsell.setOnClickListener { showPremiumRequired() }
         if (!canEdit) {
-            themeColorsReset.visibility = View.GONE
+            binding.themeColorsReset.visibility = View.GONE
             return
         }
         val (primary, accent) = effectiveThemeColors(loaded)
-        tintSwatch(themeColorPrimary, primary)
-        tintSwatch(themeColorAccent, accent)
-        themeColorsReset.visibility = visible(loaded.previewThemeColors != null)
-        themeColorsReset.setOnClickListener { viewModel.resetThemeColors() }
-        themeColorPrimary.setOnClickListener { openThemeColorPicker(loaded, THEME_TARGET_PRIMARY, primary) }
-        themeColorAccent.setOnClickListener { openThemeColorPicker(loaded, THEME_TARGET_ACCENT, accent) }
+        tintSwatch(binding.themeColorPrimary, primary)
+        tintSwatch(binding.themeColorAccent, accent)
+        binding.themeColorsReset.visibility = visible(loaded.previewThemeColors != null)
+        binding.themeColorsReset.setOnClickListener { viewModel.resetThemeColors() }
+        binding.themeColorPrimary.setOnClickListener { openThemeColorPicker(loaded, THEME_TARGET_PRIMARY, primary) }
+        binding.themeColorAccent.setOnClickListener { openThemeColorPicker(loaded, THEME_TARGET_ACCENT, accent) }
     }
 
     /**
@@ -448,17 +416,17 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         // would just earn a rejected save.
         val canEdit = loaded.canEditGuildProfile
         val badge = if (inGuild) R.drawable.ic_nitro_wheel_16dp else 0
-        avatarDecorationHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, badge, 0)
-        nameplateHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, badge, 0)
+        binding.avatarDecorationHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, badge, 0)
+        binding.nameplateHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, badge, 0)
         val decoration = loaded.previewAvatarDecoration
-        avatarDecorationPreviewAvatar.setImageURI(IconUtils.getForUser(loaded.user))
-        avatarDecorationPreview.bind(decoration)
-        avatarDecorationValue.text = collectibleLabel(
+        binding.avatarDecorationPreviewAvatar.setImageURI(IconUtils.getForUser(loaded.user))
+        binding.avatarDecorationPreview.bind(decoration)
+        binding.avatarDecorationValue.text = collectibleLabel(
             decoration,
             loaded.avatarDecorationName,
             isDefault = inGuild && loaded.currentAvatarDecoration.isInherited(loaded.savedAvatarDecoration),
         )
-        avatarDecorationCard.setOnClickListener {
+        binding.avatarDecorationCard.setOnClickListener {
             if (!canEdit) return@setOnClickListener showPremiumRequired()
             WidgetEditCollectibleSheet.show(
                 parentFragmentManager,
@@ -471,13 +439,13 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         renderPrimaryGuild(loaded)
 
         val nameplate = loaded.previewNameplate
-        nameplatePreview.bind(nameplate, NameplateView.Placement.MEMBER_LIST, selected = true)
-        nameplateValue.text = collectibleLabel(
+        binding.nameplatePreview.bind(nameplate, NameplateView.Placement.MEMBER_LIST, selected = true)
+        binding.nameplateValue.text = collectibleLabel(
             nameplate,
             loaded.nameplateName,
             isDefault = inGuild && loaded.currentNameplate.isInherited(loaded.savedNameplate),
         )
-        nameplateCard.setOnClickListener {
+        binding.nameplateCard.setOnClickListener {
             if (!canEdit) return@setOnClickListener showPremiumRequired()
             WidgetEditCollectibleSheet.show(
                 parentFragmentManager,
@@ -502,21 +470,21 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         // for free, but styling a name is itself the paid thing. `canEditGuildProfile` is always
         // true outside a guild, so gating on it left the account-wide row open to everyone.
         val canEdit = loaded.canEditThemeColors
-        displayNameStylesHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        binding.displayNameStylesHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
             0, 0, R.drawable.ic_nitro_wheel_16dp, 0,
         )
-        displayNameStylesHeader.visibility = View.VISIBLE
-        displayNameStylesCard.visibility = View.VISIBLE
+        binding.displayNameStylesHeader.visibility = View.VISIBLE
+        binding.displayNameStylesCard.visibility = View.VISIBLE
         val member = loaded.guild?.id?.let { StoreStream.getGuilds().getMember(it, loaded.user.id) }
         val styles = DisplayNameStyleUtils.resolve(loaded.user, member)
-        displayNameStylesRowPreview.text = loaded.user.getDisplayName(member?.nick)
+        binding.displayNameStylesRowPreview.text = loaded.user.getDisplayName(member?.nick)
         DisplayNameStyleRenderer.apply(
-            displayNameStylesRowPreview,
+            binding.displayNameStylesRowPreview,
             styles,
             DisplayNameStyleRenderer.Mode.FULL,
             ColorCompat.getThemedColor(requireContext(), R.attr.colorHeaderPrimary),
         )
-        displayNameStylesCard.setOnClickListener {
+        binding.displayNameStylesCard.setOnClickListener {
             if (!canEdit) return@setOnClickListener showPremiumRequired()
             WidgetDisplayNameStyles.launch(requireContext(), loaded.guild?.id)
         }
@@ -548,9 +516,9 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
     private fun configureUI(state: SettingsUserProfileViewModel.ViewState) {
         val loaded = state as SettingsUserProfileViewModel.ViewState.Loaded
         loaded.guild?.let { setActionBarSubtitle(it.name) }
-        guildExplainer.visibility = visible(loaded.guild != null)
+        binding.guildProfileExplainerContainer.visibility = visible(loaded.guild != null)
         loaded.guild?.let {
-            guildHelp.text = getString(R.string.change_identity_help_text_overall)
+            binding.guildMemberProfileHelpTextOverall.text = getString(R.string.change_identity_help_text_overall)
                 .replace("{guildName}", it.name)
                 .replace("!!", "")
         }
@@ -558,71 +526,71 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         configureThemeColors(loaded)
         configureCollectibles(loaded)
 
-        nickContainer.visibility = visible(loaded.guild != null)
+        binding.nickContainer.visibility = visible(loaded.guild != null)
         // The display name is account-wide, so it has no place on a per-guild profile.
-        displayNameContainer.visibility = visible(loaded.guild == null)
-        displayName.placeholderText = loaded.user.username
-        displayName.isEndIconVisible = !loaded.currentDisplayName.isNullOrEmpty()
+        binding.displayNameContainer.visibility = visible(loaded.guild == null)
+        binding.setDisplayNameText.placeholderText = loaded.user.username
+        binding.setDisplayNameText.isEndIconVisible = !loaded.currentDisplayName.isNullOrEmpty()
         val globalName = loaded.currentDisplayName.orEmpty()
-        if (displayName.editText?.text?.toString() != globalName) {
+        if (binding.setDisplayNameText.editText?.text?.toString() != globalName) {
             bindingText = true
-            displayName.editText?.setText(globalName)
-            displayName.editText?.setSelection(globalName.length)
+            binding.setDisplayNameText.editText?.setText(globalName)
+            binding.setDisplayNameText.editText?.setSelection(globalName.length)
             bindingText = false
         }
-        nickname.isEnabled = loaded.canEditNickname
-        nickname.hint = getString(
+        binding.setNicknameText.isEnabled = loaded.canEditNickname
+        binding.setNicknameText.hint = getString(
             if (loaded.canEditNickname) R.string.nickname else R.string.change_identity_modal_change_nickname_disabled,
         )
-        nickname.placeholderText = loaded.user.displayName
-        nickname.isEndIconVisible = !loaded.currentNickname.isNullOrEmpty()
+        binding.setNicknameText.placeholderText = loaded.user.displayName
+        binding.setNicknameText.isEndIconVisible = !loaded.currentNickname.isNullOrEmpty()
         val nick = loaded.currentNickname.orEmpty()
-        if (nickname.editText?.text?.toString() != nick) {
+        if (binding.setNicknameText.editText?.text?.toString() != nick) {
             bindingText = true
-            nickname.editText?.setText(nick)
-            nickname.editText?.setSelection(nick.length)
+            binding.setNicknameText.editText?.setText(nick)
+            binding.setNicknameText.editText?.setSelection(nick.length)
             bindingText = false
         }
 
         // In a guild, a blank field falls back to the account-wide pronouns.
-        pronounsHelp.visibility = visible(loaded.meMember != null)
-        pronouns.placeholderText = if (loaded.meMember != null && loaded.defaultPronouns.isNotEmpty()) {
+        binding.pronounsHelpText.visibility = visible(loaded.meMember != null)
+        binding.setPronounsText.placeholderText = if (loaded.meMember != null && loaded.defaultPronouns.isNotEmpty()) {
             loaded.defaultPronouns
         } else {
             getString(R.string.profile_customization_pronouns_placeholder)
         }
-        pronouns.isEndIconVisible = !loaded.currentPronouns.isNullOrEmpty()
+        binding.setPronounsText.isEndIconVisible = !loaded.currentPronouns.isNullOrEmpty()
         val currentPronouns = loaded.currentPronouns.orEmpty()
-        if (pronouns.editText?.text?.toString() != currentPronouns) {
+        if (binding.setPronounsText.editText?.text?.toString() != currentPronouns) {
             bindingText = true
-            pronouns.editText?.setText(currentPronouns)
-            pronouns.editText?.setSelection(currentPronouns.length)
+            binding.setPronounsText.editText?.setText(currentPronouns)
+            binding.setPronounsText.editText?.setSelection(currentPronouns.length)
             bindingText = false
         }
 
-        bioHeader.setText(if (loaded.meMember == null) R.string.user_popout_about_me else R.string.change_identity_bio_header)
+        binding.bioHeader.setText(if (loaded.meMember == null) R.string.user_popout_about_me else R.string.change_identity_bio_header)
         // A per-server bio needs Nitro to *edit*; hiding the section entirely made the setting
         // look absent, so it stays visible and the tap explains itself instead.
         val canEditBio = loaded.canEditGuildProfile
-        bioHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        binding.bioHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
             0, 0, if (loaded.guild != null) R.drawable.ic_nitro_wheel_16dp else 0, 0,
         )
-        bioHeader.visibility = View.VISIBLE
-        bioHelp.visibility = visible(loaded.guild != null)
-        bioEditorCard.visibility = visible(canEditBio && loaded.showBioEditor)
-        bioPreviewCard.visibility = visible(!canEditBio || !loaded.showBioEditor)
-        bioPreviewCard.setOnClickListener {
+        binding.bioHeader.visibility = View.VISIBLE
+        binding.bioHelpText.visibility = visible(loaded.guild != null)
+        binding.bioEditorCard.visibility = visible(canEditBio && loaded.showBioEditor)
+        binding.bioPreviewCard.visibility = visible(!canEditBio || !loaded.showBioEditor)
+        binding.bioPreviewCard.setOnClickListener {
             if (canEditBio) viewModel.updateIsEditingBio(true) else showPremiumRequired()
         }
-        bioEditorWrap.placeholderText = loaded.defaultBio.takeIf { loaded.guild != null }
-        if (loaded.isEditingBio && bioEditor.text?.toString() != loaded.currentBio.orEmpty()) {
-            bioEditor.setText(loaded.currentBio.orEmpty())
-            bioEditor.setSelection(bioEditor.length())
-            bioEditor.requestFocus()
-            showKeyboard(bioEditorWrap)
+        binding.bioEditorTextInputFieldWrap.placeholderText = loaded.defaultBio.takeIf { loaded.guild != null }
+        if (loaded.isEditingBio && binding.bioEditorTextInputField.text?.toString() != loaded.currentBio.orEmpty()) {
+            binding.bioEditorTextInputField.setText(loaded.currentBio.orEmpty())
+            binding.bioEditorTextInputField.setSelection(binding.bioEditorTextInputField.length())
+            binding.bioEditorTextInputField.requestFocus()
+            showKeyboard(binding.bioEditorTextInputFieldWrap)
         } else if (!loaded.showBioEditor) {
             loaded.bioAst?.let { ast ->
-                bioPreview.text = AstRenderer.render(
+                binding.bioPreviewText.text = AstRenderer.render(
                     ast,
                     MessageRenderContext(
                         requireContext(),
@@ -635,15 +603,15 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         }
 
         configureAvatar(loaded)
-        header.setOnBannerPress {
+        binding.userSettingsProfileHeaderView.setOnBannerPress {
             if (loaded.canEditGuildProfile) configureBanner(loaded) else showPremiumRequired()
         }
-        save.visibility = visible(loaded.showSaveFab)
+        binding.saveFab.visibility = visible(loaded.showSaveFab)
         setOnBackPressed(handler = { handleBackPressed(loaded) })
     }
 
     private fun configureAvatar(state: SettingsUserProfileViewModel.ViewState.Loaded) {
-        header.setOnAvatarEdit {
+        binding.userSettingsProfileHeaderView.setOnAvatarEdit {
             if (!state.canEditGuildProfile) return@setOnAvatarEdit showPremiumRequired()
 
             val options = buildList {
@@ -701,19 +669,19 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
     private fun setCurrentBioFromEditor() {
         val state = viewModel.viewState as? SettingsUserProfileViewModel.ViewState.Loaded ?: return
         if (!state.isEditingBio) return
-        viewModel.updateBio(bioEditor.text?.toString().orEmpty())
+        viewModel.updateBio(binding.bioEditorTextInputField.text?.toString().orEmpty())
         viewModel.updateIsEditingBio(false)
-        bioEditor.clearFocus()
-        hideKeyboard(bioEditorWrap)
+        binding.bioEditorTextInputField.clearFocus()
+        hideKeyboard(binding.bioEditorTextInputFieldWrap)
     }
 
     private fun finishBioEditOutside(event: MotionEvent?): Boolean {
         if (event?.actionMasked != MotionEvent.ACTION_UP && event?.actionMasked != MotionEvent.ACTION_CANCEL) return false
         val position = IntArray(2)
-        bioEditorWrap.getLocationOnScreen(position)
-        val outside = event.rawX !in position[0].toFloat()..(position[0] + bioEditorWrap.width).toFloat() ||
-            event.rawY !in position[1].toFloat()..(position[1] + bioEditorWrap.height).toFloat()
-        if (outside && bioEditorCard.visibility == View.VISIBLE) setCurrentBioFromEditor()
+        binding.bioEditorTextInputFieldWrap.getLocationOnScreen(position)
+        val outside = event.rawX !in position[0].toFloat()..(position[0] + binding.bioEditorTextInputFieldWrap.width).toFloat() ||
+            event.rawY !in position[1].toFloat()..(position[1] + binding.bioEditorTextInputFieldWrap.height).toFloat()
+        if (outside && binding.bioEditorCard.visibility == View.VISIBLE) setCurrentBioFromEditor()
         return false
     }
 
@@ -846,7 +814,7 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         val input = File(requireContext().cacheDir, RECENT_AVATAR_INPUT_FILE)
         MediaPicker.downloadRemoteImage(url, input)
             .ui(this)
-            .withDimmer(dimmer, 0L)
+            .withDimmer(binding.dimmerView, 0L)
             .appSubscribe(
                 WidgetEditUserOrGuildMemberProfile::class.java,
                 context = context,

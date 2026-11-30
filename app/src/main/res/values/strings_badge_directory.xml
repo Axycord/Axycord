@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="axycord_badge_directory">Badges</string>
-    <string name="axycord_badge_hint">Profiles display up to six badges. Hidden badges remain in the Badge Directory.</string>
-    <string name="axycord_badge_not_earned">Not earned</string>
-    <string name="axycord_badge_enabled">Enabled on profile</string>
     <string name="axycord_badge_hidden">Hidden from profile</string>
-    <string name="axycord_badge_show">Show badge</string>
     <string name="axycord_badge_hide">Hide badge</string>
     <string name="axycord_badge_fixed">Discord keeps this badge visible.</string>
     <string name="axycord_badge_failed">Couldn\'t load badges. Try again.</string>
     <string name="axycord_badge_session_ended">Reopen Badges after signing in to a Discord account.</string>
     <string name="axycord_badge_empty">No badges are available for this profile.</string>
-    <string name="axycord_badge_updated">Badge updated</string>
     <string name="axycord_badge_progress">Progress: %1$s / %2$s</string>
+    <string name="axycord_badge_progress_current">Current progress: %1$s</string>
     <string name="axycord_badge_common">Common</string>
     <string name="axycord_badge_rare">Rare</string>
     <string name="axycord_badge_epic">Epic</string>
     <string name="axycord_badge_mythic">Mythic</string>
-    <string name="axycord_badge_guide">Learn how to earn Discord badges</string>
+    <string name="axycord_badge_yours">Your badges</string>
+    <string name="axycord_badge_others">%1$s\'s badges</string>
+    <string name="axycord_badge_customize_button">Customize Your Badges</string>
+    <string name="axycord_badge_customize_title">Customize your badges</string>
+    <string name="axycord_badge_customize_subtitle">Drag to reorder. Long press to hide.</string>
+    <string name="axycord_badge_view_yours">View Your Badges</string>
+    <string name="axycord_badge_view_collection">View Badges</string>
+    <string name="axycord_badge_unknown">Badge</string>
+    <string name="axycord_badge_hide_menu">Hide Badge</string>
+    <string name="axycord_badge_unhide_menu">Unhide Badge</string>
+    <string name="axycord_badge_hidden_label">%1$s, hidden</string>
+    <string name="axycord_badge_nitro_fixed">Your earned Nitro badge always stays visible. You can still drag it to change its position.</string>
+    <string name="axycord_badge_staff_fixed">Discord keeps this badge visible and in a fixed position.</string>
+    <string name="axycord_badge_reorder_nitro">Discord requires Nitro to reorder badges. You can still hide and unhide eligible badges.</string>
+    <string name="axycord_badge_earned_on">Earned: %1$s</string>
+    <string name="axycord_badge_nitro_since">Nitro subscriber since %1$s</string>
+    <string name="axycord_badge_boost_since">Server boosting since %1$s</string>
+    <string name="axycord_badge_tier_earned_on">%1$s — %2$s</string>
+    <string name="axycord_badge_details_unavailable">Additional badge details are unavailable. The information already provided by this profile is shown below.</string>
+    <string name="axycord_badge_save_failed">Discord couldn\'t save this change. Your previous badge settings have been restored. Try again.</string>
+    <string name="axycord_badge_backend_unavailable">Badge customization is unavailable on this server. Available profile badges can still be viewed.</string>
+    <string name="axycord_badge_saving">Saving badges…</string>
+    <string name="axycord_badge_metadata_empty">No additional information is available for this badge.</string>
 </resources>

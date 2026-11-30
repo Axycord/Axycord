@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="?attr/colorBackgroundPrimary" android:padding="20dp">
+    <com.discord.views.VitoImageView android:id="@+id/badge_detail_icon" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center_horizontal" android:importantForAccessibility="no" app:placeholderImage="@drawable/ic_help_24dp" />
+    <TextView android:id="@+id/badge_detail_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:textSize="22sp" style="@style/UiKit.TextView.Semibold" />
+    <ProgressBar android:id="@+id/badge_detail_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:visibility="gone" />
+    <TextView android:id="@+id/badge_detail_notice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" style="@style/UiKit.TextView" />
+    <androidx.core.widget.NestedScrollView android:id="@+id/badge_detail_scroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:fillViewport="false">
+        <LinearLayout android:id="@+id/badge_detail_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/badge_detail_collection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/axycord_badge_view_collection" style="@style/UiKit.Material.Button.Secondary" />
+</LinearLayout>

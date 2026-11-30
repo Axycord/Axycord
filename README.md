@@ -19,7 +19,7 @@
 | --- | --- |
 | Client | Axycord |
 | Maintainer | Maarij |
-| Version | [3.0](https://github.com/Axycord/Axycord/releases/tag/v3.0) |
+| Version | [3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1) |
 | Updated | 30 November 2026 |
 | Application ID | `mmaarij.axycord` |
 | Android | 6.0 / API 23 or newer |
@@ -38,21 +38,21 @@ verification. See [PLAN.md](PLAN.md) for the current status.
 
 ## Download and updates
 
-The latest stable release is [Axycord 3.0](https://github.com/Axycord/Axycord/releases/tag/v3.0), dated **30 November 2026**.
+The latest stable release is [Axycord 3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1), dated **30 November 2026**.
 Choose an APK for your device, or use the universal build if you are unsure.
 
 | Device | Download |
 | --- | --- |
-| Any supported architecture | [Universal APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-universal-release.apk) |
-| Most current Android phones | [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-arm64-v8a-release.apk) |
-| 32-bit ARM devices | [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-armeabi-v7a-release.apk) |
-| x86-64 devices and emulators | [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-x86_64-release.apk) |
-| 32-bit x86 devices and emulators | [x86 APK](https://github.com/Axycord/Axycord/releases/download/v3.0/app-x86-release.apk) |
+| Any supported architecture | [Universal APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-universal-release.apk) |
+| Most current Android phones | [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-arm64-v8a-release.apk) |
+| 32-bit ARM devices | [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-armeabi-v7a-release.apk) |
+| x86-64 devices and emulators | [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86_64-release.apk) |
+| 32-bit x86 devices and emulators | [x86 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86-release.apk) |
 
-Install over your existing Axycord installation, then restart the app. Version 3.0
+Install over your existing Axycord installation, then restart the app. Version 3.1
 keeps the application ID and signing certificate used by v1.0, v1.0.1 and v2.0, allowing
 in-place updates that retain app data. Release checksums are available in
-[SHA256SUMS.txt](https://github.com/Axycord/Axycord/releases/download/v3.0/SHA256SUMS.txt).
+[SHA256SUMS.txt](https://github.com/Axycord/Axycord/releases/download/v3.1/SHA256SUMS.txt).
 
 The app checks GitHub's latest stable release when it enters the foreground,
 at most once every six hours per installed source build. The Updates screen also
@@ -60,6 +60,27 @@ offers manual checks, release notes, commit history, downloads and installation.
 Users start downloads and approve installation. The updater verifies the APK's
 size, SHA-256, package, version and signing identity. You can also browse
 [all releases](https://github.com/Axycord/Axycord/releases).
+
+## What's new in 3.1 — 30 November 2026
+
+- **Badge details:** tapping a profile badge opens its information sheet, with
+  available descriptions, achievement dates, tiers and progress. Original
+  profile information remains available when additional metadata cannot load.
+- **Your badges:** a full-screen, four-column collection includes every earned
+  badge, including hidden badges. Other users have separate read-only pages
+  containing their publicly visible badges, with a **View Your Badges** action.
+- **Customization:** **User Settings → User Profile → Badges** opens the
+  three-column editor. Drag an icon to reorder; long press to hide/unhide.
+  Hidden badges stay in your collection. The profile preview updates immediately;
+  failed saves restore the previous settings and show an error.
+- **Account settings:** visibility and order use Discord's account-backed badge
+  settings. New badge IDs, icons and tier metadata come from Discord. Views and
+  requests are isolated by profile, account and login session.
+
+An earned Nitro badge stays visible and can be reordered. Discord requires
+Nitro for reordering and keeps Staff visibility/position fixed. These restrictions
+are explained in the editor. The standalone Badges settings entry is removed.
+The custom Axycord-user badge/opt-in registry remains deferred.
 
 ## What's new in 3.0 — 30 November 2026
 

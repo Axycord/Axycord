@@ -15,7 +15,7 @@ tasks.configureEach {
     }
 }
 
-val clientVersion = "3.0"
+val clientVersion = "3.1"
 val buildId = providers.environmentVariable("AXYCORD_BUILD_ID").orElse("local")
 val headCommit = providers.exec {
     workingDir(rootDir)
@@ -125,6 +125,7 @@ android {
         // Android framework stubs return defaults instead of throwing, so plain JUnit tests can
         // construct framework types (e.g. View) when only the surrounding Kotlin logic is asserted.
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
         animationsDisabled = true
     }
@@ -289,6 +290,7 @@ dependencies {
     }
     implementation(variantOf(libs.zstd) { artifactType("aar") })
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
