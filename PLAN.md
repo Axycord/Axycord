@@ -210,7 +210,7 @@ and remote late joins, against the packaged
 
 ### Badge directory and visibility
 
-Badge management is implemented for the 3.1 release candidate. The shared REST
+Badge management is published in release 3.1. The shared REST
 transport negotiates the verified web context for badge endpoints and profile
 reads while retaining the native User-Agent. Live RN-context requests returned
 404/code 0; web context returned 200/23 definitions. Native profile responses
@@ -237,7 +237,7 @@ explicit request to publish 3.1. Nitro-specific drag and a second live account
 were not confirmed; account-switch isolation is fixture-tested. Temporary
 diagnostic components were removed. Emulator login/data remain intact.
 
-Release artifact build/verification and publication are pending.
+Release artifacts and public updater delivery are verified; see Release 3.1 below.
 
 Main settings retains one Axycord Support Server row, linked to
 `https://discord.gg/hybgNPC4e5`; the duplicate generic Support row and its unused
@@ -541,6 +541,25 @@ version code `217852506`, with the same signing identity as v1.0. All five APKs
 were verified for Firebase resources, notification components, package/version,
 embedded source revision and v1/v2 signatures. The release includes its updater
 manifest and checksums and is marked latest stable.
+
+### Release 3.1
+
+[Public release v3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1), dated
+30 November 2026, publishes source `02067902dd6df2f0987fe43c0800d5ca4d8da467`,
+version name `3.1` and version code `218211024`. It replaces the
+badge directory with owner-scoped collections, details, profile customization,
+server-persisted ordering/visibility and verified badge/profile request metadata.
+The package and signing identity are unchanged. README links and notes use
+30 November 2026. The signed release build, app/SDK release compatibility lint
+and four SDK ABI tests pass, alongside the 53 focused badge/profile checks above.
+All five APKs pass v1/v2 signature, package/version/source, release-label,
+Firebase/service, native ABI and ZIP-alignment verification. The universal APK
+is `169516152` bytes with SHA-256
+`18e6b4da7428da8c6608d528331515ccf6e3613c26b806bee79bfeab0bb3f7fa`.
+The source tag, seven server asset digests, public updater manifest/checksum
+downloads and GitHub latest-stable selection are verified. Dedicated-emulator
+coverage and remaining unconfirmed live interactions are recorded in the badge
+section above; emulator login/data were preserved.
 
 ### Release 3.0
 
