@@ -1,258 +1,227 @@
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Axycord logo" width="96" height="96">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Axycord" width="112" height="112">
 </p>
 
 <h1 align="center">Axycord</h1>
 
 <p align="center">
-  A native Android Discord client with custom themes, plugins and modern features.
+  A native Android Discord client with custom themes, plugins, and modern profile features.
 </p>
 
 <p align="center">
   <a href="https://github.com/Axycord/Axycord/releases/latest">Download</a> ·
-  <a href="https://discord.gg/hybgNPC4e5">Discord</a> ·
-  <a href="docs/plugin-api.md">Plugin API</a> ·
+  <a href="https://github.com/Axycord/Axycord-Plugins">Plugins</a> ·
+  <a href="docs/plugin-api.md">Documentation</a> ·
+  <a href="https://discord.gg/hybgNPC4e5">Community</a> ·
   <a href="LICENSE">License</a>
 </p>
 
-| Setting | Value |
+---
+
+Axycord brings Discord's messaging, communities, and voice features to a native
+Android interface, with additional controls for appearance, profiles, and
+extensions. Built with Kotlin and Android Views, it is maintained by **Maarij**.
+
+## Download
+
+**Current release:** [Axycord 3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1)
+— released 30 November 2026. Requires **Android 6.0 or newer**.
+
+| Build | Recommended for |
 | --- | --- |
-| Client | Axycord |
-| Maintainer | Maarij |
-| Version | [3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1) |
-| Updated | 30 November 2026 |
-| Application ID | `mmaarij.axycord` |
-| Android | 6.0 / API 23 or newer |
-| Updates | Published stable releases in `Axycord/Axycord` |
+| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-universal-release.apk) | Any supported device; choose this if you are unsure |
+| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-arm64-v8a-release.apk) | Most current Android phones |
+| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
+| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
+| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
 
-Axycord is under development. Some features and device behavior still need
-verification. See [PLAN.md](PLAN.md) for the current status.
+Download an APK, open it on your device, and follow Android's installation
+prompt. To update, install over your existing Axycord installation and restart
+the app. Official updates keep the same package and signing identity so your
+login and app data are retained.
 
-## Repositories and support
+Axycord checks GitHub for stable updates and provides manual checks through its
+**Updates** screen. You control downloads and installation; the updater checks
+APK integrity, package, version, and signing identity before installation.
 
-- [Axycord](https://github.com/Axycord/Axycord)
-- [Axycord Plugins](https://github.com/Axycord/Axycord-Plugins)
-- [Axycord Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
-- [Axycord Support Server](https://discord.gg/hybgNPC4e5)
-- [Report an issue](https://github.com/Axycord/Axycord/issues)
-
-## Download and updates
-
-The latest stable release is [Axycord 3.1](https://github.com/Axycord/Axycord/releases/tag/v3.1), dated **30 November 2026**.
-Choose an APK for your device, or use the universal build if you are unsure.
-
-| Device | Download |
-| --- | --- |
-| Any supported architecture | [Universal APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-universal-release.apk) |
-| Most current Android phones | [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-arm64-v8a-release.apk) |
-| 32-bit ARM devices | [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-armeabi-v7a-release.apk) |
-| x86-64 devices and emulators | [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86_64-release.apk) |
-| 32-bit x86 devices and emulators | [x86 APK](https://github.com/Axycord/Axycord/releases/download/v3.1/app-x86-release.apk) |
-
-Install over your existing Axycord installation, then restart the app. Version 3.1
-keeps the application ID and signing certificate used by v1.0, v1.0.1 and v2.0, allowing
-in-place updates that retain app data. Release checksums are available in
-[SHA256SUMS.txt](https://github.com/Axycord/Axycord/releases/download/v3.1/SHA256SUMS.txt).
-
-The app checks GitHub's latest stable release when it enters the foreground,
-at most once every six hours per installed source build. The Updates screen also
-offers manual checks, release notes, commit history, downloads and installation.
-Users start downloads and approve installation. The updater verifies the APK's
-size, SHA-256, package, version and signing identity. You can also browse
-[all releases](https://github.com/Axycord/Axycord/releases).
-
-## What's new in 3.1 — 30 November 2026
-
-- **Badge details:** tapping a profile badge opens its information sheet, with
-  available descriptions, achievement dates, tiers and progress. Original
-  profile information remains available when additional metadata cannot load.
-- **Your badges:** a full-screen, four-column collection includes every earned
-  badge, including hidden badges. Other users have separate read-only pages
-  containing their publicly visible badges, with a **View Your Badges** action.
-- **Customization:** **User Settings → User Profile → Badges** opens the
-  three-column editor. Drag an icon to reorder; long press to hide/unhide.
-  Hidden badges stay in your collection. The profile preview updates immediately;
-  failed saves restore the previous settings and show an error.
-- **Account settings:** visibility and order use Discord's account-backed badge
-  settings. New badge IDs, icons and tier metadata come from Discord. Views and
-  requests are isolated by profile, account and login session.
-
-An earned Nitro badge stays visible and can be reordered. Discord requires
-Nitro for reordering and keeps Staff visibility/position fixed. These restrictions
-are explained in the editor. The standalone Badges settings entry is removed.
-The custom Axycord-user badge/opt-in registry remains deferred.
-
-## What's new in 3.0 — 30 November 2026
-
-Version 3.0 includes the following changes since v2.0.
-
-- **Voice and calls:** member Disconnect sends an explicit channel removal;
-  private-call participant avatars refresh as user data arrives.
-- **Voice messages:** the selected note keeps playing while scrolling, switching
-  chats or using another app. A themed in-app mini player offers playback, seek,
-  speed and stop controls, with background notification controls.
-- **Chat headers:** long names scroll within the available title space, preserving
-  action icons. Reduced motion uses truncation. Toolbar refreshes clear stale menu
-  items before restoring actions, addressing duplicate Search buttons.
-- **Loading:** native indeterminate loaders use themed skeletons, with static
-  placeholders for reduced motion. Determinate upload/download progress remains.
-- **Badges:** User Settings → Badges opens a native directory with owned/earnable
-  badges, details, tier milestones, rarity and available progress. Profile badge
-  taps open details. Account owners can show/hide eligible badges; other profiles
-  are read-only and Discord's protected badges remain visible.
-- **Screen sharing:** initializes capture dimensions before frame delivery,
-  moves rotation resizing off the frame callback and cancels pending work on Stop.
-- **Status indicators:** separate Chat and Header switches in Feature Flags.
-  Existing combined preferences and old backups retain their choices; visible
-  chat rows refresh the setting when returning from Settings.
-- **Support:** one Axycord Support Server entry links to
-  [our Discord server](https://discord.gg/hybgNPC4e5).
-
-Focused automated tests, compilation, resource linking and Android lint pass.
-Live-device checks remain open for voice controls, background playback, call
-avatars, headers, loading themes, badge management and screen-share lifecycle.
-See [PLAN.md](PLAN.md) for verification targets and limits. The custom
-Axycord-user badge and opt-in registry are deferred.
-
-## What's new in 2.0
-
-- **Voice controls:** repairs per-user volume and local mute, adds the slider's
-  0–200 range, and restores the chosen volume consistently when peers reconnect.
-  Screen updates no longer interrupt dragging the volume slider or undo mute.
-- **Move To:** opens the native voice/stage channel picker and sends the selected
-  move, with permission checks and success/error feedback.
-- **Recent Mentions:** adds **Mentions you**, **Everyone** and **Roles** filters
-  beside Bookmarks. Filter choices survive screen recreation, filtered lists keep
-  loading across pages, and holding the bottom Mentions tab no longer opens Search.
-
-Automated checks and signed release-artifact verification pass. Live-device
-voice volume/mute/move, reconnect and UI verification remain open; see
-[PLAN.md](PLAN.md#release-20) for the verification scope.
+[Release notes](https://github.com/Axycord/Axycord/releases/tag/v3.1) ·
+[Checksums](https://github.com/Axycord/Axycord/releases/download/v3.1/SHA256SUMS.txt) ·
+[Release history](https://github.com/Axycord/Axycord/releases)
 
 ## Features
 
-- Servers, channels, DMs, group DMs, threads and forums.
-- Messages, replies, reactions, attachments, search, pins and forwarding.
-- Emoji, stickers, GIFs, embeds, galleries and video.
-- Profiles, presence, display names and profile cosmetics.
-- Voice, video, screen sharing and embedded Activities.
-- Polls, bot components and application commands.
-- Custom themes, local settings and installed APK plugins.
-- Built-in Orbs Shop and Quests, each controlled separately in Feature Flags.
+- **Messaging and communities.** Servers, channels, direct and group messages,
+  threads, forums, replies, reactions, search, and shared media.
+- **Voice and media.** Voice and video calls, screen sharing, and voice-message
+  playback with an in-app mini player and background controls.
+- **Personalization.** Custom themes, profile cosmetics, display styles, and
+  separate controls for chat and header status indicators.
+- **Profile badges.** Earned badge collections, individual badge details, and
+  account-backed visibility and ordering where supported by Discord.
+- **Plugins.** Extend the client with APK plugins built against the Axycord
+  Plugin API, with individual settings and enable/disable controls.
+- **Optional built-in features.** Quests, Orbs Shop, Active Now, and Components
+  V2 Fix, each controlled through **Settings → Feature Flags**.
 
-Enable **Orbs Shop** or **Quests** under Settings → Feature Flags, then open them
-in **Billing Settings**, below User Settings. Disabled features disappear from
-that section. Server Boosts remains marked **Coming soon**. Both features start disabled and work
-independently of APK plugin loading. Orbs Shop previews collectibles and asks
-before spending Orbs. Quests supports browsing, enrollment, completed reward
-claims and actual mobile video playback; platform-specific tasks remain tracked
-by Discord on their supported platforms. These features require a Discord account.
-Their controls use the client theme. Shop thumbnails remain static; clicking a
-decoration, nameplate or profile effect opens its animated preview with Pause and
-Replay controls. Avatar/nameplate previews show their own surface, while profile
-effects use a full-width, vertically scrollable profile card.
+### Built-in features
 
-Two more built-in features are available in **Settings → Feature Flags**:
+**Quests** and **Orbs Shop** appear in **Billing Settings** when enabled. Browse
+quests, enroll, and claim completed rewards, or preview collectibles before
+spending Orbs. Shop previews support animated avatar decorations, nameplates,
+and profile effects. Platform-specific quest tasks still require their
+supported platforms. **Server Boosts** remains marked **Coming soon**.
 
-- **Components V2 Fix:** fits short cards to their content, plays visible GIF/WebP
-  media when GIF autoplay is enabled, and repairs attachment-backed media and
-  incomplete Sections in chat, search and forwarded messages. Restart after
-  toggling this flag so existing rendered message models are refreshed.
-- **Active Now:** shows a heading-free friend carousel below the DM header and a live voice card on
-  user profiles. Cards open profiles; permitted voice channels can be joined
-  through the client's existing permission, verification and age gates.
+**Active Now** adds friend activity below the DM header and voice activity on
+profiles. **Components V2 Fix** improves message-card sizing, attachment-backed
+media, and supported animated media. Restart after toggling Components V2 Fix
+to refresh existing message models.
 
-Both flags start disabled and are included in settings backup. No plugin APK is
-needed. Imported sources retain their MIT notices under
-[`third_party/axycord-features`](third_party/axycord-features/README.md).
+These four built-in features start disabled and work independently of plugins.
 
-## Build
+## New in 3.1
 
-The app uses Kotlin, Android Views/XML and Gradle. Requirements are JDK 21,
-Android SDK Platform 37, Build Tools 36.0.0 and Bash. Set `ANDROID_HOME` or
-`sdk.dir` in your local `local.properties`.
+Version 3.1 rebuilds badge management around the profile being viewed:
 
-This source checkout omits recovered resources, native libraries and the signing
-key. Those inputs must be restored before a complete APK can be built. The required
-`app/google-services.json` contains the approved public FCM client configuration
-and selects `mmaarij.axycord`. Missing configuration or a mismatched package fails
-the build. See [Firebase configuration provenance and delivery checks](third_party/firebase-client/README.md).
-Restore missing inputs without replacing the tracked Axycord resources.
+- A four-column collection shows your earned badges, including hidden badges.
+- Individual badges open descriptions, dates, tiers, and progress when available.
+- **User Settings → User Profile → Badges** opens the customization sheet. Drag
+  an icon to reorder, or long press to hide or unhide an eligible badge.
+- Profile previews reflect saved visibility and order. Other users' collections
+  show their public badges and remain read-only.
 
-Run builds through the repository's coordinating script.
+An earned Nitro badge stays visible. Discord requires Nitro for reordering and
+keeps Staff visibility and position fixed; the editor explains these restrictions.
+The custom Axycord-user badge and opt-in registry remain planned for a later update.
+
+See the [3.1 release notes](https://github.com/Axycord/Axycord/releases/tag/v3.1)
+for changes and verification scope.
+
+## Plugins
+
+Browse the [Axycord Plugins repository](https://github.com/Axycord/Axycord-Plugins)
+for available plugins and their installation instructions. To create your own,
+start with the [Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
+and [Plugin API documentation](docs/plugin-api.md).
+
+Axycord 3.1 uses **Plugin API level 3**. The API namespace is
+`mmaarij.axycord.plugins.api`; the Gradle plugin ID is `mmaarij.axycord.plugin`.
+Plugins built against the previous Microcord SDK must be rebuilt for Axycord.
+
+Community plugins are maintained by their respective authors. Enabled plugins
+execute inside Axycord's process, so install plugins only from sources you trust.
+
+## Development
+
+### Requirements
+
+- JDK 21 and Bash, including Git Bash on Windows.
+- Android SDK Platform 37 and Build Tools 36.0.0.
+- `ANDROID_HOME` or `sdk.dir` configured for your SDK installation.
+- The recovered Android resources, native libraries, and local signing keystore
+  required by this project. These inputs are not all included in a fresh clone.
+
+The application ID is `mmaarij.axycord`. The Android namespace and JNI-facing
+packages retain their existing names for native compatibility. Firebase client
+configuration and provenance are documented in
+[third_party/firebase-client](third_party/firebase-client/README.md).
+
+### Build from source
 
 ```bash
+git clone https://github.com/Axycord/Axycord.git
+cd Axycord
+```
+
+Restore the required resources and native libraries without replacing tracked
+Axycord resources, then provide `app/axycord-dev.keystore` with the signing
+configuration expected by `app/build.gradle.kts`.
+
+Run builds through the coordinating script:
+
+```bash
+# Development APK
 bash scripts/build.sh :app:assembleDebug
-bash scripts/build.sh :app:testDebugUnitTest
+
+# Android API compatibility checks
 bash scripts/build.sh :app:lintDebug :plugin-api:lintDebug
+
+# Release APKs and updater manifest
 bash scripts/build.sh :app:assembleRelease :app:generateReleaseUpdateManifest
 ```
 
-The app expects `app/axycord-dev.keystore` for local development signing. Keep the
-same signing identity for future updates. Build identity comes from Git, and
-version codes are derived from the source commit timestamp.
-
-The manual Axycord Build workflow builds this repository's checkout and saves its
-APKs and manifest as an Actions artifact. Restore the omitted resources and native
-libraries first, then set `AXYCORD_KEYSTORE_BASE64` to the Base64-encoded keystore
-with the development alias/password expected by `app/build.gradle.kts`.
-
-| Output | Path |
+| Output | Location |
 | --- | --- |
-| Debug APK | `app/build/outputs/apk/debug/app-debug.apk` |
-| Universal release APK | `app/build/outputs/apk/release/app-universal-release.apk` |
-| Update manifest | `app/build/outputs/update/release/update-manifest.json` |
+| Development APK | `app/build/outputs/apk/debug/app-debug.apk` |
+| Release APKs | `app/build/outputs/apk/release/` |
+| Updater manifest | `app/build/outputs/update/release/update-manifest.json` |
 
-## Publish a release
+Build identity and version codes come from the source commit. Keep the same
+signing identity when building updates for an existing installation. The manual
+**Axycord Build** workflow also requires the omitted resources and native
+libraries, plus the `AXYCORD_KEYSTORE_BASE64` repository secret.
 
-Publish a stable release in `Axycord/Axycord` with a tag such as `v2.0`. Attach
-the universal APK and `update-manifest.json` from the same build. The updater also
-accepts `app-release.apk` as the universal filename.
+<details>
+<summary>Release publishing requirements</summary>
 
-Attach `app-<abi>-release.apk` files for smaller downloads. Optional baseline
-profiles use `app-release-api28.dm` / `app-release-api31.dm` for the universal APK
-and `app-<abi>-release-api28.dm` / `app-<abi>-release-api31.dm` for splits.
+Publish a stable GitHub release with a version tag such as `v3.1`. Attach
+`app-universal-release.apk` and `update-manifest.json` from the same build,
+followed by architecture-specific APKs and checksums. The updater also accepts
+`app-release.apk` as the universal filename.
 
-The release description supplies the update notes. Future builds need the same
-application ID and signing certificate, a newer source timestamp and a
-nondecreasing version code. Drafts and prereleases are excluded.
+Updates require the same application ID and signing certificate, a newer source
+commit timestamp, and a nondecreasing version code. The release description
+provides the update notes. Drafts and prereleases are excluded from stable updates.
 
-## Plugins and project layout
+Optional baseline profiles use `app-release-api28.dm` or `app-release-api31.dm`
+for the universal APK, and `app-<abi>-release-api28.dm` or
+`app-<abi>-release-api31.dm` for architecture-specific APKs.
 
-The Axycord plugin API uses the `mmaarij.axycord.plugins.api` namespace.
-The packaging plugin ID is `mmaarij.axycord.plugin`, with the `axycordPlugin` DSL.
-Axycord 3.0 uses plugin API level **3**. Plugins built against the old Microcord
-SDK need to be rebuilt against the Axycord API; use the
-[Axycord Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
-and [plugin API documentation](docs/plugin-api.md) when creating a plugin.
+</details>
+
+### Project structure
 
 | Directory | Purpose |
 | --- | --- |
-| `app/` | Application, stores, screens, resources and tests |
+| `app/` | Android application, screens, stores, resources, and tests |
 | `plugin-api/` | Plugin contracts and host services |
-| `plugin-gradle/` | Plugin APK packaging and manifest generation |
+| `plugin-gradle/` | Plugin packaging and manifest generation |
 | `cache-codegen/` | Generated cache codecs |
 | `baselineprofile/` | Startup profile generation |
-| `third_party/` | Bundled components, provenance and licenses |
-| `tools/update-worker/` | Legacy update-service tooling |
 | `scripts/` | Build and development tooling |
+| `third_party/` | Component provenance and license notices |
 
-Read [plugin-api.md](docs/plugin-api.md), [theming.md](docs/theming.md) and
-[AGENTS.md](AGENTS.md) before changing their corresponding contracts.
+## Support and contributions
 
-## Attribution and license
+Join the [Axycord community](https://discord.gg/hybgNPC4e5) for help, or
+[open an issue](https://github.com/Axycord/Axycord/issues) with your Axycord
+version, Android version, device model, and steps to reproduce the problem.
+Remove account credentials and private information from logs and screenshots.
 
-Axycord is derived from [Microcord](https://github.com/microcord/microcord), based
-on Discord Android 126.21 Stable. Upstream authors retain ownership of their work.
-The source license is **AGPL-3.0-only**. See [LICENSE](LICENSE).
+Axycord is actively developed. Implementation status and outstanding device
+verification are recorded in [PLAN.md](PLAN.md). Before contributing, read
+[AGENTS.md](AGENTS.md), the [theme guide](docs/theming.md), and the relevant
+[Plugin API](docs/plugin-api.md) or [badge contract](docs/badge-directory.md).
+
+## License and acknowledgements
+
+Axycord is distributed under **AGPL-3.0-only**. See [LICENSE](LICENSE) for the
+full terms. It is derived from [Microcord](https://github.com/microcord/microcord),
+based on Discord Android 126.21 Stable; upstream authors retain ownership of
+their contributions.
 
 Recovered Discord assets and bundled components retain their respective terms.
 Native runtime provenance is documented in
 [third_party/webrtc-discord-333.5](third_party/webrtc-discord-333.5/README.md).
-Vendored protocol definitions include their provenance in `app/src/main/proto/`.
+Vendored protocol definitions include provenance in `app/src/main/proto/`.
 
-Acknowledgements include [Discord Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers),
+Acknowledgements include
+[Discord Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers),
 [Aliucord](https://github.com/Aliucord/Aliucord/),
-[zt64/aliucord-plugins](https://github.com/zt64/aliucord-plugins) and
+[zt64/aliucord-plugins](https://github.com/zt64/aliucord-plugins), and
 [BetterChatBox](https://github.com/wingio/plugins/tree/main/BetterChatbox).
+
 Axycord is independently maintained and is not affiliated with Discord Inc.
+
+---
+
+<p align="center">Maintained by Maarij · README updated 1 December 2026</p>
