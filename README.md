@@ -63,39 +63,6 @@ APK integrity, package, version, and signing identity before installation.
 - **Optional built-in features.** Quests, Orbs Shop, Active Now, and Components
   V2 Fix, each controlled through **Settings → Feature Flags**.
 
-### Built-in features
-
-**Quests** and **Orbs Shop** appear in **Billing Settings** when enabled. Browse
-quests, enroll, and claim completed rewards, or preview collectibles before
-spending Orbs. Shop previews support animated avatar decorations, nameplates,
-and profile effects. Platform-specific quest tasks still require their
-supported platforms. **Server Boosts** remains marked **Coming soon**.
-
-**Active Now** adds friend activity below the DM header and voice activity on
-profiles. **Components V2 Fix** improves message-card sizing, attachment-backed
-media, and supported animated media. Restart after toggling Components V2 Fix
-to refresh existing message models.
-
-These four built-in features start disabled and work independently of plugins.
-
-## New in 3.1
-
-Version 3.1 rebuilds badge management around the profile being viewed:
-
-- A four-column collection shows your earned badges, including hidden badges.
-- Individual badges open descriptions, dates, tiers, and progress when available.
-- **User Settings → User Profile → Badges** opens the customization sheet. Drag
-  an icon to reorder, or long press to hide or unhide an eligible badge.
-- Profile previews reflect saved visibility and order. Other users' collections
-  show their public badges and remain read-only.
-
-An earned Nitro badge stays visible. Discord requires Nitro for reordering and
-keeps Staff visibility and position fixed; the editor explains these restrictions.
-The custom Axycord-user badge and opt-in registry remain planned for a later update.
-
-See the [3.1 release notes](https://github.com/Axycord/Axycord/releases/tag/v3.1)
-for changes and verification scope.
-
 ## Plugins
 
 Browse the [Axycord Plugins repository](https://github.com/Axycord/Axycord-Plugins)
