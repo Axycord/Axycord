@@ -6,13 +6,13 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.discord.R
 import com.discord.api.guild.GuildFeature
 import com.discord.api.permission.Permission
 import com.discord.app.AppFragment
 import com.discord.app.AppToast
+import com.discord.databinding.WidgetServerSettingsOfficialMessagesBinding
 import com.discord.models.guild.Guild
 import com.discord.restapi.RestAPIParams
 import com.discord.stores.StoreStream
@@ -24,7 +24,6 @@ import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
 import com.discord.widgets.settings.SettingsNavigation
 import com.discord.widgets.settings.StatefulViews
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import rx.Observable
 
 /**
@@ -44,32 +43,25 @@ class WidgetServerSettingsOfficialMessages :
 
     private val state = StatefulViews(STATE_ID_COLOR)
 
-    private lateinit var colorContainer: View
-    private lateinit var colorValue: TextView
-    private lateinit var colorSwatch: View
-    private lateinit var preview: View
-    private lateinit var previewBody: TextView
-    private lateinit var save: FloatingActionButton
+
+    private var _binding: WidgetServerSettingsOfficialMessagesBinding? = null
+    private val binding get() = requireNotNull(_binding)
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
+        _binding = WidgetServerSettingsOfficialMessagesBinding.bind(view)
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.guild_settings_official_messages)
-        colorContainer = view.findViewById(R.id.official_messages_color_container)
-        colorValue = view.findViewById(R.id.official_messages_color_value)
-        colorSwatch = view.findViewById(R.id.official_messages_color_swatch)
-        preview = view.findViewById(R.id.official_messages_preview)
-        previewBody = view.findViewById(R.id.official_messages_preview_body)
-        save = view.findViewById(R.id.official_messages_save)
-        save.hide()
+        binding.officialMessagesSave.hide()
         state.setupUnsavedChangesConfirmation(this)
         parentFragmentManager.setFragmentResultListener(
             RoleColorPickerDialog.REQUEST_KEY,
             this,
         ) { _, result ->
-            state.put(STATE_ID_COLOR, result.getInt(RoleColorPickerDialog.RESULT_COLOR))
-            renderColor(state.get(STATE_ID_COLOR, DEFAULT_COLOR))
-            state.configureSaveActionView(save)
+            val selected = result.getInt(RoleColorPickerDialog.RESULT_COLOR)
+            state.put(STATE_ID_COLOR, selected)
+            renderColor(selected)
+            state.configureSaveActionView(binding.officialMessagesSave)
         }
     }
 
@@ -85,34 +77,41 @@ class WidgetServerSettingsOfficialMessages :
                 setActionBarSubtitle(guild.name)
                 val current = state.get(STATE_ID_COLOR, guild.officialMessageColor ?: DEFAULT_COLOR)
                 renderColor(current)
-                colorContainer.setOnClickListener {
-                    RoleColorPickerDialog.show(parentFragmentManager, current)
+                binding.officialMessagesColorContainer.setOnClickListener {
+                    RoleColorPickerDialog.show(parentFragmentManager, state.get(STATE_ID_COLOR, guild.officialMessageColor ?: DEFAULT_COLOR))
                 }
-                state.configureSaveActionView(save)
-                save.setOnClickListener { saveColor(guild, current) }
+                state.configureSaveActionView(binding.officialMessagesSave)
+                binding.officialMessagesSave.setOnClickListener { saveColor(guild) }
             }
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
 
     private fun renderColor(color: Int) {
         val opaque = color or OPAQUE
-        colorValue.text = String.format("#%06X", color and RGB_MASK)
-        colorSwatch.background = GradientDrawable().apply {
+        binding.officialMessagesColorValue.text = String.format("#%06X", color and RGB_MASK)
+        binding.officialMessagesColorSwatch.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(opaque)
         }
-        preview.setBackgroundColor(ColorUtils.setAlphaComponent(opaque, HIGHLIGHT_ALPHA))
-        previewBody.setTextColor(accessibleTextColor(opaque))
+        binding.officialMessagesPreview.setBackgroundColor(ColorUtils.setAlphaComponent(opaque, HIGHLIGHT_ALPHA))
+        binding.officialMessagesPreviewBody.setTextColor(accessibleTextColor(opaque))
     }
 
-    private fun saveColor(guild: Guild, color: Int) {
+    private fun saveColor(guild: Guild) {
+        val update = colorUpdate(state) ?: return
         RestAPI.api.updateGuild(
             guild.id,
-            RestAPIParams.UpdateGuild(officialMessageColor = color and RGB_MASK),
+            update,
         )
             .restSubscribeOn()
             .ui(this)
             .appSubscribe(WidgetServerSettingsOfficialMessages::class.java, context) {
                 state.clear(clearDefaults = true)
+                state.configureSaveActionView(binding.officialMessagesSave)
                 AppToast.show(this, R.string.server_settings_updated)
             }
     }
@@ -128,6 +127,11 @@ class WidgetServerSettingsOfficialMessages :
         private const val RGB_MASK = 0xFFFFFF
         private const val OPAQUE = 0xFF000000.toInt()
         private const val HIGHLIGHT_ALPHA = 41
+
+        internal fun colorUpdate(state: StatefulViews): RestAPIParams.UpdateGuild? =
+            state.getIfChanged<Int>(STATE_ID_COLOR)?.let {
+                RestAPIParams.UpdateGuild(officialMessageColor = it and RGB_MASK)
+            }
 
         /** WCAG AA for body text. */
         private const val MIN_CONTRAST = 4.5

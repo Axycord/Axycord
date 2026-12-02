@@ -4,11 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.TextView
 import com.discord.R
 import com.discord.app.AppFragment
 import com.discord.app.appViewModels
+import com.discord.databinding.WidgetServerSettingsBinding
 import com.discord.models.guild.Guild
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.permissions.ManageGuildContext
@@ -48,17 +47,20 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         WidgetServerSettingsViewModel(guildId)
     }
 
-    private lateinit var serverIcon: ImageView
-    private lateinit var serverIconText: TextView
-    private lateinit var serverName: TextView
+
+    private var _binding: WidgetServerSettingsBinding? = null
+    private val binding get() = requireNotNull(_binding)
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
+        _binding = WidgetServerSettingsBinding.bind(view)
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.server_settings)
-        serverIcon = view.findViewById(R.id.server_settings_server_icon)
-        serverIconText = view.findViewById(R.id.server_settings_server_icon_text)
-        serverName = view.findViewById(R.id.server_settings_server_name)
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
 
     override fun onViewBoundOrOnResume() {
@@ -83,11 +85,11 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
 
     private fun configureHeader(model: WidgetServerSettingsViewModel.ViewState.Loaded) {
         val iconUrl = IconUtils.getForGuild(model.guild, allowAnimation = true, size = HEADER_ICON_SIZE_DP)
-        serverName.text = model.guild.name
-        IconUtils.setIcon(serverIcon, iconUrl, R.dimen.avatar_size_hero)
+        binding.serverSettingsServerName.text = model.guild.name
+        IconUtils.setIcon(binding.serverSettingsServerIcon, iconUrl, R.dimen.avatar_size_hero)
         // The lettered fallback is a sibling of the image, not a placeholder inside it.
-        serverIconText.visibility = if (iconUrl == null) View.VISIBLE else View.GONE
-        serverIconText.text = model.guild.shortName
+        binding.serverSettingsServerIconText.visibility = if (iconUrl == null) View.VISIBLE else View.GONE
+        binding.serverSettingsServerIconText.text = model.guild.shortName
 
         setActionBarOptionsMenu(
             if (model.canDeleteGuild) R.menu.menu_server_settings else R.menu.menu_empty,
@@ -132,7 +134,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         )
         bindOption(
             R.id.server_settings_enable_community_option,
-            permissions.canManageServer && !model.isCommunity,
+            model.canEnableCommunity && !model.isCommunity,
         )
 
         val showSubscriptionSections =

@@ -14,6 +14,45 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EnableCommunityViewModelTest {
+    @Test
+    fun `manage guild without administrator cannot enter community setup`() {
+        val guild = Guild(id = 1, ownerId = 2)
+        val state = WidgetServerSettingsEnableCommunityViewModel.StoreState.Valid(
+            guild, me(3), com.discord.api.permission.Permission.MANAGE_GUILD, null, null, null,
+        )
+        assertEquals(
+            WidgetServerSettingsEnableCommunityViewModel.ViewState.Invalid,
+            WidgetServerSettingsEnableCommunityViewModel.toViewState(state, guild.id),
+        )
+        val admin = state.copy(permissions = com.discord.api.permission.Permission.ADMINISTRATOR)
+        assertTrue(WidgetServerSettingsEnableCommunityViewModel.toViewState(admin,guild.id) is
+            WidgetServerSettingsEnableCommunityViewModel.ViewState.Loaded)
+    }
+
+    @Test
+    fun `store refresh keeps wizard page draft and loading while refreshing guild metadata`() {
+        val guild = Guild(id = 1, ownerId = 2)
+        val store = WidgetServerSettingsEnableCommunityViewModel.StoreState.Valid(guild,me(2),null,null,null,null)
+        val initial = WidgetServerSettingsEnableCommunityViewModel.toViewState(store,guild.id) as
+            WidgetServerSettingsEnableCommunityViewModel.ViewState.Loaded
+        val draft = initial.copy(currentPage = 2, isLoading = true, communityGuildConfig = initial.communityGuildConfig.copy(
+            rulesChannelId = 10, updatesChannelId = 20, isPrivacyPolicyAccepted = true,
+        ))
+        val fresh = store.copy(guild = guild.copy(name = "Updated guild"))
+        val result = WidgetServerSettingsEnableCommunityViewModel.toViewState(fresh,guild.id,draft) as
+            WidgetServerSettingsEnableCommunityViewModel.ViewState.Loaded
+        assertEquals(2,result.currentPage)
+        assertTrue(result.isLoading)
+        assertEquals(10L,result.communityGuildConfig.rulesChannelId)
+        assertEquals(20L,result.communityGuildConfig.updatesChannelId)
+        assertTrue(result.communityGuildConfig.isPrivacyPolicyAccepted)
+        assertEquals("Updated guild",result.communityGuildConfig.guild?.name)
+        assertEquals(WidgetServerSettingsEnableCommunityViewModel.ViewState.Invalid,
+            WidgetServerSettingsEnableCommunityViewModel.toViewState(
+                fresh.copy(me = me(3),permissions = com.discord.api.permission.Permission.MANAGE_GUILD),guild.id,draft,
+            ))
+    }
+
 
     @Test
     fun `owner receives reference setup defaults`() {

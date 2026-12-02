@@ -208,6 +208,27 @@ Device checks remain open at `rtcconnection/mediaengine/ScreenCapturer.kt` under
 and remote late joins, against the packaged
 `third_party/webrtc-discord-333.5/webrtc-discord-333.5.aar` implementation.
 
+### Server Settings saves and audit
+
+The landing screen's 22 registered destinations and editing/request paths are
+covered by the [Server Settings audit](docs/server-settings-audit.md). Overview
+now builds a sparse guild PATCH on the default metadata transport, with typed
+explicit nulls only for deliberately cleared channels/images. Unchanged features,
+image URLs/hashes, moderation/community values and unrelated nulls are omitted;
+edited suppression bits merge with the latest guild snapshot. The old 20-field,
+nine-null save reproduced HTTP 403 in the maintainer-approved test guild.
+Official Message color saving/picker baselines, Community Administrator gating
+and wizard draft retention across store updates are also repaired. Touched views
+use generated bindings. All 115 selected tests in 29 suites (16 new checks),
+debug assembly and app/SDK compatibility lint pass. Dedicated-emulator owner
+tests verified HTTP 200 saves for timeout, channel assignment/explicit clearing,
+system-message flags, notification/progress choices, name and empty description;
+saved values survive reopening and original settings were restored. Available
+read-only settings pages loaded. Diagnostics and the temporary test viewport
+were restored. Unavailable feature-gated and destructive/paid flows were not
+mutated live. The audit records the BlueStacks system-renderer abort observed
+during swipe tests; no physical-device verification is claimed.
+
 ### Badge directory and visibility
 
 Badge management is published in release 3.1. The shared REST

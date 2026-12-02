@@ -91,7 +91,7 @@ class WidgetServerSettingsEnableCommunityViewModel(
 
     init {
         storeStateObservable.computationLatest().ui(this).subscribe { state ->
-            updateViewState(toViewState(state, guildId))
+            updateViewState(toViewState(state, guildId, viewState))
         }
     }
 
@@ -154,15 +154,24 @@ class WidgetServerSettingsEnableCommunityViewModel(
     companion object {
         internal const val COMMUNITY_EVERYONE_PERMISSIONS = -1116960071743L
 
-        internal fun toViewState(storeState: StoreState, guildId: Long): ViewState {
+        internal fun toViewState(storeState: StoreState, guildId: Long, previous: ViewState? = null): ViewState {
             val valid = storeState as? StoreState.Valid ?: return ViewState.Invalid
             val canManage = valid.guild.isOwner(valid.me.id) || PermissionUtils.canAndIsElevated(
-                Permission.MANAGE_GUILD,
+                Permission.ADMINISTRATOR,
                 valid.permissions,
                 valid.me.mfaEnabled,
                 valid.guild.mfaLevel,
             )
             if (!canManage) return ViewState.Invalid
+
+            // Store refreshes must update permissions/metadata without discarding the wizard draft.
+            if (previous is ViewState.Loaded) return previous.copy(
+                communityGuildConfig = previous.communityGuildConfig.copy(
+                    guild = valid.guild,
+                    features = valid.guild.features.toList(),
+                    roles = valid.roles,
+                ),
+            )
 
             val everyonePermissions = valid.roles?.get(guildId)?.permissions
             return ViewState.Loaded(

@@ -1,10 +1,12 @@
 package com.discord.widgets.servers
 
 import com.discord.api.guild.GuildFeature
+import com.discord.api.permission.Permission
 import com.discord.app.AppViewModel
 import com.discord.models.guild.Guild
 import com.discord.stores.StoreStream
 import com.discord.utilities.permissions.ManageGuildContext
+import com.discord.utilities.permissions.PermissionUtils
 import com.discord.utilities.rx.computationLatest
 import com.discord.utilities.rx.ui
 import com.discord.widgets.guild_role_subscriptions.GuildRoleSubscriptionsFeatureFlag
@@ -31,6 +33,7 @@ class WidgetServerSettingsViewModel(
         val manageGuildContext: ManageGuildContext,
         val canManageGuildRoleSubscriptions: Boolean,
         val hasGuildRoleSubscriptions: Boolean,
+        val canEnableCommunity: Boolean = false,
     )
 
     sealed class ViewState {
@@ -44,6 +47,7 @@ class WidgetServerSettingsViewModel(
             val manageGuildContext: ManageGuildContext,
             val canManageGuildRoleSubscriptions: Boolean,
             val hasGuildRoleSubscriptions: Boolean,
+            val canEnableCommunity: Boolean = false,
         ) : ViewState() {
             val isCommunity: Boolean get() = guild.hasFeature(GuildFeature.COMMUNITY)
             val hasVanityUrl: Boolean get() = guild.hasFeature(GuildFeature.VANITY_URL)
@@ -75,8 +79,12 @@ class WidgetServerSettingsViewModel(
                 manageGuildContext = storeState.manageGuildContext,
                 canManageGuildRoleSubscriptions = storeState.canManageGuildRoleSubscriptions,
                 hasGuildRoleSubscriptions = storeState.hasGuildRoleSubscriptions,
+                canEnableCommunity = storeState.canEnableCommunity,
             )
         }
+
+        internal fun canEnableCommunity(guild: Guild?, userId: Long, permissions: Long?): Boolean =
+            guild != null && (guild.isOwner(userId) || PermissionUtils.can(Permission.ADMINISTRATOR, permissions))
 
         fun observeStoreState(
             guildId: Long,
@@ -104,6 +112,7 @@ class WidgetServerSettingsViewModel(
                 canManageGuildRoleSubscriptions = canManageSubs,
                 hasGuildRoleSubscriptions =
                     guild?.hasFeature(GuildFeature.ROLE_SUBSCRIPTIONS_ENABLED) == true,
+                canEnableCommunity = canEnableCommunity(guild, meUser.id, guildPermissions),
             )
         }.distinctUntilChanged()
     }

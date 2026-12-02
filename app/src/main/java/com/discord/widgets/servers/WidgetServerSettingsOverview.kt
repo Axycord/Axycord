@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.ScrollView
 import android.widget.TextView
 import com.discord.R
 import com.discord.api.channel.Channel
@@ -14,12 +13,14 @@ import com.discord.app.AppBottomSheet
 import com.discord.app.AppFragment
 import com.discord.app.AppToast
 import com.discord.app.appViewModels
+import com.discord.databinding.WidgetServerSettingsOverviewAfkTimeoutBinding
 import com.discord.databinding.WidgetServerSettingsOverviewBinding
 import com.discord.dialogs.ImageUploadDialog
 import com.discord.i18n.i18nPlural
 import com.discord.media_picker.MediaPicker
 import com.discord.models.guild.Guild
 import com.discord.models.user.MeUser
+import com.discord.nullserializable.NullSerializable
 import com.discord.restapi.RestAPIParams
 import com.discord.stores.StoreGuildProfiles
 import com.discord.stores.StoreStream
@@ -30,7 +31,6 @@ import com.discord.utilities.rest.RestAPI
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
-import com.discord.utilities.view.extensions.getTextOrEmpty
 import com.discord.utilities.view.extensions.setText
 import com.discord.views.CheckedSetting
 import com.discord.views.RadioManager
@@ -38,9 +38,6 @@ import com.discord.widgets.channels.WidgetChannelSelector
 import com.discord.widgets.settings.SettingsNavigation
 import com.discord.widgets.settings.SettingsStrings
 import com.discord.widgets.settings.StatefulViews
-import com.discord.views.VitoImageView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.textfield.TextInputLayout
 
 /**
  * "Overview" server settings: name and icon, AFK channel and timeout, system channel and its
@@ -94,26 +91,7 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
     private var _binding: WidgetServerSettingsOverviewBinding? = null
     private val binding get() = requireNotNull(_binding)
 
-    private lateinit var scroll: ScrollView
-    private lateinit var icon: VitoImageView
-    private lateinit var iconText: TextView
-    private lateinit var iconLabel: TextView
-    private lateinit var iconRemove: TextView
-    private lateinit var nameInput: TextInputLayout
-    private lateinit var afkChannel: TextView
-    private lateinit var afkChannelWrap: View
-    private lateinit var afkTimeout: TextView
-    private lateinit var afkTimeoutWrap: View
-    private lateinit var systemChannel: TextView
-    private lateinit var systemChannelWrap: View
-    private lateinit var systemChannelRoleSubscriptionPurchase: CheckedSetting
-    private lateinit var systemChannelRoleSubscriptionPurchaseReplies: CheckedSetting
-    private lateinit var premiumProgressBar: CheckedSetting
-    private lateinit var descriptionInput: TextInputLayout
-    private lateinit var notificationAll: CheckedSetting
-    private lateinit var notificationOnlyMentions: CheckedSetting
     private lateinit var notificationRadios: RadioManager
-    private lateinit var save: FloatingActionButton
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
@@ -122,51 +100,30 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
         setActionBarTitle(R.string.overview)
         retainInstance = true
 
-        scroll = binding.serverSettingsOverviewScroll
-        icon = binding.header.serverSettingsOverviewIcon
-        iconText = binding.header.serverSettingsOverviewIconText
-        iconLabel = binding.header.iconLabel
-        iconRemove = binding.header.serverSettingsOverviewIconRemove
-        nameInput = binding.header.overviewName
-        afkChannel = binding.afk.afkChannel
-        afkChannelWrap = binding.afk.afkChannelWrap
-        afkTimeout = binding.afk.afkTimeout
-        afkTimeoutWrap = binding.afk.afkTimeoutWrap
-        systemChannel = binding.systemChannel.systemChannel
-        systemChannelWrap = binding.systemChannel.systemChannelWrap
-        systemChannelRoleSubscriptionPurchase = binding.systemChannel.systemChannelRoleSubscriptionPurchase
-        systemChannelRoleSubscriptionPurchaseReplies =
-            binding.systemChannel.systemChannelRoleSubscriptionPurchaseReplies
-        premiumProgressBar = binding.premiumProgressBar.premiumProgressBar
-        descriptionInput = binding.description.overviewDescription
-        notificationAll = binding.notifications.serverSettingsOverviewNotificationAll
-        notificationOnlyMentions = binding.notifications.serverSettingsOverviewNotificationOnlyMentions
-        save = binding.save
-
-        iconLabel.text = SettingsStrings.render(
+        binding.header.iconLabel.text = SettingsStrings.render(
             view.context,
             R.string.minimum_size,
             "size" to MINIMUM_ICON_SIZE_PX,
         )
-        notificationRadios = RadioManager(listOf(notificationAll, notificationOnlyMentions))
+        notificationRadios = RadioManager(listOf(binding.notifications.serverSettingsOverviewNotificationAll, binding.notifications.serverSettingsOverviewNotificationOnlyMentions))
 
-        save.hide()
+        binding.save.hide()
         state.setupUnsavedChangesConfirmation(this)
-        state.setupTextWatcherWithSaveAction(this, save, nameInput, descriptionInput)
+        state.setupTextWatcherWithSaveAction(this, binding.save, binding.header.overviewName, binding.description.overviewDescription)
         // The two channel rows and the timeout row are set by a picker, not typed into, so they are
         // registered as optional: a guild legitimately has no AFK or system channel.
-        state.addOptionalFields(afkChannel, systemChannel, descriptionInput)
+        state.addOptionalFields(binding.afk.afkChannel, binding.systemChannel.systemChannel, binding.description.overviewDescription)
         WidgetChannelSelector.registerForResult(this, REQUEST_KEY_AFK_CHANNEL, allowNullChannel = true) { id, _ ->
             val channel = StoreStream.getChannels().getChannel(id)
-            state.put(afkChannel.id, channel)
+            state.put(binding.afk.afkChannel.id, channel)
             configureAfkChannel(channel)
-            state.configureSaveActionView(save)
+            state.configureSaveActionView(binding.save)
         }
         WidgetChannelSelector.registerForResult(this, REQUEST_KEY_SYSTEM_CHANNEL, allowNullChannel = true) { id, _ ->
             val channel = StoreStream.getChannels().getChannel(id)
-            state.put(systemChannel.id, channel)
+            state.put(binding.systemChannel.systemChannel.id, channel)
             configureSystemChannel(channel)
-            state.configureSaveActionView(save)
+            state.configureSaveActionView(binding.save)
         }
     }
 
@@ -193,12 +150,12 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
         configureIcon(guild)
         configureSplash(guild)
         configureBanner(guild)
-        nameInput.setText(state.get(nameInput.id, guild.name))
-        descriptionInput.setText(state.get(descriptionInput.id, guild.description.orEmpty()))
+        binding.header.overviewName.setText(state.get(binding.header.overviewName.id, guild.name))
+        binding.description.overviewDescription.setText(state.get(binding.description.overviewDescription.id, guild.description.orEmpty()))
         configurePremiumProgressBar(guild)
 
-        configureAfkChannel(state.get(afkChannel.id, viewState.afkChannel))
-        afkChannelWrap.setOnClickListener {
+        configureAfkChannel(state.get(binding.afk.afkChannel.id, viewState.afkChannel))
+        binding.afk.afkChannelWrap.setOnClickListener {
             WidgetChannelSelector.launchForVoice(
                 this,
                 guild.id,
@@ -208,16 +165,16 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             )
         }
 
-        val afkTimeoutSeconds = state.get(afkTimeoutWrap.id, guild.afkTimeout)
-        afkTimeout.text = afkTimeoutLabel(requireContext(), afkTimeoutSeconds)
-        afkTimeoutWrap.setOnClickListener {
+        val afkTimeoutSeconds = state.get(binding.afk.afkTimeoutWrap.id, guild.afkTimeout)
+        binding.afk.afkTimeout.text = afkTimeoutLabel(requireContext(), afkTimeoutSeconds)
+        binding.afk.afkTimeoutWrap.setOnClickListener {
             AfkBottomSheet()
                 .show(childFragmentManager, AfkBottomSheet::class.java.name)
         }
 
-        val currentSystemChannel = state.get(systemChannel.id, viewState.systemChannel)
+        val currentSystemChannel = state.get(binding.systemChannel.systemChannel.id, viewState.systemChannel)
         configureSystemChannel(currentSystemChannel)
-        systemChannelWrap.setOnClickListener {
+        binding.systemChannel.systemChannelWrap.setOnClickListener {
             WidgetChannelSelector.launchForText(
                 this,
                 guild.id,
@@ -233,23 +190,23 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             isAboveNotifyAllSize = viewState.isAboveNotifyAllSize,
         )
 
-        state.configureSaveActionView(save)
-        save.setOnClickListener { saveChanges(viewState) }
+        state.configureSaveActionView(binding.save)
+        binding.save.setOnClickListener { saveChanges() }
     }
 
     private fun configureIcon(guild: Guild) {
         val original = IconUtils.getForGuild(guild, allowAnimation = true, size = ICON_SIZE_DP)
-        val current = state.get(icon.id, original)
+        val current = state.get(binding.header.serverSettingsOverviewIcon.id, original)
         if (!hasOpenedAvatarPicker && mostRecentIntent.getBooleanExtra(INTENT_EXTRA_OPEN_AVATAR_PICKER, false)) {
             openImagePicker { configureIcon(guild, it) }
         }
-        icon.setOnClickListener { openImagePicker { configureIcon(guild, it) } }
-        IconUtils.setIcon(icon, current, R.dimen.avatar_size_xxlarge)
+        binding.header.serverSettingsOverviewIcon.setOnClickListener { openImagePicker { configureIcon(guild, it) } }
+        IconUtils.setIcon(binding.header.serverSettingsOverviewIcon, current, R.dimen.avatar_size_xxlarge)
         // The lettered fallback is a sibling of the image, not a placeholder inside it.
-        iconText.visibility = if (current.isNullOrBlank()) View.VISIBLE else View.GONE
-        iconText.text = guild.shortName
-        iconRemove.visibility = if (current.isNullOrBlank()) View.GONE else View.VISIBLE
-        iconRemove.setOnClickListener { configureIcon(guild, null) }
+        binding.header.serverSettingsOverviewIconText.visibility = if (current.isNullOrBlank()) View.VISIBLE else View.GONE
+        binding.header.serverSettingsOverviewIconText.text = guild.shortName
+        binding.header.serverSettingsOverviewIconRemove.visibility = if (current.isNullOrBlank()) View.GONE else View.VISIBLE
+        binding.header.serverSettingsOverviewIconRemove.setOnClickListener { configureIcon(guild, null) }
     }
 
     override fun onDestroyView() {
@@ -258,9 +215,9 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
     }
 
     private fun configureIcon(guild: Guild, updated: String?) {
-        state.put(icon.id, updated.orEmpty())
+        state.put(binding.header.serverSettingsOverviewIcon.id, updated.orEmpty())
         configureIcon(guild)
-        state.configureSaveActionView(save)
+        state.configureSaveActionView(binding.save)
     }
 
     /** iOS drops the whole section on an ineligible guild rather than showing a locked tile. */
@@ -271,26 +228,26 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             return
         }
         section.visibility = View.VISIBLE
-        val image = requireView().findViewById<VitoImageView>(R.id.upload_splash)
-        val container = requireView().findViewById<View>(R.id.server_settings_overview_upload_splash_container)
-        val remove = requireView().findViewById<TextView>(R.id.server_settings_overview_upload_splash_remove)
+        val image = binding.uploadSplash.uploadSplash
+        val container = binding.uploadSplash.serverSettingsOverviewUploadSplashContainer
+        val remove = binding.uploadSplash.serverSettingsOverviewUploadSplashRemove
         val current = state.get(image.id, IconUtils.getGuildSplashUrl(guild, resources.displayMetrics.widthPixels))
         IconUtils.setIcon(image, current)
         container.setOnClickListener {
             openImagePicker { value ->
                 state.put(image.id, value)
                 configureSplash(guild)
-                state.configureSaveActionView(save)
+                state.configureSaveActionView(binding.save)
             }
         }
         remove.visibility = if (current.isNullOrBlank()) View.GONE else View.VISIBLE
         remove.setOnClickListener {
             state.put(image.id, "")
             configureSplash(guild)
-            state.configureSaveActionView(save)
+            state.configureSaveActionView(binding.save)
         }
-        requireView().findViewById<View>(R.id.upload_splash_unlock).visibility = View.GONE
-        requireView().findViewById<View>(R.id.upload_splash_nitro_tier).visibility = View.GONE
+        binding.uploadSplash.uploadSplashUnlock.visibility = View.GONE
+        binding.uploadSplash.uploadSplashNitroTier.visibility = View.GONE
     }
 
     private fun configureBanner(guild: Guild) {
@@ -300,9 +257,9 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             return
         }
         section.visibility = View.VISIBLE
-        val image = requireView().findViewById<VitoImageView>(R.id.upload_banner)
-        val container = requireView().findViewById<View>(R.id.server_settings_overview_upload_banner_container)
-        val remove = requireView().findViewById<TextView>(R.id.server_settings_overview_upload_banner_remove)
+        val image = binding.uploadBanner.uploadBanner
+        val container = binding.uploadBanner.serverSettingsOverviewUploadBannerContainer
+        val remove = binding.uploadBanner.serverSettingsOverviewUploadBannerRemove
         val current = state.get(
             image.id,
             IconUtils.getBannerForGuild(guild, resources.displayMetrics.widthPixels, false),
@@ -312,18 +269,18 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             openImagePicker { value ->
                 state.put(image.id, value)
                 configureBanner(guild)
-                state.configureSaveActionView(save)
+                state.configureSaveActionView(binding.save)
             }
         }
         remove.visibility = if (current.isNullOrBlank()) View.GONE else View.VISIBLE
         remove.setOnClickListener {
             state.put(image.id, "")
             configureBanner(guild)
-            state.configureSaveActionView(save)
+            state.configureSaveActionView(binding.save)
         }
-        requireView().findViewById<View>(R.id.upload_banner_unlock).visibility = View.GONE
-        requireView().findViewById<View>(R.id.upload_banner_nitro_tier).visibility = View.GONE
-        requireView().findViewById<View>(R.id.animated_banner_upsell).visibility = View.GONE
+        binding.uploadBanner.uploadBannerUnlock.visibility = View.GONE
+        binding.uploadBanner.uploadBannerNitroTier.visibility = View.GONE
+        binding.uploadBanner.animatedBannerUpsell.root.visibility = View.GONE
     }
 
     private fun openImagePicker(onSelected: (String) -> Unit) {
@@ -358,11 +315,11 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
     }
 
     private fun configureAfkChannel(channel: Channel?) {
-        afkChannel.text = channel?.name ?: getString(R.string.no_afk_channel)
+        binding.afk.afkChannel.text = channel?.name ?: getString(R.string.no_afk_channel)
     }
 
     private fun configureSystemChannel(channel: Channel?) {
-        systemChannel.text = channel?.name ?: getString(R.string.no_system_channel)
+        binding.systemChannel.systemChannel.text = channel?.name ?: getString(R.string.no_system_channel)
     }
 
     /**
@@ -383,14 +340,14 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
                 if (isCreatorMonetizable || (guild.systemChannelFlags and flag) != 0) View.VISIBLE
                 else View.GONE
         }
-        show(systemChannelRoleSubscriptionPurchase, SYSTEM_CHANNEL_SUPPRESS_ROLE_SUBSCRIPTION_PURCHASE)
+        show(binding.systemChannel.systemChannelRoleSubscriptionPurchase, SYSTEM_CHANNEL_SUPPRESS_ROLE_SUBSCRIPTION_PURCHASE)
         show(
-            systemChannelRoleSubscriptionPurchaseReplies,
+            binding.systemChannel.systemChannelRoleSubscriptionPurchaseReplies,
             SYSTEM_CHANNEL_SUPPRESS_ROLE_SUBSCRIPTION_PURCHASE_REPLIES,
         )
 
         SYSTEM_CHANNEL_TOGGLES.forEach { (viewId, flag) ->
-            val toggle = requireView().findViewById<CheckedSetting>(viewId)
+            val toggle = systemChannelToggle(viewId)
             val enabledOnServer = (guild.systemChannelFlags and flag) == 0
             toggle.setChecked(state.get(viewId, enabledOnServer), false)
             if (hasSystemChannel) {
@@ -398,7 +355,7 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
                 toggle.setContainerClickListener {
                     toggle.toggle()
                     state.put(viewId, toggle.isChecked())
-                    state.configureSaveActionView(save)
+                    state.configureSaveActionView(binding.save)
                 }
             } else {
                 toggle.setContainerClickListener(null)
@@ -407,22 +364,35 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
         }
     }
 
+    private fun systemChannelToggle(id: Int): CheckedSetting = with(binding.systemChannel) {
+        when (id) {
+            R.id.system_channel_join -> systemChannelJoin
+            R.id.system_channel_join_replies -> systemChannelJoinReplies
+            R.id.system_channel_boost -> systemChannelBoost
+            R.id.system_channel_guild_reminders -> systemChannelGuildReminders
+            R.id.system_channel_role_subscription_purchase -> systemChannelRoleSubscriptionPurchase
+            R.id.system_channel_role_subscription_purchase_replies -> systemChannelRoleSubscriptionPurchaseReplies
+            R.id.system_channel_voice_hangout -> systemChannelVoiceHangout
+            else -> error("Unknown system channel toggle")
+        }
+    }
+
     private fun configurePremiumProgressBar(guild: Guild) {
-        premiumProgressBar.setChecked(
-            state.get(premiumProgressBar.id, guild.premiumProgressBarEnabled),
+        binding.premiumProgressBar.premiumProgressBar.setChecked(
+            state.get(binding.premiumProgressBar.premiumProgressBar.id, guild.premiumProgressBarEnabled),
             false,
         )
-        premiumProgressBar.setContainerClickListener {
-            premiumProgressBar.toggle()
-            state.put(premiumProgressBar.id, premiumProgressBar.isChecked())
-            state.configureSaveActionView(save)
+        binding.premiumProgressBar.premiumProgressBar.setContainerClickListener {
+            binding.premiumProgressBar.premiumProgressBar.toggle()
+            state.put(binding.premiumProgressBar.premiumProgressBar.id, binding.premiumProgressBar.premiumProgressBar.isChecked())
+            state.configureSaveActionView(binding.save)
         }
     }
 
     private fun configureNotificationRadios(selected: Int, isAboveNotifyAllSize: Boolean) {
         val radios = listOf(
-            notificationAll to NOTIFICATION_ALL_MESSAGES,
-            notificationOnlyMentions to NOTIFICATION_ONLY_MENTIONS,
+            binding.notifications.serverSettingsOverviewNotificationAll to NOTIFICATION_ALL_MESSAGES,
+            binding.notifications.serverSettingsOverviewNotificationOnlyMentions to NOTIFICATION_ONLY_MENTIONS,
         )
         radios.forEach { (radio, level) ->
             // A guild past the member threshold may not default everyone to "all messages"; the
@@ -434,77 +404,32 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
                 radio.setContainerClickListener {
                     notificationRadios.setChecked(radio)
                     state.put(STATE_ID_NOTIFICATION_DEFAULT, level)
-                    state.configureSaveActionView(save)
+                    state.configureSaveActionView(binding.save)
                 }
             }
             if (selected == level) notificationRadios.setChecked(radio)
         }
     }
 
-    /**
-     * Commits every pending edit in one PATCH.
-     *
-     * Fields the screen does not own are echoed back unchanged, exactly as the reference does —
-     * `PATCH /guilds` replaces what it is given, and omitting `features` in particular would drop
-     * them.
-     */
-    private fun saveChanges(viewState: ServerSettingsOverviewViewModel.ViewState.Loaded) {
-        val guild = viewState.guild
-        val api = RestAPI.apiSerializeNulls
+    /** Only edited fields belong in a guild PATCH; omitted fields stay unchanged. */
+    private fun saveChanges() {
+        val guild = StoreStream.getGuilds().getGuild(guildId) ?: return
+        val me = StoreStream.getUsers().getMe()
+        if (!guild.isOwner(me.id) && !PermissionUtils.canAndIsElevated(
+                Permission.MANAGE_GUILD,
+                StoreStream.getPermissions().getGuildPermissions()[guildId],
+                me.mfaEnabled,
+                guild.mfaLevel,
+            )) return
 
-        // Only the bits this screen renders are rewritten; anything else the server set stays as it
-        // was, which a rebuild-from-zero would silently clear.
-        var systemChannelFlags = guild.systemChannelFlags
-        SYSTEM_CHANNEL_TOGGLES.forEach { (viewId, flag) ->
-            val toggle = requireView().findViewById<CheckedSetting>(viewId)
-            systemChannelFlags = if (state.get(viewId, toggle.isChecked())) {
-                systemChannelFlags and flag.inv()
-            } else {
-                systemChannelFlags or flag
-            }
-        }
-
-        api.updateGuild(
-            guild.id,
-            RestAPIParams.UpdateGuild(
-                afkChannelId = state.get(afkChannel.id, viewState.afkChannel)?.id,
-                afkTimeout = state.get(afkTimeoutWrap.id, guild.afkTimeout),
-                systemChannelId = state.get(systemChannel.id, viewState.systemChannel)?.id,
-                defaultMessageNotifications = state.get(
-                    STATE_ID_NOTIFICATION_DEFAULT,
-                    guild.defaultMessageNotifications,
-                ),
-                icon = state.get(icon.id, IconUtils.getForGuild(guild, allowAnimation = false, size = ICON_SIZE_DP)),
-                name = nameInput.getTextOrEmpty().trim(),
-                verificationLevel = guild.verificationLevel,
-                explicitContentFilter = guild.explicitContentFilter,
-                splash = state.get(
-                    R.id.upload_splash,
-                    guild.splash,
-                ),
-                banner = state.get(
-                    R.id.upload_banner,
-                    guild.banner,
-                ),
-                systemChannelFlags = systemChannelFlags,
-                features = guild.features.toList(),
-                rulesChannelId = guild.rulesChannelId,
-                publicUpdatesChannelId = guild.publicUpdatesChannelId,
-                preferredLocale = guild.preferredLocale,
-                description = descriptionInput.getTextOrEmpty().trim(),
-                premiumProgressBarEnabled = state.get(
-                    premiumProgressBar.id,
-                    guild.premiumProgressBarEnabled,
-                ),
-            ),
-        )
+        RestAPI.api.updateGuild(guild.id, createUpdate(guild, state))
             .restSubscribeOn()
             .ui(this)
             .appSubscribe(WidgetServerSettingsOverview::class.java, context) {
-                // The saved values become the new baseline, so the save FAB hides again.
                 state.clear(clearDefaults = true)
+                state.configureSaveActionView(binding.save)
                 hideKeyboard()
-                scroll.fullScroll(View.FOCUS_UP)
+                binding.serverSettingsOverviewScroll.fullScroll(View.FOCUS_UP)
                 AppToast.show(this, R.string.server_settings_updated)
             }
     }
@@ -517,9 +442,15 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
-            ROW_IDS.forEachIndexed { index, rowId ->
+            val binding = WidgetServerSettingsOverviewAfkTimeoutBinding.bind(view)
+            listOf(
+                binding.serverSettingsOverviewAfkTimeout01,
+                binding.serverSettingsOverviewAfkTimeout05,
+                binding.serverSettingsOverviewAfkTimeout15,
+                binding.serverSettingsOverviewAfkTimeout30,
+                binding.serverSettingsOverviewAfkTimeout60,
+            ).forEachIndexed { index, row ->
                 val seconds = AFK_TIMEOUT_SECONDS[index]
-                val row = view.findViewById<TextView>(rowId)
                 row.text = afkTimeoutLabel(view.context, seconds)
                 row.setOnClickListener {
                     // The host owns the pending value, so the sheet only reports the pick.
@@ -529,15 +460,6 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
             }
         }
 
-        companion object {
-            private val ROW_IDS = listOf(
-                R.id.server_settings_overview_afk_timeout_01,
-                R.id.server_settings_overview_afk_timeout_05,
-                R.id.server_settings_overview_afk_timeout_15,
-                R.id.server_settings_overview_afk_timeout_30,
-                R.id.server_settings_overview_afk_timeout_60,
-            )
-        }
     }
 
     /**
@@ -547,9 +469,9 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
      * sheet that survives a configuration change still reaches the recreated screen.
      */
     internal fun onAfkTimeoutPicked(seconds: Int) {
-        state.put(afkTimeoutWrap.id, seconds)
-        afkTimeout.text = afkTimeoutLabel(requireContext(), seconds)
-        state.configureSaveActionView(save)
+        state.put(binding.afk.afkTimeoutWrap.id, seconds)
+        binding.afk.afkTimeout.text = afkTimeoutLabel(requireContext(), seconds)
+        state.configureSaveActionView(binding.save)
     }
 
     /** Exact 126.21 state shape retained for the nested JVM contract. */
@@ -620,6 +542,36 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
 
         /** The AFK timeouts Discord offers, in the row order the sheet's layout declares. */
         private val AFK_TIMEOUT_SECONDS = listOf(60, 300, 900, 1800, 3600)
+
+        internal fun createUpdate(guild: Guild, state: StatefulViews): RestAPIParams.UpdateGuild {
+            fun <T> nullableChange(id: Int, value: T?): NullSerializable<T>? =
+                if (!state.hasChanged(id)) null
+                else value?.let { NullSerializable.Value(it) } ?: NullSerializable.Null()
+
+            fun imageChange(id: Int) = nullableChange(
+                id, state.getIfChanged<String>(id)?.takeIf { it.isNotBlank() },
+            )
+
+            var flags = guild.systemChannelFlags
+            SYSTEM_CHANNEL_TOGGLES.forEach { (id, flag) ->
+                state.getIfChanged<Boolean>(id)?.let { enabled ->
+                    flags = if (enabled) flags and flag.inv() else flags or flag
+                }
+            }
+            return RestAPIParams.UpdateGuild(
+                afkChannelId = nullableChange(R.id.afk_channel, state.getIfChanged<Channel>(R.id.afk_channel)?.id),
+                afkTimeout = state.getIfChanged(R.id.afk_timeout_wrap),
+                systemChannelId = nullableChange(R.id.system_channel, state.getIfChanged<Channel>(R.id.system_channel)?.id),
+                defaultMessageNotifications = state.getIfChanged(STATE_ID_NOTIFICATION_DEFAULT),
+                icon = imageChange(R.id.server_settings_overview_icon),
+                name = state.getIfChanged<String>(R.id.overview_name)?.trim(),
+                splash = imageChange(R.id.upload_splash),
+                banner = imageChange(R.id.upload_banner),
+                systemChannelFlags = flags.takeIf { SYSTEM_CHANNEL_TOGGLES.any { state.hasChanged(it.first) } },
+                description = state.getIfChanged<String>(R.id.overview_description)?.trim(),
+                premiumProgressBarEnabled = state.getIfChanged(R.id.premium_progress_bar),
+            )
+        }
 
         /** The label for an AFK timeout, or `""` for a value Discord does not offer. */
         internal fun afkTimeoutLabel(context: Context, seconds: Int): CharSequence = when (seconds) {

@@ -1,6 +1,7 @@
 package com.discord.widgets.servers
 
 import com.discord.models.guild.Guild
+import com.discord.api.permission.Permission
 import com.discord.utilities.permissions.ManageGuildContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +9,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WidgetServerSettingsViewModelTest {
+    @Test
+    fun `enable community requires administrator or owner rather than manage server alone`() {
+        val guild = Guild(id = 1, ownerId = 2)
+        assertFalse(WidgetServerSettingsViewModel.canEnableCommunity(guild,3,Permission.MANAGE_GUILD))
+        assertTrue(WidgetServerSettingsViewModel.canEnableCommunity(guild,3,Permission.ADMINISTRATOR))
+        assertTrue(WidgetServerSettingsViewModel.canEnableCommunity(guild,2,null))
+        assertFalse(WidgetServerSettingsViewModel.canEnableCommunity(null,2,Permission.ADMINISTRATOR))
+    }
+
     @Test
     fun `a role manager can reach the landing screen`() {
         val state = WidgetServerSettingsViewModel.toViewState(
