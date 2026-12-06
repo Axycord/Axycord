@@ -128,7 +128,7 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.channel_settings)
         setActionBarSubtitle(next.channel.getDisplayNameOrDefault(requireContext()))
-        setActionBarOptionsMenu(R.menu.menu_voice_channel_settings, onSelected = {
+        setActionBarOptionsMenu(if (next.canManageChannel) R.menu.menu_voice_channel_settings else R.menu.menu_empty, onSelected = {
             if (it.itemId == R.id.menu_channel_settings_delete) confirmDelete(next.channel)
         })
 
@@ -162,6 +162,8 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
         ).trim()
 
         val canEdit = next.canManageChannel
+        bitrate.isEnabled = canEdit
+        userLimit.isEnabled = canEdit
         name.isVisible = canEdit
         binding.channelSettingsSectionVideoQuality.isVisible = canEdit
         val showRegion = canEdit && ordinaryVoice

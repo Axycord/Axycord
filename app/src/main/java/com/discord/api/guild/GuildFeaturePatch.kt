@@ -1,12 +1,8 @@
 package com.discord.api.guild
 
 import com.discord.restapi.RestAPIParams
-import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import com.google.gson.JsonSerializationContext
-import com.google.gson.JsonSerializer
 import com.google.gson.annotations.JsonAdapter
-import java.lang.reflect.Type
 
 /** A narrow GET projection used to retain feature names unknown to the recovered GuildFeature enum. */
 data class GuildFeatureSnapshot(val features: List<String>?)
@@ -20,12 +16,23 @@ data class GuildFeaturePatch(
     init { require(settings == null || disableCommunity == null) }
 }
 
-class GuildFeaturePatchAdapter : JsonSerializer<GuildFeaturePatch> {
-    override fun serialize(value: GuildFeaturePatch, type: Type, context: JsonSerializationContext): JsonElement {
-        // Existing typed DTOs continue to own all guild field and explicit-null serialization.
-        val body = value.settings?.let { context.serialize(it).asJsonObject }
-            ?: value.disableCommunity?.let { context.serialize(it).asJsonObject } ?: JsonObject()
-        body.add("features", context.serialize(value.features))
-        return body
+class GuildFeaturePatchAdapter : com.google.gson.TypeAdapterFactory {
+    override fun <T> create(gson: com.google.gson.Gson, type: com.google.gson.reflect.TypeToken<T>): com.google.gson.TypeAdapter<T>? {
+        if (type.rawType != GuildFeaturePatch::class.java) return null
+        val delegate = gson.getDelegateAdapter(this, type)
+        return object : com.google.gson.TypeAdapter<T>() {
+            override fun read(reader: com.google.gson.stream.JsonReader): T = delegate.read(reader)
+            override fun write(writer: com.google.gson.stream.JsonWriter, input: T?) {
+                if (input == null) { writer.nullValue(); return }
+                val value = input as GuildFeaturePatch
+                // Typed DTOs omit untouched fields; explicit nulls must survive the second tree write.
+                val body = value.settings?.let { gson.toJsonTree(it).asJsonObject }
+                    ?: value.disableCommunity?.let { gson.toJsonTree(it).asJsonObject } ?: JsonObject()
+                body.add("features", gson.toJsonTree(value.features))
+                val previous = writer.serializeNulls
+                writer.serializeNulls = true
+                try { com.google.gson.internal.Streams.write(body, writer) } finally { writer.serializeNulls = previous }
+            }
+        }.nullSafe()
     }
 }

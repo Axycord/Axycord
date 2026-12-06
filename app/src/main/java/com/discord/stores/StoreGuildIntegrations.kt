@@ -124,7 +124,7 @@ class StoreGuildIntegrations(
         allIntegrations.clear()
         integrationsSubject.onNext(HashMap(allIntegrations))
         dispatcher.schedule {
-            if (resumeGuild != null && previousAccount == currentAccount()) handleIntegrationScreenOpened(resumeGuild)
+            if (resumeGuild != null && activeGuildId == null && !isOnIntegrationsScreen && previousAccount == currentAccount()) handleIntegrationScreenOpened(resumeGuild)
         }
     }
 

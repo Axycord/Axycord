@@ -154,7 +154,7 @@ class WidgetServerBoostManagement : AppFragment(R.layout.widget_server_boost_man
         val source = data
         val guild = StoreStream.getGuilds().getGuild(guildId) ?: return
         setActionBarSubtitle(guild.name)
-        b.boostManagementStatus.isVisible = loading || source == null || source.catalogue == null || source.entitlements == null || source.guild == null
+        b.boostManagementStatus.isVisible = loading || source == null || source.catalogue.isNullOrEmpty() || source.entitlements == null || source.guild == null
         b.boostManagementStatus.setText(if (loading) R.string.loading else R.string.server_boost_failed)
         b.boostManagementReload.isEnabled = !loading && !busy
         val spent = source?.let(::spent)
