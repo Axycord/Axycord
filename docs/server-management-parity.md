@@ -17,7 +17,7 @@ Axycord components and theme attributes remain the UI contract.
 | Expressions | Emoji and Sticker editors | Preserve and relocate; Soundboard Coming Soon |
 | People | Roles, member moderation elsewhere, invites | Preserve roles/invites; settings Members Coming Soon |
 | Access | Member verification/join-request models and member-facing flows | Admin editor and eligibility integration pending |
-| Apps | Integration list/platform/editor and channel integrations | Preserve; missing supported settings audit pending; App Directory Coming Soon |
+| Apps | Integration list/platform/editor and channel integrations | Existing webhook/followed-channel and Twitch/YouTube management preserved; dynamic bots/apps metadata and confirmed removal added. Guild-switch fetch, stale response rejection and retry state fixed; verification pending. Application command permission editing remains outside this editor; App Directory Coming Soon |
 | Safety Setup | Moderation verification/content filter and owner MFA page | Consolidation and verified protection settings pending |
 | AutoMod | Incident/moderation actions and message rendering | Dynamic five-trigger CRUD, actions, validation and searchable exemptions implemented; 7 focused contract/moderation/template tests passed before test deferral; live editor verification pending |
 | Audit Log | Existing filters and paginated store | Preserve and relocate |

@@ -38,7 +38,16 @@ class StoreGuildIntegrations(
     private val integrationsSubject =
         BehaviorSubject.create<Map<Long, Map<Long, ModelGuildIntegration>>>(HashMap())
 
+    data class LoadState(val loading: Boolean = false, val failed: Boolean = false)
+    private val loadStates = mutableMapOf<Long, LoadState>()
+    private val loadSubject = BehaviorSubject.create<Map<Long, LoadState>>(emptyMap())
+    private val requests = mutableMapOf<Long, Any>()
+    private var activeGuildId: Long? = null
+    private var generation = 0L
     private var isOnIntegrationsScreen = false
+    fun observeLoadState(guildId: Long): Observable<LoadState> = loadSubject.map { it[guildId] ?: LoadState() }.distinctUntilChanged()
+    fun refresh(guildId: Long) = dispatcher.schedule { if (activeGuildId == guildId) requestGuildIntegrations(guildId) }
+    private fun publishLoad(guildId: Long, state: LoadState) { loadStates[guildId] = state; loadSubject.onNext(loadStates.toMap()) }
     private var closeIntegrationScreenSubscription: Subscription? = null
 
     /** All loaded integrations of [guildId], or `null` before the first fetch returns. */
@@ -73,13 +82,14 @@ class StoreGuildIntegrations(
      */
     @StoreThread
     fun handleUpdate(update: ModelGuildIntegration.Update?) {
-        if (!isOnIntegrationsScreen || update == null) return
+        if (!isOnIntegrationsScreen || update == null || update.guildId != activeGuildId) return
         requestGuildIntegrations(update.guildId)
     }
 
     @StoreThread
     internal fun handleIntegrationScreenOpened(guildId: Long) {
-        if (isOnIntegrationsScreen) return
+        if (isOnIntegrationsScreen && activeGuildId == guildId) return
+        activeGuildId = guildId
         isOnIntegrationsScreen = true
         requestGuildIntegrations(guildId)
     }
@@ -87,6 +97,7 @@ class StoreGuildIntegrations(
     @StoreThread
     internal fun handleIntegrationScreenClosed() {
         isOnIntegrationsScreen = false
+        activeGuildId = null
     }
 
     @StoreThread
@@ -97,17 +108,29 @@ class StoreGuildIntegrations(
 
     @StoreThread
     internal fun handleConnectionOpen() {
+        generation++; requests.clear(); loadStates.clear(); loadSubject.onNext(emptyMap())
+        isOnIntegrationsScreen = false; activeGuildId = null
         allIntegrations.clear()
         integrationsSubject.onNext(HashMap(allIntegrations))
     }
 
     private fun requestGuildIntegrations(guildId: Long) {
         val api = restApi() ?: return
+        if (requests.containsKey(guildId)) return
+        val token = Any(); requests[guildId] = token
+        val expectedGeneration = generation
+        publishLoad(guildId, LoadState(loading = true))
         api.getGuildIntegrations(guildId)
             .restSubscribeOn(false)
-            .appSubscribe(StoreGuildIntegrations::class.java) { integrations ->
-                dispatcher.schedule { handleIntegrationsLoaded(guildId, integrations) }
-            }
+            .appSubscribe(StoreGuildIntegrations::class.java, errorHandler = { dispatcher.schedule {
+                if (generation == expectedGeneration && requests[guildId] === token) {
+                    requests.remove(guildId); publishLoad(guildId, LoadState(failed = true))
+                }
+            } }, onNext = { integrations -> dispatcher.schedule {
+                if (generation == expectedGeneration && requests[guildId] === token) {
+                    requests.remove(guildId); handleIntegrationsLoaded(guildId, integrations); publishLoad(guildId, LoadState())
+                }
+            } })
     }
 
     companion object {
