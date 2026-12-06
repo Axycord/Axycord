@@ -1262,6 +1262,13 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     @POST("guilds/{guildId}/auto-moderation/report-raid")
     fun reportRaid(@Path("guildId") guildId: Long): Observable<Void>
 
+    @GET("guilds/{guildId}")
+    fun getGuildFeatureSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.GuildFeatureSnapshot>
+
+    @PATCH("guilds/{guildId}")
+    fun updateGuildFeatures(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.GuildFeaturePatch): Observable<Guild>
+
     @GET("guilds/{guildId}/auto-moderation/rules")
     fun getGuildAutoModRules(@Path("guildId") guildId: Long): Observable<List<com.discord.api.guild.automod.AutoModRule>>
 
