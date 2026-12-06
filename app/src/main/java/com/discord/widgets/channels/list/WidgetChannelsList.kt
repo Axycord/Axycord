@@ -382,6 +382,7 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         val hasBanner = guild?.banner != null
         val administrator = guild != null && com.discord.utilities.permissions.PermissionUtils.can(
             com.discord.api.permission.Permission.ADMINISTRATOR, StoreStream.getPermissions().getGuildPermissions()[guild.id])
+        binding.channelsListMembers.visibility = if (administrator) View.VISIBLE else View.GONE
         binding.channelsListBoosts.visibility = if (administrator) View.VISIBLE else View.GONE
         binding.channelsListBoostSummary.visibility = if (guild?.premiumProgressBarEnabled == true) View.VISIBLE else View.GONE
         binding.channelsListBoostSummary.text = guild?.let { getString(R.string.server_boost_channel_summary, it.premiumTier, it.premiumSubscriptionCount) }

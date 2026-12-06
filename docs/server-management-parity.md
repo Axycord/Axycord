@@ -9,7 +9,7 @@ Axycord components and theme attributes remain the UI contract.
 
 | Requested area | Existing implementation | Expansion status |
 | --- | --- | --- |
-| Settings hierarchy | `WidgetServerSettings` and permission-derived view model | Restructure pending |
+| Settings hierarchy | `WidgetServerSettings` and permission-derived view model | Requested grouped hierarchy implemented; disabled Members/Soundboard/App Directory placeholders have no destination. Channels, official messages and existing subscription administration remain in the overflow menu |
 | Server Profile | Overview name/icon/description and `GuildProfile` metadata | Native profile-only layout, five editable traits/emoji, official brand presets and sparse visibility writes implemented; verification deferred |
 | Server Tag | Native badge catalogue, feature gates, preview and profile PATCH | Locked boost state, reset, expandable eligible badge catalogue, live name preview and sparse writes implemented; verification deferred |
 | Engagement | Overview system suppression flags, notifications and AFK | Separate native page and AFK timeout gating implemented; explicit Activity Feed flags supported; Hub tab backend contract unavailable |
@@ -27,7 +27,7 @@ Axycord components and theme attributes remain the UI contract.
 | Server Guide | No native administration/viewer | Typed transport, account-scoped completion store, native administration, member Guide, and composer-free resource viewer implemented; verification deferred |
 | Templates | Template lookup/server creation only | Native management editor/transport implemented; create, edit, reset, unsaved Back, synchronize and cleanup verified on approved test guild |
 | Delete Server | Owner-gated confirmation and MFA flow | Preserve and relocate to final row |
-| Main server list | Existing events, onboarding, boost rendering and navigation | Dynamic Guide/management visibility integration pending |
+| Main server list | Existing events, onboarding, boost rendering and navigation | Guild feature controls member Guide visibility; owner/admin Members placeholder and Boost management navigation added. Existing events and Channels & Roles remain intact. Boost summary follows the actual server preference |
 | Boost management | Existing boost slots, apply/transfer and subscription UI | Member-visible management page added with live listing catalogue, costs/dependencies, actual server allocation ledger, admin-confirmed level/perk allocation, existing personal-slot apply flow and available subscription activity. Unknown allocation metadata disables spending; game-hosting/additional setup stays read-only. Verification pending |
 | Channel settings | Text/voice/forum/thread editor, permissions, categories, integrations | Existing text/announcement/category/forum/media/thread fields retained. Voice chat slowmode and sparse voice writes added; explicit automatic-region clearing, draft retention and submit-time access checks fixed. Final regression verification pending |
 | Role settings | Role hierarchy, permissions, colors, display, member assignment | Sparse writes, latest-snapshot permission updates, managed/hierarchy/MFA guards, icon upload/removal, Unicode emoji and capability-gated gradient/holographic editing implemented; verification pending |

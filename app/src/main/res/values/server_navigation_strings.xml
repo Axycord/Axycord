@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_navigation_expression">Expression</string>
+    <string name="server_navigation_members">Members · Coming Soon</string>
+    <string name="server_navigation_soundboard">Soundboard · Coming Soon</string>
+    <string name="server_navigation_app_directory">App Directory · Coming Soon</string>
+    <string name="server_navigation_community_overview">Community Overview</string>
+    <string name="server_navigation_subscriptions">Server Subscriptions</string>
+    <string name="server_navigation_subscription_setup">Set Up Server Subscriptions</string>
+    <string name="server_navigation_subscription_tiers">Subscription Tiers</string>
+    <string name="server_navigation_subscription_earnings">Subscription Earnings</string>
+    <string name="server_navigation_subscription_emoji">Subscription Emoji</string>
+</resources>
