@@ -10,6 +10,8 @@
                 <TextView android:textAppearance="@style/UiKit.TextView.H1.Bold" android:textSize="18sp" android:textColor="?attr/colorInteractiveActive" android:gravity="center_vertical" android:id="@+id/channels_list_header" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:singleLine="true" android:drawablePadding="4dp" app:drawableEndCompat="?attr/ic_overflow" app:drawableRightCompat="?attr/ic_overflow" style="@style/UiKit.TextView"/>
             </androidx.appcompat.widget.Toolbar>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
+        <TextView android:id="@+id/channels_list_boost_summary" android:visibility="gone" style="@style/UiKit.Settings.Item.SubText"/>
+        <TextView android:id="@+id/channels_list_boosts" android:text="@string/server_boost_management" android:visibility="gone" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         <TextView android:id="@+id/channels_list_guide" android:text="@string/server_guide_page" android:visibility="gone" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         <androidx.appcompat.widget.Toolbar android:id="@+id/channels_list_private_channels_header" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" app:contentInsetStart="0dp">
             <androidx.constraintlayout.widget.ConstraintLayout android:background="@color/transparent" android:paddingTop="8dp" android:paddingBottom="16dp" android:paddingStart="16dp" android:paddingEnd="8dp" style="@style/UiKit.ViewGroup.ConstraintLayout">

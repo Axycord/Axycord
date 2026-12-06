@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat"><androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/></com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+        <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
+            <TextView android:id="@+id/boost_management_status" android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/boost_management_reload" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+            <TextView android:id="@+id/boost_management_summary" style="@style/UiKit.Settings.Item.Header"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/boost_management_apply" android:text="@string/server_boost_apply" style="@style/UiKit.Material.Button"/>
+            <TextView android:id="@+id/boost_management_my_slots" style="@style/UiKit.Settings.Item.Icon"/>
+            <TextView android:id="@+id/boost_management_learn" android:text="@string/learn_more" style="@style/UiKit.Settings.Item.Icon"/>
+            <TextView android:text="@string/server_boost_levels" style="@style/UiKit.Settings.Item.Header"/>
+            <LinearLayout android:id="@+id/boost_management_levels" style="@style/UiKit.ViewGroup.LinearLayout"/>
+            <TextView android:text="@string/server_boost_perks" style="@style/UiKit.Settings.Item.Header"/>
+            <LinearLayout android:id="@+id/boost_management_perks" style="@style/UiKit.ViewGroup.LinearLayout"/>
+            <TextView android:text="@string/server_boost_activity" style="@style/UiKit.Settings.Item.Header"/>
+            <TextView android:id="@+id/boost_management_history_status" style="@style/UiKit.Settings.Item.SubText"/>
+            <LinearLayout android:id="@+id/boost_management_history" style="@style/UiKit.ViewGroup.LinearLayout"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/boost_management_more" android:text="@string/server_access_load_more" style="@style/UiKit.Material.Button.Secondary"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

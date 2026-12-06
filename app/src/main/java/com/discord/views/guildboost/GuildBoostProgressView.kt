@@ -61,7 +61,7 @@ class GuildBoostProgressView(context: Context, attrs: AttributeSet?) :
                 0
             }
             val nextTierBoosts = BOOSTS_PER_TIER.getOrElse(tier) { BOOSTS_PER_TIER[0] }
-            return ((boostCount - currentTierBoosts).toFloat() / nextTierBoosts * 100).roundToInt()
+            return ((boostCount - currentTierBoosts).toFloat() / (nextTierBoosts - currentTierBoosts) * 100).roundToInt().coerceIn(0, 100)
         }
     }
 }

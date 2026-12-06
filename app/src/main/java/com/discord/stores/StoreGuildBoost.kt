@@ -25,6 +25,7 @@ class StoreGuildBoost(
     private val dispatcher: Dispatcher,
     private val observationDeck: ObservationDeck = ObservationDeckProvider.get(),
     private val restApi: () -> RestAPIInterface? = { RestAPI.apiOrNull },
+    private val currentAccount: () -> Long = { 0L },
 ) : StoreV2() {
 
     sealed class State {
@@ -47,8 +48,11 @@ class StoreGuildBoost(
     /** The store opens on [State.Loading], not on an empty map — nothing has been asked for yet. */
     private var state: State = State.Loading
     private var stateSnapshot: State = State.Loading
+    private var snapshotAccountId = 0L
+    private var stateAccountId = 0L
+    private var fetchToken: Any? = null
 
-    fun getState(): State = stateSnapshot
+    fun getState(): State = if (snapshotAccountId == currentAccount()) stateSnapshot else State.Loading
 
     @JvmOverloads
     fun getGuildBoostsState(guildId: Long? = null): State =
@@ -59,15 +63,17 @@ class StoreGuildBoost(
         observationDeck.connectRx(this) { getGuildBoostsState(guildId) }
 
     fun fetchUserGuildBoostState() {
-        dispatcher.schedule { handleFetchingState() }
+        val token = Any()
+        val accountId = currentAccount()
+        dispatcher.schedule { fetchToken = token; stateAccountId = accountId; handleFetchingState() }
         val api = restApi() ?: return dispatcher.schedule { handleFetchError() }
         api.getSubscriptionSlots()
             .restSubscribeOn(false)
             .appSubscribe(
                 StoreGuildBoost::class.java,
-                errorHandler = { dispatcher.schedule { handleFetchError() } },
+                errorHandler = { dispatcher.schedule { if (fetchToken === token && currentAccount() == accountId) { fetchToken = null; handleFetchError() } } },
             ) { slots ->
-                dispatcher.schedule { handleFetchStateSuccess(slots) }
+                dispatcher.schedule { if (fetchToken === token && currentAccount() == accountId) { fetchToken = null; handleFetchStateSuccess(slots) } }
             }
     }
 
@@ -103,11 +109,13 @@ class StoreGuildBoost(
     @StoreThread
     internal fun reset() {
         state = State.Loading
+        fetchToken = null; stateAccountId = currentAccount()
         markChanged()
     }
 
     @StoreThread
     override fun snapshotData() {
+        snapshotAccountId = stateAccountId
         stateSnapshot = when (val current = state) {
             is State.Loading, is State.Failure -> current
             is State.Loaded -> State.Loaded(current.boostSlotMap.toMap())

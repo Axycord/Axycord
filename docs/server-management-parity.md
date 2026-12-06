@@ -13,7 +13,7 @@ Axycord components and theme attributes remain the UI contract.
 | Server Profile | Overview name/icon/description and `GuildProfile` metadata | Native profile-only layout, five editable traits/emoji, official brand presets and sparse visibility writes implemented; verification deferred |
 | Server Tag | Native badge catalogue, feature gates, preview and profile PATCH | Locked boost state, reset, expandable eligible badge catalogue, live name preview and sparse writes implemented; verification deferred |
 | Engagement | Overview system suppression flags, notifications and AFK | Separate native page and AFK timeout gating implemented; explicit Activity Feed flags supported; Hub tab backend contract unavailable |
-| Boost Perks | Overview banner/splash/progress, vanity editor | Separate native page, capability-based locks, banner/invite uploads, 16:9 preview/crop and vanity navigation implemented; progress/list integration pending |
+| Boost Perks | Overview banner/splash/progress, vanity editor | Separate native page, capability-based locks, banner/invite uploads, 16:9 preview/crop and vanity navigation implemented; actual count/tier channel-list summary now follows the progress-bar setting; detailed allocation progress lives in Boost management |
 | Expressions | Emoji and Sticker editors | Preserve and relocate; Soundboard Coming Soon |
 | People | Roles, member moderation elsewhere, invites | Preserve roles/invites; settings Members Coming Soon |
 | Access | Member verification/join-request models and member-facing flows | Native screening/rule/question CRUD and reordering, supported join modes, age restriction, profile applications, real Discovery checks and paginated applicant review/decisions/interview messaging implemented. Manual approval stays locked without server eligibility. Verification pending |
@@ -28,7 +28,7 @@ Axycord components and theme attributes remain the UI contract.
 | Templates | Template lookup/server creation only | Native management editor/transport implemented; create, edit, reset, unsaved Back, synchronize and cleanup verified on approved test guild |
 | Delete Server | Owner-gated confirmation and MFA flow | Preserve and relocate to final row |
 | Main server list | Existing events, onboarding, boost rendering and navigation | Dynamic Guide/management visibility integration pending |
-| Boost management | Existing boost slots, apply/transfer and subscription UI | Server-scoped summary/perks/activity audit pending |
+| Boost management | Existing boost slots, apply/transfer and subscription UI | Member-visible management page added with live listing catalogue, costs/dependencies, actual server allocation ledger, admin-confirmed level/perk allocation, existing personal-slot apply flow and available subscription activity. Unknown allocation metadata disables spending; game-hosting/additional setup stays read-only. Verification pending |
 | Channel settings | Text/voice/forum/thread editor, permissions, categories, integrations | Existing text/announcement/category/forum/media/thread fields retained. Voice chat slowmode and sparse voice writes added; explicit automatic-region clearing, draft retention and submit-time access checks fixed. Final regression verification pending |
 | Role settings | Role hierarchy, permissions, colors, display, member assignment | Sparse writes, latest-snapshot permission updates, managed/hierarchy/MFA guards, icon upload/removal, Unicode emoji and capability-gated gradient/holographic editing implemented; verification pending |
 

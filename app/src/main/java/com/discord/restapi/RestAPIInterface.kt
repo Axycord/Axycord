@@ -2145,6 +2145,20 @@ interface RestAPIInterface : AxycordFeatureRoutes {
         @Path("subscriptionId") subscriptionId: Long,
     ): Observable<Void>
 
+    @GET("store/published-listings/skus")
+    fun getGuildBoostCatalogue(@Query("guild_id") guildId: Long,
+        @Query("application_id") applicationId: Long = 1340102344645283891L): Observable<List<com.discord.api.guild.boost.BoostListing>>
+    @GET("guilds/{guildId}/powerups")
+    fun getGuildBoostEntitlements(@Path("guildId") guildId: Long, @Query("include_ends_at") includeEndsAt: Boolean = true): Observable<List<com.discord.api.guild.boost.BoostEntitlement>>
+    @POST("guilds/{guildId}/skus/{skuId}")
+    fun activateGuildBoostPerk(@Path("guildId") guildId: Long, @Path("skuId") skuId: Long): Observable<Void>
+    @DELETE("guilds/{guildId}/skus/{skuId}")
+    fun deactivateGuildBoostPerk(@Path("guildId") guildId: Long, @Path("skuId") skuId: Long): Observable<Void>
+    @GET("guilds/{guildId}")
+    fun getGuildBoostManagementSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.boost.BoostGuildSnapshot>
+    @GET("guilds/{guildId}/premium/subscriptions")
+    fun getServerBoostSubscriptions(@Path("guildId") guildId: Long, @Query("include_ended") includeEnded: Boolean = true): Observable<List<com.discord.api.guild.boost.ServerBoostSubscription>>
+
     @GET("users/@me/guilds/premium/subscription-slots")
     fun getSubscriptionSlots(): Observable<List<ModelGuildBoostSlot>>
 

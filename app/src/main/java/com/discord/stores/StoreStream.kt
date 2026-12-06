@@ -293,7 +293,7 @@ class StoreStream private constructor(
             GuildRoleSubscriptionsFeatureFlag.INSTANCE.isGuildEligibleForGuildRoleSubscriptionTrials(it)
         },
     )
-    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck)
+    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck, currentAccount = { users.getMe().id })
     private val guildScheduledEvents = StoreGuildScheduledEvents(
         dispatcher, permissions, users, guilds, clock, observationDeck,
     )
