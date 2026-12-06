@@ -557,7 +557,7 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         binding.setPronounsText.placeholderText = if (loaded.meMember != null && loaded.defaultPronouns.isNotEmpty()) {
             loaded.defaultPronouns
         } else {
-            getString(R.string.profile_customization_pronouns_placeholder)
+            getString(R.string.axycord_pronouns_placeholder)
         }
         binding.setPronounsText.isEndIconVisible = !loaded.currentPronouns.isNullOrEmpty()
         val currentPronouns = loaded.currentPronouns.orEmpty()
