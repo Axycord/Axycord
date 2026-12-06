@@ -30,7 +30,7 @@ Axycord components and theme attributes remain the UI contract.
 | Main server list | Existing events, onboarding, boost rendering and navigation | Dynamic Guide/management visibility integration pending |
 | Boost management | Existing boost slots, apply/transfer and subscription UI | Server-scoped summary/perks/activity audit pending |
 | Channel settings | Text/voice/forum/thread editor, permissions, categories, integrations | Current API comparison and missing supported fields pending |
-| Role settings | Role hierarchy, permissions, colors, display, member assignment | Icon editing and eligible enhanced styles pending |
+| Role settings | Role hierarchy, permissions, colors, display, member assignment | Sparse writes, latest-snapshot permission updates, managed/hierarchy/MFA guards, icon upload/removal, Unicode emoji and capability-gated gradient/holographic editing implemented; verification pending |
 
 ## Protected functionality
 
