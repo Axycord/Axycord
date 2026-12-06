@@ -1695,6 +1695,10 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     fun getGuildProfile(@Path("guildId") guildId: Long): Observable<GuildProfile>
 
     @PATCH("guilds/{guildId}/profile")
+    fun updateGuildProfileSettings(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.profile.GuildProfileUpdate): Observable<GuildProfile>
+
+    @PATCH("guilds/{guildId}/profile")
     fun updateGuildProfile(
         @Path("guildId") guildId: Long,
         @Body body: RestAPIParams.UpdateGuildProfile,

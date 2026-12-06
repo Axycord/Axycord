@@ -16,7 +16,9 @@
         <LinearLayout android:paddingBottom="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <LinearLayout android:id="@+id/server_settings_section_general_settings" style="@style/UiKit.ViewGroup.LinearLayout">
                 <TextView android:text="@string/settings" style="@style/UiKit.Settings.Item.Header"/>
-                <TextView android:id="@+id/server_settings_option_overview" android:text="@string/overview" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
+                <TextView android:id="@+id/server_settings_option_overview" android:text="@string/server_profile_page" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
+                <TextView android:id="@+id/server_settings_engagement_option" android:text="@string/server_engagement_page" app:drawableStartCompat="@drawable/ic_channels_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
+                <TextView android:id="@+id/server_settings_boost_perks_option" android:text="@string/server_boost_perks_page" app:drawableStartCompat="@drawable/ic_guild_nitro_progress" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/server_settings_option_moderation" android:text="@string/moderation" app:drawableStartCompat="@drawable/ic_privacy_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/server_settings_option_audit_log" android:text="@string/guild_settings_label_audit_log" app:drawableStartCompat="@drawable/ic_audit_logs_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/server_settings_option_channels" android:text="@string/channels" app:drawableStartCompat="@drawable/ic_channels_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>

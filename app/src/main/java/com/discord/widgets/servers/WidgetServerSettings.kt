@@ -114,6 +114,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         val guildId = model.guild.id
 
         bindOption(R.id.server_settings_option_overview, permissions.canManageServer)
+        bindOption(R.id.server_settings_engagement_option, permissions.canManageServer)
+        bindOption(R.id.server_settings_boost_perks_option, permissions.canManageServer)
         bindOption(R.id.server_settings_option_moderation, permissions.canManageServer)
         bindOption(R.id.server_settings_option_audit_log, permissions.canViewAuditLogs)
         bindOption(R.id.server_settings_option_channels, permissions.canManageChannels)
@@ -182,6 +184,12 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         }
         bindDestination(R.id.server_settings_option_overview) {
             WidgetServerSettingsOverview.launch(it.context, guildId)
+        }
+        bindDestination(R.id.server_settings_engagement_option) {
+            WidgetServerSettingsOverview.launch(it.context, guildId, section = WidgetServerSettingsOverview.SECTION_ENGAGEMENT)
+        }
+        bindDestination(R.id.server_settings_boost_perks_option) {
+            WidgetServerSettingsOverview.launch(it.context, guildId, section = WidgetServerSettingsOverview.SECTION_BOOST)
         }
         bindDestination(R.id.server_settings_option_moderation) {
             WidgetServerSettingsModeration.launch(it.context, guildId)
@@ -278,6 +286,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
          * once they all are.
          */
         private val IMPLEMENTED_OPTIONS = setOf(
+            R.id.server_settings_engagement_option,
+            R.id.server_settings_boost_perks_option,
             R.id.server_settings_template_option,
             R.id.server_settings_delete_option,
             R.id.server_settings_bans_option,
@@ -311,6 +321,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
                 R.id.server_settings_delete_option,
             ),
             R.id.server_settings_section_general_settings to listOf(
+                R.id.server_settings_engagement_option,
+                R.id.server_settings_boost_perks_option,
                 R.id.server_settings_option_overview,
                 R.id.server_settings_option_moderation,
                 R.id.server_settings_option_audit_log,
