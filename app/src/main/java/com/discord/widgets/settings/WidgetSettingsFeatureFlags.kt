@@ -43,6 +43,7 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         setActionBarTitle(R.string.feature_flags)
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsFeatureFlagsBinding.bind(view).also { this.binding = it }
+        bindPages(binding)
         binding.settingsFeatureComponentsV2Fix.apply {
             isChecked = FeatureFlags.componentsV2FixEnabled()
             setOnCheckedListener { enabled ->
@@ -256,6 +257,28 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         binding.settingsFeatureCustomizeMessages.setOnClickListener {
             WidgetSettingsMessageCustomization.launch(requireContext())
         }
+    }
+
+    private fun bindPages(binding: WidgetSettingsFeatureFlagsBinding) {
+        val selected = arguments?.getInt("feature_page") ?: 0
+        binding.featurePages.isVisible = selected == 0
+        listOf(
+            Triple(binding.featurePageBuiltInLink, binding.featurePageBuiltIn, "Built-in Features"),
+            Triple(binding.featurePageChatLink, binding.featurePageChat, "Chat and Messages"),
+            Triple(binding.featurePageMediaLink, binding.featurePageMedia, "Media"),
+            Triple(binding.featurePageProfilesLink, binding.featurePageProfiles, "Profiles and Channels"),
+            Triple(binding.featurePageAppearanceLink, binding.featurePageAppearance, "Appearance and Layout"),
+            Triple(binding.featurePageBackupLink, binding.featurePageBackup, "Cloud Backup"),
+        ).forEach { (row, page, title) ->
+            page.isVisible = page.id == selected
+            if (page.id == selected) setActionBarTitle(title)
+            row.setOnClickListener {
+                SettingsNavigation.push(this, WidgetSettingsFeatureFlags().apply {
+                    arguments = android.os.Bundle().apply { putInt("feature_page", page.id) }
+                })
+            }
+        }
+        if (selected != 0) SettingsNavigation.bindBack(this)
     }
 
     private fun configureBackup() {
