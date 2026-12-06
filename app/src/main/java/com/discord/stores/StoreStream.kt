@@ -475,7 +475,13 @@ class StoreStream private constructor(
     private val presences = StoreUserPresence(
         clock, observationDeck, this,
         publishLocalPresence = { presence ->
-            gatewayConnection.presenceUpdate(presence.status, activities = presence.activities.orEmpty())
+            val idle = isBackgrounded && presence.status == ClientStatus.ONLINE
+            gatewayConnection.presenceUpdate(
+                if (idle) ClientStatus.IDLE else presence.status,
+                since = if (idle) clock.currentTimeMillis() else null,
+                activities = presence.activities.orEmpty(),
+                afk = idle,
+            )
         },
         resolveCustomEmoji = { emojiId ->
             emoji.getCustomEmojiInternal(emojiId)?.let { custom ->
@@ -1521,7 +1527,17 @@ class StoreStream private constructor(
             {},
         )
         com.discord.utilities.lifecycle.Backgrounded.observe().subscribe(
-            { backgrounded -> isBackgrounded = backgrounded },
+            { backgrounded -> dispatcher.schedule {
+                isBackgrounded = backgrounded
+                val presence = presences.getLocalPresenceInternal()
+                val idle = backgrounded && presence.status == ClientStatus.ONLINE
+                gatewayConnection.presenceUpdate(
+                    if (idle) ClientStatus.IDLE else presence.status,
+                    since = if (idle) clock.currentTimeMillis() else null,
+                    activities = presence.activities.orEmpty(),
+                    afk = idle,
+                )
+            } },
             {},
         )
         Observable.interval(
