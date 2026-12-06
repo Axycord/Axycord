@@ -74,6 +74,8 @@ class WidgetTextChannelSettings : AppFragment() {
     private var _binding: WidgetTextChannelSettingsBinding? = null
     private val binding get() = checkNotNull(_binding)
     private var model: Model? = null
+    private var saving = false
+    private var accountId = 0L
     private var savedName = ""
     private var savedTopic = ""
     private var savedSlowMode = 0
@@ -108,6 +110,7 @@ class WidgetTextChannelSettings : AppFragment() {
     override fun onViewBound(view: View) {
         super.onViewBound(view)
         _binding = WidgetTextChannelSettingsBinding.bind(view)
+        accountId = StoreStream.getUsers().getMe().id
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -507,10 +510,17 @@ class WidgetTextChannelSettings : AppFragment() {
 
     private fun saveChanges() {
         val channel = model?.channel ?: return
+        if (saving || accountId != StoreStream.getUsers().getMe().id || model?.canManageChannel != true) return
+        val latest = StoreStream.getChannels().getChannel(channel.id) ?: return
+        val me = StoreStream.getUsers().getMe()
+        val guild = StoreStream.getGuilds().getGuild(channel.guildId) ?: return
+        if (!PermissionUtils.canAndIsElevated(Permission.MANAGE_CHANNELS,
+            StoreStream.getPermissions().getPermissionsByChannel()[channel.id], me.mfaEnabled, guild.mfaLevel)) return
         val currentName = binding.channelSettingsEditName.editText?.text?.toString().orEmpty()
         val currentTopic = binding.channelSettingsEditTopic.editText?.text?.toString().orEmpty()
         val currentSlowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsSlowModeCooldownSlider.progress]
         val currentMessageSlowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsMessageSlowModeSlider.progress]
+        saving = true
         RestAPI.api.editTextChannel(
             channel.id,
             RestAPIParams.TextChannel(
@@ -523,16 +533,18 @@ class WidgetTextChannelSettings : AppFragment() {
                 rateLimitPerUser = currentSlowMode.takeIf { it != savedSlowMode },
                 defaultAutoArchiveDuration = draftArchiveDuration.takeIf { it != savedArchiveDuration },
                 defaultThreadRateLimitPerUser = currentMessageSlowMode.takeIf { it != savedMessageSlowMode },
-                flags = draftFlags(channel).takeIf { it != (channel.flags ?: Channel.FLAGS_NONE) },
+                flags = draftFlags(latest).takeIf { it != (latest.flags ?: Channel.FLAGS_NONE) },
                 defaultForumLayout = draftForumLayout.apiValue.takeIf { draftForumLayout != savedForumLayout },
                 defaultSortOrder = draftSortOrder.ordinal.takeIf { draftSortOrder != savedSortOrder },
                 defaultTagSetting = draftTagSetting.apiValue.takeIf { draftTagSetting != savedTagSetting },
             ),
-        ).restSubscribeOn().ui(this).appSubscribe(WidgetTextChannelSettings::class.java, context = context) {
+        ).restSubscribeOn(retry = false).ui(this).appSubscribe(WidgetTextChannelSettings::class.java, context = context,
+            onTerminated = { saving = false }) {
+            if (accountId != StoreStream.getUsers().getMe().id) return@appSubscribe
+            if (draftParentId != savedParentId) moveToCategory(channel)
             AppToast.show(context, if (it.isCategory()) R.string.category_settings else R.string.channel_settings)
             hideKeyboard()
         }
-        if (draftParentId != savedParentId) moveToCategory(channel)
     }
 
     /** `parent_id` only accepts an explicit null through the reorder route, so a move goes there. */

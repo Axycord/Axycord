@@ -7,4 +7,5 @@
     <string name="role_style_unavailable">Enhanced styles require this server’s Enhanced Role Colors perk.</string>
     <string name="role_style_gradient">Gradient</string>
     <string name="role_style_holographic">Holographic</string>
+    <string name="channel_settings_access_changed">Your channel management access changed. Reopen settings and try again.</string>
 </resources>

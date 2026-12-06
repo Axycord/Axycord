@@ -923,6 +923,10 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     ): Observable<Channel>
 
     @PATCH("channels/{channelId}")
+    fun editVoiceChannelFields(@Path("channelId") channelId: Long,
+        @Body body: com.discord.api.channel.VoiceChannelUpdate): Observable<Channel>
+
+    @PATCH("channels/{channelId}")
     fun editVoiceChannel(
         @Path("channelId") channelId: Long,
         @Body body: RestAPIParams.VoiceChannel,

@@ -29,7 +29,7 @@ Axycord components and theme attributes remain the UI contract.
 | Delete Server | Owner-gated confirmation and MFA flow | Preserve and relocate to final row |
 | Main server list | Existing events, onboarding, boost rendering and navigation | Dynamic Guide/management visibility integration pending |
 | Boost management | Existing boost slots, apply/transfer and subscription UI | Server-scoped summary/perks/activity audit pending |
-| Channel settings | Text/voice/forum/thread editor, permissions, categories, integrations | Current API comparison and missing supported fields pending |
+| Channel settings | Text/voice/forum/thread editor, permissions, categories, integrations | Existing text/announcement/category/forum/media/thread fields retained. Voice chat slowmode and sparse voice writes added; explicit automatic-region clearing, draft retention and submit-time access checks fixed. Final regression verification pending |
 | Role settings | Role hierarchy, permissions, colors, display, member assignment | Sparse writes, latest-snapshot permission updates, managed/hierarchy/MFA guards, icon upload/removal, Unicode emoji and capability-gated gradient/holographic editing implemented; verification pending |
 
 ## Protected functionality
