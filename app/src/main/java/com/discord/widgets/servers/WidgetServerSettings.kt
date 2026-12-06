@@ -133,7 +133,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         )
         bindOption(
             R.id.server_settings_server_tag_option,
-            permissions.canManageServer && model.hasGuildTags,
+            permissions.canManageServer,
         )
 
         // The community section as a whole needs Manage Server; inside it, exactly one of

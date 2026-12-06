@@ -833,8 +833,8 @@ object RestAPIParams {
      * Guild tag settings. [tag] is nullable because clearing it is how the tag is turned off, and
      * the badge fields are nullable because "default colours" is expressed as an explicit null.
      */
-    class UpdateGuildProfile(
-        val tag: NullSerializable<String>,
+    class UpdateGuildProfile @JvmOverloads constructor(
+        val tag: NullSerializable<String>? = null,
         val badge: Int? = null,
         val badgeColorPrimary: NullSerializable<String>? = null,
         val badgeColorSecondary: NullSerializable<String>? = null,

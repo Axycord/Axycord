@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="server_tag_show_all">Show All Badges</string>
+    <string name="server_tag_show_less">Show Fewer Badges</string>
     <string name="server_profile_page">Server Profile</string>
     <string name="server_profile_animated_locked">Animated images are unavailable for this server or image type.</string>
     <string name="server_engagement_page">Engagement</string>
