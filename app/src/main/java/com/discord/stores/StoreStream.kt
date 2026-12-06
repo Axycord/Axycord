@@ -1602,7 +1602,18 @@ class StoreStream private constructor(
             }
         }
         MessageWorkerActions.sendPendingMessages = {
-            val pending = messages.localMessagesHolder.getFlattenedMessages().filter { it.type == -1 }
+            val recovered = messages.localMessagesHolder.getFlattenedMessages().filter { it.type == -1 }
+            // A long-disconnected upload may already have reached Discord. Require an explicit
+            // retry for old voice notes instead of posting them again when the worker wakes up.
+            val staleVoice = recovered.filter {
+                !messageSendCoordinator.isInFlight(it.nonce) && !activeUploads.containsKey(it.nonce.orEmpty()) &&
+                    (it.flags ?: 0L) and com.discord.api.message.MessageFlags.IS_VOICE_MESSAGE != 0L &&
+                    clock.currentTimeMillis() - (it.initialAttemptTimestamp ?: 0L) > TimeUnit.MINUTES.toMillis(5)
+            }
+            staleVoice.forEach { message -> dispatcher.schedule {
+                messages.handleLocalMessageCreate(message.copy(type = -2))
+            } }
+            val pending = recovered - staleVoice.toSet()
             val uploads = pending.filter(DomainMessage::hasLocalUploads)
             uploads.forEach(::retryFailedUpload)
             messageSendCoordinator.resumeAndWait(pending.filterNot(DomainMessage::hasLocalUploads)) && uploads.isEmpty()

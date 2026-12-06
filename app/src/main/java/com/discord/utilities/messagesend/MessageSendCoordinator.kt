@@ -308,6 +308,8 @@ class MessageSendCoordinator @JvmOverloads constructor(
     }
 
     /** Re-queues a local message recovered from persistence after a restart. */
+    fun isInFlight(nonce: String?): Boolean = nonce != null && operations.containsKey(nonce)
+
     fun resume(message: Message): Boolean {
         val nonce = message.nonce ?: return false
         if (!message.isLocal() || message.channelId <= 0) return false
@@ -316,7 +318,7 @@ class MessageSendCoordinator @JvmOverloads constructor(
             queueRequestId = nonce,
             optimistic = message.copy(type = TYPE_SENDING),
         )
-        operations[nonce] = operation
+        if (operations.putIfAbsent(nonce, operation) != null) return true
         enqueueSend(nonce, operation)
         return true
     }

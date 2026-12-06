@@ -31,6 +31,19 @@ import rx.schedulers.TestScheduler
  * timing luck.
  */
 class MessageQueueTest {
+    @Test
+    fun failedVoiceSendRequiresManualRetryAfterNetworkFailure() {
+        queue.enqueue(MessageRequest.Send(
+            message = localMessage("100").copy(flags = com.discord.api.message.MessageFlags.IS_VOICE_MESSAGE),
+            onCompleted = { result, _ -> settled += "100" to result },
+            attemptTimestamp = clock.now,
+        ))
+        failWithNetworkError()
+        assertEquals(listOf("100" to MessageResult.NetworkFailure), settled)
+        val calls = restApi.sendCalls.size
+        queue.handleConnected()
+        assertEquals(calls, restApi.sendCalls.size)
+    }
 
     private val clock = MutableClock()
     private val restApi = RecordingRestApi()

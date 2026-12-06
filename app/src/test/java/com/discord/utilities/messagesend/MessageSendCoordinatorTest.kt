@@ -30,6 +30,16 @@ import rx.schedulers.TestScheduler
  * failure payloads the UI needs, and be able to re-send the same message once a captcha is solved.
  */
 class MessageSendCoordinatorTest {
+    @Test
+    fun resumingAnInFlightMessageDoesNotQueueAnotherCopy() {
+        val message = Message(id = 100L, channelId = 42L, nonce = "100", content = "voice", type = -1)
+        assertTrue(coordinator.resume(message))
+        assertTrue(coordinator.resume(message))
+        assertEquals(1, restApi.sendCalls.size)
+        restApi.respondSuccess(ApiMessage(id = 500L, channelId = 42L, nonce = "100"))
+        assertEquals(1, restApi.sendCalls.size)
+        assertTrue(restApi.sendCalls.single().body?.enforceNonce == true)
+    }
 
     private val restApi = RecordingRestApi()
     private val timerScheduler = TestScheduler()

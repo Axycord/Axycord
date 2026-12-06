@@ -175,8 +175,16 @@ class MessageQueue @JvmOverloads constructor(
 
             MessageResult.NetworkFailure -> executorService.execute {
                 onDrainingCompleted()
-                queue.addFirst(request)
-                networkBackoff.fail { executorService.execute { processNextRequest() } }
+                val voiceMessage = request is MessageRequest.Send &&
+                    (request.message.flags ?: 0L) and com.discord.api.message.MessageFlags.IS_VOICE_MESSAGE != 0L
+                if (voiceMessage) {
+                    request.onCompleted(result, queue.isEmpty())
+                    networkBackoff.succeed()
+                    processNextRequest()
+                } else {
+                    queue.addFirst(request)
+                    networkBackoff.fail { executorService.execute { processNextRequest() } }
+                }
             }
 
             else -> executorService.execute {
@@ -222,6 +230,7 @@ class MessageQueue @JvmOverloads constructor(
         val body = RestAPIParams.Message(
             content = message.content,
             nonce = message.nonce,
+            enforceNonce = true,
             applicationId = message.application?.id,
             activity = sendActivity(request),
             stickerIds = message.stickerItems?.map { it.id } ?: message.stickers?.map { it.id },
