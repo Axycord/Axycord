@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AxycordSkeletonInflation" parent="">
-        <item name="viewInflaterClass">com.discord.views.SkeletonViewInflater</item>
-    </style>
     <!--
         Custom themes (com.discord.utilities.theme.ThemeRuntime). Both stay empty here: a theme's
         runtime resource table replaces the style's items and the sentinel's value. Only their ids

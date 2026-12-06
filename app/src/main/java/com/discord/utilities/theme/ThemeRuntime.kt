@@ -200,7 +200,6 @@ object ThemeRuntime {
     /** Applies enabled theme attributes and the shared native loading-view policy. */
     fun applyOverlay(theme: Resources.Theme) {
         if (overlayActive) theme.applyStyle(R.style.ThemeOverlay_Axycord_Runtime, true)
-        theme.applyStyle(R.style.AxycordSkeletonInflation, true)
     }
 
     /** [applyOverlay] for a dialog; under a see-through theme its surfaces are made solid as well. */

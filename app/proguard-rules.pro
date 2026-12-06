@@ -1,9 +1,6 @@
 # Retrofit and Gson inspect generic signatures and runtime annotations.
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 
-# AppCompat constructs the view inflater named by the shared theme overlay reflectively.
--keep class com.discord.views.SkeletonViewInflater { public <init>(); }
-
 # libdiscord.so and WebRTC use exact JNI class, callback, model, member, and field names.
 -keep class com.hammerandchisel.libdiscord.** { *; }
 -keep class co.discord.media_engine.** { *; }
