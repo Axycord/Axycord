@@ -1262,6 +1262,20 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     @POST("guilds/{guildId}/auto-moderation/report-raid")
     fun reportRaid(@Path("guildId") guildId: Long): Observable<Void>
 
+    @GET("guilds/{guildId}/auto-moderation/rules")
+    fun getGuildAutoModRules(@Path("guildId") guildId: Long): Observable<List<com.discord.api.guild.automod.AutoModRule>>
+
+    @POST("guilds/{guildId}/auto-moderation/rules")
+    fun createGuildAutoModRule(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.automod.AutoModRuleUpdate): Observable<com.discord.api.guild.automod.AutoModRule>
+
+    @PATCH("guilds/{guildId}/auto-moderation/rules/{ruleId}")
+    fun updateGuildAutoModRule(@Path("guildId") guildId: Long, @Path("ruleId") ruleId: Long,
+        @Body body: com.discord.api.guild.automod.AutoModRuleUpdate): Observable<com.discord.api.guild.automod.AutoModRule>
+
+    @DELETE("guilds/{guildId}/auto-moderation/rules/{ruleId}")
+    fun deleteGuildAutoModRule(@Path("guildId") guildId: Long, @Path("ruleId") ruleId: Long): Observable<Void>
+
     @POST("read-states/ack-bulk")
     fun bulkAck(@Body body: RestAPIParams.BulkAck): Observable<Void>
 

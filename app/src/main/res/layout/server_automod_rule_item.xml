@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" style="@style/UiKit.ViewGroup.LinearLayout">
+    <TextView android:id="@+id/automod_rule_name" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+    <TextView android:id="@+id/automod_rule_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
+</LinearLayout>

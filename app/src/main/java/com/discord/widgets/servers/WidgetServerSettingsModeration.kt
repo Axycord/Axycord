@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import com.discord.R
 import com.discord.api.guild.GuildExplicitContentFilter
 import com.discord.api.guild.GuildNsfwLevel
@@ -12,6 +11,7 @@ import com.discord.api.guild.GuildVerificationLevel
 import com.discord.app.AppFragment
 import com.discord.app.AppToast
 import com.discord.app.appViewModels
+import com.discord.databinding.WidgetServerSettingsModerationBinding
 import com.discord.models.guild.Guild
 import com.discord.restapi.RestAPIParams
 import com.discord.stores.StoreStream
@@ -52,35 +52,35 @@ class WidgetServerSettingsModeration : AppFragment(R.layout.widget_server_settin
     private lateinit var explicitContentRows: List<CheckedSetting>
     private lateinit var verificationRadios: RadioManager
     private lateinit var explicitContentRadios: RadioManager
-    private lateinit var accessSection: View
-    private lateinit var ageRestricted: CheckedSetting
+    private var bound: WidgetServerSettingsModerationBinding? = null
+    private val binding get() = requireNotNull(bound)
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
+        bound = WidgetServerSettingsModerationBinding.bind(view)
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.moderation)
 
         verificationRows = listOf(
-            view.findViewById(R.id.server_settings_moderation_verification_1),
-            view.findViewById(R.id.server_settings_moderation_verification_2),
-            view.findViewById(R.id.server_settings_moderation_verification_3),
-            view.findViewById(R.id.server_settings_moderation_verification_4),
-            view.findViewById(R.id.server_settings_moderation_verification_5),
+            binding.serverSettingsModerationVerification1,
+            binding.serverSettingsModerationVerification2,
+            binding.serverSettingsModerationVerification3,
+            binding.serverSettingsModerationVerification4,
+            binding.serverSettingsModerationVerification5,
         )
         explicitContentRows = listOf(
-            view.findViewById(R.id.server_settings_moderation_explicit_1),
-            view.findViewById(R.id.server_settings_moderation_explicit_2),
-            view.findViewById(R.id.server_settings_moderation_explicit_3),
+            binding.serverSettingsModerationExplicit1,
+            binding.serverSettingsModerationExplicit2,
+            binding.serverSettingsModerationExplicit3,
         )
 
-        view.findViewById<TextView>(R.id.server_settings_moderation_verification_help).text =
+        binding.serverSettingsModerationVerificationHelp.text =
             SettingsStrings.render(view.context, R.string.form_help_verification_level)
-        view.findViewById<TextView>(R.id.server_settings_moderation_explicit_help).text =
+        binding.serverSettingsModerationExplicitHelp.text =
             SettingsStrings.render(view.context, R.string.form_help_explicit_content_filter)
 
-        accessSection = view.findViewById(R.id.server_settings_moderation_access_section)
-        ageRestricted = view.findViewById(R.id.server_settings_moderation_age_restricted)
-        view.findViewById<TextView>(R.id.server_settings_moderation_age_restricted_help).text =
+        binding.serverSettingsModerationAutomod.setOnClickListener { WidgetServerSettingsAutoMod.launch(it.context, guildId) }
+        binding.serverSettingsModerationAgeRestrictedHelp.text =
             SettingsStrings.render(
                 view.context,
                 R.string.form_help_nsfw_server,
@@ -106,6 +106,11 @@ class WidgetServerSettingsModeration : AppFragment(R.layout.widget_server_settin
                 "min" to VERIFICATION_LEVEL_HIGH_MINUTES,
             ),
         )
+    }
+
+    override fun onDestroyView() {
+        bound = null
+        super.onDestroyView()
     }
 
     override fun onViewBoundOrOnResume() {
@@ -164,7 +169,8 @@ class WidgetServerSettingsModeration : AppFragment(R.layout.widget_server_settin
     }
 
     private fun configureAgeRestricted(viewState: ServerSettingsModerationViewModel.ViewState.Loaded) {
-        accessSection.visibility = if (viewState.isNsfwAllowed) View.VISIBLE else View.GONE
+        binding.serverSettingsModerationAccessSection.visibility = if (viewState.isNsfwAllowed) View.VISIBLE else View.GONE
+        val ageRestricted = binding.serverSettingsModerationAgeRestricted
         ageRestricted.setChecked(viewState.isAgeRestricted, false)
         if (viewState.isAgeRestrictedByDiscord) {
             ageRestricted.setDisabledTooltip(R.string.form_help_nsfw_server)

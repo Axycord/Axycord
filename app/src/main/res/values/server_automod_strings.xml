@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_automod_on">Enabled</string>
+    <string name="server_automod_off">Disabled</string>
+    <string name="server_management_selection_limit">Select up to %1$d items.</string>
+    <string name="server_automod">AutoMod</string>
+    <string name="server_automod_create">Create Rule</string>
+    <string name="server_automod_name">Rule name</string>
+    <string name="server_automod_enabled">Enable rule</string>
+    <string name="server_automod_unknown">This rule uses a newer Discord capability. Unsupported fields are preserved. Unsupported rule types are read-only.</string>
+    <string name="server_automod_keywords">Keywords — one per line (up to 1,000 × 60 characters)</string>
+    <string name="server_automod_regex">Rust regex — one per line (up to 10 × 260 characters)</string>
+    <string name="server_automod_allowlist">Allowed phrases — one per line (60 characters each)</string>
+    <string name="server_automod_profanity">Profanity</string>
+    <string name="server_automod_sexual">Sexual content</string>
+    <string name="server_automod_slurs">Slurs</string>
+    <string name="server_automod_mention_limit">Unique mention limit (1–50)</string>
+    <string name="server_automod_raid">Detect mention raids</string>
+    <string name="server_automod_actions">Actions</string>
+    <string name="server_automod_block">Block message</string>
+    <string name="server_automod_block_message">Blocked-message explanation (optional)</string>
+    <string name="server_automod_alert">Send an alert</string>
+    <string name="server_automod_alert_channel">Alert channel: %1$s</string>
+    <string name="server_automod_timeout">Timeout member</string>
+    <string name="server_automod_timeout_seconds">Timeout duration in seconds (up to 2,419,200)</string>
+    <string name="server_automod_member_block">Block member interactions</string>
+    <string name="server_automod_exemptions">Exemptions</string>
+    <string name="server_automod_roles">Exempt roles (%1$d)</string>
+    <string name="server_automod_channels">Exempt channels (%1$d)</string>
+    <string name="server_automod_delete">Delete Rule</string>
+    <string name="server_automod_delete_confirm">Delete this AutoMod rule? This cannot be undone.</string>
+    <string name="server_automod_discard">Discard unsaved rule changes?</string>
+    <string name="server_automod_empty">No AutoMod rules configured.</string>
+    <string name="server_automod_failed">Could not load AutoMod rules. Try again.</string>
+    <string name="server_automod_count">%1$d enabled of %2$d rules</string>
+    <string name="server_automod_keyword">Custom Keywords</string>
+    <string name="server_automod_spam">Spam Content</string>
+    <string name="server_automod_preset">Commonly Flagged Words</string>
+    <string name="server_automod_mention">Mention Spam</string>
+    <string name="server_automod_profile">Member Profile</string>
+    <string name="server_automod_future">Rule type %1$d</string>
+    <string name="server_automod_rule_state">%1$s · %2$s</string>
+    <string name="server_automod_limit">This server already has the maximum number of rules for this trigger.</string>
+    <string name="server_automod_no_timeout_permission">The Moderate Members permission is required to change timeout actions.</string>
+</resources>
