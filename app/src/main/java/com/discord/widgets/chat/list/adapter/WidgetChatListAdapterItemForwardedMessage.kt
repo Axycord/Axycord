@@ -209,7 +209,7 @@ class WidgetChatListAdapterItemForwardedMessage(
         if (entry.message.isVoiceMessage()) {
             binding.forwardedMessageRows.addView(VoiceMessageView(itemView.context).also {
                 it.layoutParams = matchWidthParams()
-                it.configure(attachment)
+                it.configure(attachment, entry.message.channelId, entry.message.author?.globalName ?: entry.message.author?.username.orEmpty())
                 voiceMessageViews += it
             })
             return

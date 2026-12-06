@@ -102,7 +102,7 @@ class ChatAttachmentView @JvmOverloads constructor(
             binding.chatListItemAttachmentSpoiler.visibility = View.GONE
             binding.chatListItemAttachmentFavorite.visibility = View.GONE
             voiceMessage.visibility = View.VISIBLE
-            voiceMessage.configure(entry.attachment)
+            voiceMessage.configure(entry.attachment, entry.message.channelId, entry.message.author?.globalName ?: entry.message.author?.username.orEmpty())
             return
         }
         voiceMessage.releasePlayer()

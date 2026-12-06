@@ -26,12 +26,19 @@ import rx.subjects.BehaviorSubject
 
 /** Process-wide UI state contains no views, contexts, credentials or attachment URLs. */
 internal object VoiceMessagePlayback {
+    val homeVisible = BehaviorSubject.create(false)
+    var sourceChannelId: Long = 0L
+        private set
+    var sourceName: String = ""
+        private set
     private val subject = BehaviorSubject.create(VoiceMessageSession.State())
     val states = subject.onBackpressureLatest().distinctUntilChanged()
     val state: VoiceMessageSession.State get() = subject.value
     fun publish(state: VoiceMessageSession.State) = subject.onNext(state)
 
-    fun select(context: Context, attachment: MessageAttachment, speed: Float) {
+    fun select(context: Context, attachment: MessageAttachment, speed: Float, channelId: Long = 0L, authorName: String = "") {
+        sourceChannelId = channelId
+        sourceName = authorName
         val intent = Intent(context, VoiceMessagePlaybackService::class.java)
             .setAction(VoiceMessagePlaybackService.SELECT)
             .putExtra("id", attachment.id).putExtra("url", attachment.url)

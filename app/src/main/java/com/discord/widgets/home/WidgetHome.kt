@@ -207,6 +207,7 @@ class WidgetHome : AppFragment(R.layout.widget_home), WidgetChatList.Host {
 
     override fun onStart() {
         super.onStart()
+        com.discord.player.VoiceMessagePlayback.homeVisible.onNext(true)
         val mentions = StoreStream.getMentions()
         unreadCount = mentions.getMentionCounts()
             .filterKeys { it !in mentions.getLowImportanceMentionChannels() }.values.sum()
@@ -312,6 +313,7 @@ class WidgetHome : AppFragment(R.layout.widget_home), WidgetChatList.Host {
     }
 
     override fun onStop() {
+        com.discord.player.VoiceMessagePlayback.homeVisible.onNext(false)
         userPanel?.unbind()
         navigationSubscription?.unsubscribe()
         navigationSubscription = null

@@ -30,6 +30,8 @@ class VoiceMessageView @JvmOverloads constructor(
     private val duration = TextView(context)
     private val speed = TextView(context)
     private var attachment: MessageAttachment? = null
+    private var channelId: Long = 0L
+    private var authorName: String = ""
     private var speedIndex = 1
     private var displayedSeconds = -1
     private var playbackSubscription: Subscription? = null
@@ -76,7 +78,9 @@ class VoiceMessageView @JvmOverloads constructor(
         }
     }
 
-    fun configure(attachment: MessageAttachment) {
+    fun configure(attachment: MessageAttachment, channelId: Long = 0L, authorName: String = "") {
+        this.channelId = channelId
+        this.authorName = authorName
         if (this.attachment?.url != attachment.url) releasePlayer()
         this.attachment = attachment
         val samples = attachment.waveform?.decodeBase64()?.toByteArray()?.map { it.toInt() and 0xff }.orEmpty()
@@ -131,7 +135,7 @@ class VoiceMessageView @JvmOverloads constructor(
     }
 
     private fun togglePlayback() {
-        attachment?.let { VoiceMessagePlayback.select(context, it, PLAYBACK_RATES[speedIndex]) }
+        attachment?.let { VoiceMessagePlayback.select(context, it, PLAYBACK_RATES[speedIndex], channelId, authorName) }
     }
 
     private fun updatePosition(positionMs: Long) {
