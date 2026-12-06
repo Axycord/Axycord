@@ -58,7 +58,8 @@ class ServerManagementChannelPicker : AppBottomSheet(true) {
     }
 
     private fun render() {
-        val options = channels.filter { it.type in if (mode == RESOURCE) listOf(Channel.GUILD_TEXT) else
+        val options = channels.filter { it.type in if (mode == RESOURCE) listOf(Channel.GUILD_TEXT) else if (mode == PUBLIC_TEXT)
+            listOf(Channel.GUILD_TEXT, Channel.GUILD_ANNOUNCEMENT, Channel.GUILD_FORUM, Channel.GUILD_MEDIA) else
             listOf(Channel.GUILD_TEXT, Channel.GUILD_ANNOUNCEMENT, Channel.GUILD_VOICE, Channel.GUILD_STAGE_VOICE, Channel.GUILD_FORUM, Channel.GUILD_MEDIA) }
         val categories = channels.filter { it.type == Channel.CATEGORY }.sortedBy { it.position }
         val grouped = options.groupBy { it.parentId }
@@ -123,6 +124,7 @@ class ServerManagementChannelPicker : AppBottomSheet(true) {
         const val PUBLIC = 0
         const val CHATTABLE = 1
         const val RESOURCE = 2
+        const val PUBLIC_TEXT = 3
         fun show(manager: FragmentManager, request: String, guildId: Long, selected: List<Long>, mode: Int = PUBLIC, limit: Int = Int.MAX_VALUE) {
             if (manager.findFragmentByTag(request) != null) return
             ServerManagementChannelPicker().apply { arguments = bundleOf("guild" to guildId, "request" to request,

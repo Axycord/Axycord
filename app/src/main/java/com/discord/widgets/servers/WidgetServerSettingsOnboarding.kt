@@ -62,6 +62,7 @@ class WidgetServerSettingsOnboarding : AppFragment(R.layout.widget_server_settin
                 }
             }
         })
+        b.onboardingGuide.setOnClickListener { WidgetServerSettingsGuide.launch(it.context, guildId) }
         b.onboardingReload.setOnClickListener { load() }
         b.onboardingEnableCommunity.setOnClickListener { WidgetServerSettingsEnableCommunitySteps.launch(it.context, guildId) }
         b.onboardingEnabled.setContainerClickListener { edit { it.copy(enabled = !it.enabled) } }

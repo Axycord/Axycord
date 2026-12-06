@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:background="?attr/colorBackgroundSecondary" android:padding="8dp" android:layout_marginBottom="8dp" style="@style/UiKit.ViewGroup.LinearLayout">
+    <com.discord.views.VitoImageView android:id="@+id/reorder_image" android:layout_width="match_parent" android:layout_height="120dp" android:visibility="gone" android:importantForAccessibility="no"/>
     <TextView android:id="@+id/reorder_title" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
     <TextView android:id="@+id/reorder_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
     <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">

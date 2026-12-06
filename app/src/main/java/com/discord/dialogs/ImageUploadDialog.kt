@@ -34,7 +34,8 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
         USER_AVATAR(R.dimen.avatar_size_extra_large_account),
         GUILD_AVATAR(R.dimen.avatar_size_xxlarge),
         GUILD_SUBSCRIPTION_ROLE_AVATAR(R.dimen.avatar_size_huge),
-        SERVER_BANNER(R.dimen.server_image_preview_width, 16f, 9f);
+        SERVER_BANNER(R.dimen.server_image_preview_width, 16f, 9f),
+        SERVER_GUIDE_HEADER(R.dimen.server_image_preview_width, 4f, 1f);
 
         val isCircular: Boolean
             get() = this == USER_AVATAR || this == GUILD_AVATAR
@@ -94,7 +95,7 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
             inputUri = uri,
             aspectRatioX = previewType?.aspectX ?: 1f,
             aspectRatioY = previewType?.aspectY ?: 1f,
-            maxOutputDimensionPx = if (previewType == PreviewType.SERVER_BANNER) 2048 else 1024,
+            maxOutputDimensionPx = if (previewType == PreviewType.SERVER_BANNER || previewType == PreviewType.SERVER_GUIDE_HEADER) 2048 else 1024,
             theme = MediaPicker.CropTheme(
                 toolbarColor = ThemedColor.resolve(requireContext(), R.attr.color_brand_500),
                 statusBarColor = ThemedColor.resolve(requireContext(), R.attr.color_brand_630),

@@ -30,6 +30,17 @@ that compatibility. This documentation cleanup does not change the SDK settings.
 
 ## Architecture
 
+### Server management expansion
+
+The active expansion follows the requested native server-management hierarchy,
+capability-aware writes, administrative Onboarding/Guide/AutoMod/template flows
+and channel/role parity. Existing Channels & Roles stays unchanged. The coverage
+map and primary API references are maintained in
+[server-management-parity.md](docs/server-management-parity.md). Implementation
+is in progress; live testing is deferred until the requested functionality is implemented.
+A signed public v4.0 release is authorized after verification. Complete desktop
+parity is not yet claimed.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated

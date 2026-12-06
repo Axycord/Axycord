@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_guide_resource_unavailable">This resource is unavailable or you no longer have access.</string>
+    <string name="server_guide_enabled">Enable Server Guide</string>
+    <string name="server_guide_banner">Server Guide Banner</string>
+    <string name="server_guide_banner_help">Recommended: 1920 × 480 (4:1).</string>
+    <string name="server_guide_change_image">Change Image</string>
+    <string name="server_guide_remove_image">Remove Image</string>
+    <string name="server_guide_save_image_help">Save this item in Server Guide before adding its custom image.</string>
+    <string name="server_guide_welcome">Welcome Sign</string>
+    <string name="server_guide_welcome_authors">Welcome Authors (%1$d)</string>
+    <string name="server_guide_remove_welcome">Remove Welcome Sign</string>
+    <string name="server_guide_tasks">New Member To-Do’s</string>
+    <string name="server_guide_add_task">Add Task</string>
+    <string name="server_guide_resources">Resource Pages</string>
+    <string name="server_guide_add_resource">Add Resource</string>
+    <string name="server_guide_recommendations">Recommended Read-only Channels</string>
+    <string name="server_guide_dismiss">Dismiss</string>
+    <string name="server_guide_dismiss_all">Dismiss All</string>
+    <string name="server_guide_view_channel">View Channel</string>
+    <string name="server_guide_chat_channel">Send a Message</string>
+    <string name="server_guide_edit_task">Edit Task</string>
+    <string name="server_guide_edit_resource">Edit Resource</string>
+    <string name="server_guide_select_channel">Select a channel</string>
+    <string name="server_guide_unavailable">Could not load Server Guide. Try again.</string>
+    <string name="server_guide_not_configured">No Server Guide is configured.</string>
+    <string name="server_guide_read_rules">Read the Rules</string>
+    <string name="server_guide_discoverable">Discoverable</string>
+    <string name="server_guide_member_count">%1$d Members</string>
+    <string name="server_guide_online_count">%1$d Online</string>
+    <string name="server_guide_completion_unavailable">Task completion is unavailable. Refresh to try again.</string>
+    <string name="server_guide_task_complete">Completed</string>
+    <string name="server_guide_task_pending">To do</string>
+    <string name="server_guide_requirements">Enabling requires at least 3 tasks (up to 5), public task channels, and send permission for messaging tasks. Add up to 7 read-only resource pages.</string>
+    <string name="server_guide_resource_empty">This resource has no messages.</string>
+    <string name="server_guide_resource_failed">Could not load this resource. Try again.</string>
+    <string name="server_guide_discard">Discard unsaved Server Guide changes?</string>
+    <string name="server_guide_missing_author">Choose an eligible welcome author and enter a welcome message of 7–300 characters.</string>
+    <string name="server_guide_invalid_task">Each task needs a unique public channel, a 1–60 character title and a description of up to 200 characters. Messaging tasks require @everyone to be able to send messages.</string>
+    <string name="server_guide_invalid_resource">Each resource needs a unique public read-only text channel, a 1–60 character title and a description of up to 200 characters.</string>
+</resources>

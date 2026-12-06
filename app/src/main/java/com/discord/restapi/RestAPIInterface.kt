@@ -1717,6 +1717,35 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     @GET("guilds/{guildId}/onboarding")
     fun getGuildOnboardingSettings(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>
 
+    @GET("guilds/{guildId}/new-member-welcome")
+    fun getGuildGuide(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.guide.GuildGuideSettings>>
+
+    @PUT("guilds/{guildId}/new-member-welcome")
+    fun updateGuildGuide(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.guide.GuildGuideSettingsUpdate): Observable<com.discord.api.guild.guide.GuildGuideSettings>
+
+    @GET("guilds/{guildId}/new-member-actions")
+    fun getGuildGuideCompletions(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.guide.GuildGuideCompletions>>
+
+    @POST("guilds/{guildId}/new-member-action/{channelId}")
+    fun completeGuildGuideTask(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long): Observable<Void>
+
+    @GET("guilds/{guildId}")
+    fun getGuildGuideMetadata(@Path("guildId") guildId: Long,
+        @Query("with_counts") withCounts: Boolean = true): Observable<com.discord.api.guild.guide.GuildGuideMetadata>
+
+    @PATCH("guilds/{guildId}")
+    fun updateGuildGuideHeader(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.guide.GuildGuideHeaderUpdate): Observable<com.discord.api.guild.guide.GuildGuideMetadata>
+
+    @PATCH("guilds/{guildId}/new-member-actions/{channelId}")
+    fun updateGuildGuideTaskIcon(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long,
+        @Body body: com.discord.api.guild.guide.GuildGuideIconUpdate): Observable<com.discord.api.guild.guide.GuideTask>
+
+    @PUT("guilds/{guildId}/resource-channels/{channelId}")
+    fun updateGuildGuideResourceIcon(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long,
+        @Body body: com.discord.api.guild.guide.GuildGuideIconUpdate): Observable<com.discord.api.guild.guide.GuideResource>
+
     @PUT("guilds/{guildId}/onboarding")
     fun updateGuildOnboardingSettings(@Path("guildId") guildId: Long,
         @Body body: com.discord.api.guild.onboarding.GuildOnboardingSettingsUpdate): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>

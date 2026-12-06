@@ -102,6 +102,9 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         )
         adapter.setOnUpdated { _, newData -> channelListUnreads?.onDatasetChanged(newData) }
 
+        binding.channelsListGuide.setOnClickListener {
+            selectedGuildId?.let { com.discord.widgets.servers.WidgetServerGuide.launch(requireContext(), it) }
+        }
         binding.channelsListSearch.setOnClickListener {
             WidgetGlobalSearchDialog.show(parentFragmentManager)
         }
@@ -371,6 +374,7 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         val guild = model.selectedGuild
         guild?.let { StoreStream.getVoiceChannelInfo().fetchChannelInfo(it.id) }
         val hasBanner = guild?.banner != null
+        binding.channelsListGuide.visibility = if (guild?.hasFeature(com.discord.api.guild.GuildFeature.GUILD_SERVER_GUIDE) == true) View.VISIBLE else View.GONE
 
         binding.widgetChannelsListEmptyFriendsStateView.visibility = if (model.showEmptyState) View.VISIBLE else View.GONE
         // INVISIBLE rather than GONE: the recycler keeps its measured size, so the first DM to

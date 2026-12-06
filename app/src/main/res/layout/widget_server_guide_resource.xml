@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout" xmlns:app="http://schemas.android.com/apk/res-auto" app:layout_behavior="@string/appbar_scrolling_view_behavior" android:layout_height="match_parent">
+        <TextView android:id="@+id/resource_status" android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/resource_retry" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/resource_messages" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

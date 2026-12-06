@@ -15,6 +15,9 @@
         <TextView android:id="@+id/editor_channels" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         <TextView android:id="@+id/editor_roles" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         <TextView android:id="@+id/editor_emoji" android:text="@string/emoji" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/editor_image" android:text="@string/server_guide_change_image" android:visibility="gone" style="@style/UiKit.Material.Button.Secondary"/>
+        <TextView android:id="@+id/editor_remove_image" android:text="@string/server_guide_remove_image" android:textColor="?attr/colorError" android:visibility="gone" style="@style/UiKit.Settings.Item.Icon"/>
+        <TextView android:id="@+id/editor_image_help" android:text="@string/server_guide_save_image_help" android:visibility="gone" style="@style/UiKit.Settings.Item.SubText"/>
         <TextView android:id="@+id/editor_count" style="@style/UiKit.Settings.Item.Header"/>
         <LinearLayout android:id="@+id/editor_answers" style="@style/UiKit.ViewGroup.LinearLayout"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/editor_add_answer" android:text="@string/server_onboarding_add_answer" style="@style/UiKit.Material.Button.Secondary"/>
