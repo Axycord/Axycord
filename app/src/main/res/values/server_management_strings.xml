@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_management_count_unavailable">Count unavailable</string>
+    <string name="server_management_banned_count">%1$d Banned</string>
+</resources>

@@ -102,6 +102,11 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
             ?.addBindedTextWatcher(this) { filterPublisher.onNext(it.toString()) }
         searchPublisher().ui(this).appSubscribe(javaClass) { searchState.onNext(it) }
         Model.get(guildId, searchState).ui(this).appSubscribe(javaClass) { configureUI(it) }
+        StoreStream.getBans().observeTotalCount(guildId).ui(this).appSubscribe(javaClass) { count ->
+            binding.serverSettingsBansCount.text = count?.let {
+                getString(R.string.server_management_banned_count, it)
+            } ?: getString(R.string.server_management_count_unavailable)
+        }
     }
 
     /**

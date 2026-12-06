@@ -52,6 +52,24 @@ class GuildAdminStoresTest {
     // -- StoreBans ----------------------------------------------------------------------------
 
     @Test
+    fun `ban totals are unknown until pagination completes and remain live`() {
+        val f = Fixture()
+        assertNull(f.bans.getTotalCount(1))
+        f.dispatch { bans.handleBansLoaded(1, listOf(ban(guildId = 1, userId = 9000))) }
+        assertNull(f.bans.getTotalCount(1))
+        f.dispatch { bans.handleBanPageLoaded(1, (1..1000).map { ban(guildId = 1, userId = it.toLong()) }) }
+        assertNull(f.bans.getTotalCount(1))
+        f.dispatch { bans.handleBanPageLoaded(1, listOf(ban(guildId = 1, userId = 9000))) }
+        assertEquals(1001, f.bans.getTotalCount(1))
+        f.dispatch { bans.handleBanRemove(ban(guildId = 1, userId = 9000)) }
+        assertEquals(1000, f.bans.getTotalCount(1))
+        f.dispatch { bans.handleConnectionOpen() }
+        assertNull(f.bans.getTotalCount(1))
+        f.dispatch { bans.handleBanPageLoaded(1, emptyList()) }
+        assertEquals(0, f.bans.getTotalCount(1))
+    }
+
+    @Test
     fun `a ban event for a guild that was never fetched is ignored`() {
         val f = Fixture()
         f.dispatch { bans.handleBanAdd(ban(guildId = 1, userId = 100)) }
