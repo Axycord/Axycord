@@ -1084,6 +1084,7 @@ class WidgetChatInput : AppFragment(R.layout.widget_chat_input), WidgetEmojiPick
         container.addView(bar)
         // The mic stays: the gesture that is recording is still on it.
         flexInputBinding?.hideComposerUnder(true, includingRightButtons = false)
+        bar.keepScreenOn = true
         voiceRecordingUi = VoiceRecordingUi(bar, hint, waveform, cancel, send)
         updateVoiceGestureState(voiceGestureState, haptic = false)
     }
@@ -1175,7 +1176,10 @@ class WidgetChatInput : AppFragment(R.layout.widget_chat_input), WidgetEmojiPick
     private fun cancelVoiceRecording() = finishVoiceRecording(send = false)
 
     private fun hideVoiceRecordingBar() {
-        voiceRecordingUi?.root?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        voiceRecordingUi?.root?.let {
+            it.keepScreenOn = false
+            (it.parent as? ViewGroup)?.removeView(it)
+        }
         if (voiceRecordingUi != null) flexInputBinding?.hideComposerUnder(false, includingRightButtons = false)
         voiceRecordingUi = null
         pendingVoiceFinish = null
