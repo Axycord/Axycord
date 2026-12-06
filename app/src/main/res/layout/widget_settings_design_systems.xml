@@ -4,6 +4,7 @@
     <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:orientation="vertical" android:paddingBottom="32dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:text="Components" style="@style/UiKit.Settings.Item.Header"/>
+            <TextView android:id="@+id/design_system_components_v2" android:text="Bot Components V2" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/design_system_everything" android:text="Everything" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/design_system_text" android:text="Text" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/design_system_button" android:text="Button" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>

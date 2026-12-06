@@ -11,6 +11,9 @@ class WidgetSettingsThemeComponentGallery : AppFragment(R.layout.widget_settings
         val binding = WidgetSettingsDesignSystemsBinding.bind(view)
         setActionBarTitle(R.string.design_systems)
         setActionBarDisplayHomeAsUpEnabled()
+        binding.designSystemComponentsV2.setOnClickListener {
+            com.discord.app.AppScreenRouter.launch(requireContext(), WidgetSettingsBotUiKit::class.java)
+        }
 
         listOf(
             binding.designSystemEverything to WidgetSettingsDesignSystemPage.Page.EVERYTHING,

@@ -6,7 +6,8 @@
     <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:orientation="vertical" android:paddingBottom="32dp" android:focusableInTouchMode="true" style="@style/UiKit.ViewGroup.LinearLayout">
             <requestFocus/>
-            <TextView android:layout_margin="16dp" android:text="Test screen for embedding native components in RN" android:textColor="?attr/colorTextNormal" style="@style/UiKit.TextView"/>
+            <TextView android:text="Components V2" style="@style/UiKit.Settings.Item.Header"/>
+            <LinearLayout android:id="@+id/bot_ui_kit_v2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp"/>
             <TextView android:text="Text Display" style="@style/UiKit.Settings.Item.Header"/>
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" app:cardBackgroundColor="?attr/colorBackgroundSecondary" app:cardCornerRadius="8dp" app:cardElevation="0dp" style="@style/Widget.MaterialComponents.CardView">
                 <com.discord.utilities.view.text.LinkifiedTextView android:id="@+id/bot_ui_kit_text_display" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textColor="?attr/colorTextNormal" style="@style/UiKit.TextView"/>

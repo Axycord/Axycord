@@ -4,6 +4,13 @@ import android.view.View
 import com.discord.R
 import com.discord.api.botuikit.ComponentType
 import com.discord.api.botuikit.SelectItem
+import com.discord.api.botuikit.ButtonStyle
+import com.discord.api.botuikit.UnfurledMediaItem
+import com.discord.api.botuikit.MediaGalleryItem
+import com.discord.models.botuikit.*
+import com.discord.models.message.Message
+import com.discord.widgets.chat.list.entries.BotUiComponentEntry
+import com.discord.app.AppToast
 import com.discord.app.AppFragment
 import com.discord.databinding.ViewBotUiKitSelectBinding
 import com.discord.databinding.WidgetSettingsBotUiKitBinding
@@ -27,6 +34,7 @@ class WidgetSettingsBotUiKit : AppFragment(R.layout.widget_settings_bot_ui_kit) 
         setActionBarTitle(R.string.bot_ui_kit)
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsBotUiKitBinding.bind(view)
+        configureV2(binding)
         binding.botUiKitTextDisplay.text = AstRenderer.render(
             DiscordParser.parse(MARKDOWN_SAMPLE),
             MessageRenderContext(requireContext(), myId = 0L, isAnimationEnabled = false),
@@ -54,6 +62,51 @@ class WidgetSettingsBotUiKit : AppFragment(R.layout.widget_settings_bot_ui_kit) 
             configure(binding.botUiKitChannelSelect, "Channel Select", ComponentType.CHANNEL_SELECT, channelItems, selectionUpdates),
         )
         binding.botUiKitReset.setOnClickListener { resets.forEach { it() } }
+    }
+
+    private fun configureV2(binding: WidgetSettingsBotUiKitBinding) {
+        val media = UnfurledMediaItem(
+            "https://cdn.discordapp.com/embed/avatars/0.png", null, 256, 256, "image/png", null,
+        )
+        fun text(index: Int, content: String) = TextDisplayMessageComponent(ComponentType.TEXT_DISPLAY, index, index, content)
+        val button = ButtonMessageComponent(
+            ComponentType.BUTTON, 3, customId = "preview", label = "Preview button",
+            style = ButtonStyle.PRIMARY, emojiAnimationsEnabled = false,
+        )
+        val samples = listOf(
+            text(0, "## Components V2\n**Bold**, *italic*, `code`, and selectable text."),
+            SectionMessageComponent(ComponentType.SECTION, 1, 1, listOf(text(2, "Section with a button")), button),
+            SectionMessageComponent(ComponentType.SECTION, 4, 4, listOf(text(5, "Section with a thumbnail")),
+                ThumbnailMessageComponent(ComponentType.THUMBNAIL, 6, 6, media, "Discord avatar", false)),
+            SeparatorMessageComponent(ComponentType.SEPARATOR, 7, true, 2),
+            MediaGalleryMessageComponent(ComponentType.MEDIA_GALLERY, 8, 8, listOf(
+                MediaGalleryItem(media, "Avatar preview", false), MediaGalleryItem(media, "Spoiler preview", true),
+            )),
+            FileMessageComponent(ComponentType.FILE, 9, 9,
+                UnfurledMediaItem("https://raw.githubusercontent.com/Axycord/Axycord/main/README.md", null, null, null, "text/plain", null),
+                "README.md", null, false),
+            ContainerMessageComponent(ComponentType.CONTAINER, 10, 10, listOf(
+                text(11, "### Container\nNested text, separator and button."),
+                SeparatorMessageComponent(ComponentType.SEPARATOR, 12, true, 1),
+                ActionRowMessageComponent(ComponentType.ACTION_ROW, 13, listOf(button.copy(index = 14, style = ButtonStyle.SECONDARY))),
+            ), null, false),
+        )
+        val listener = object : ComponentActionListener {
+            override val componentEntry = BotUiComponentEntry(Message(id = 0L), 0L, null, samples)
+            override fun onButtonComponentClick(componentIndex: Int, customId: String) {
+                AppToast.show(requireContext(), "Preview button pressed")
+            }
+            override fun onSelectComponentClick(componentIndex: Int, componentType: ComponentType, customId: String,
+                placeholder: String?, options: List<SelectItem>, selectedItems: List<SelectItem>,
+                minOptionsToSelect: Int, maxOptionsToSelect: Int, emojiAnimationsEnabled: Boolean,
+                defaultValues: List<String>) = Unit
+        }
+        val provider = ComponentProvider()
+        samples.forEachIndexed { index, component ->
+            (provider.getConfiguredComponentView(listener, component, binding.botUiKitV2, index) as? View)?.let {
+                binding.botUiKitV2.addView(it)
+            }
+        }
     }
 
     private fun configure(
