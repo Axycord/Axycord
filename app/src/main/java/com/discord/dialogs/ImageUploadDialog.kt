@@ -2,16 +2,14 @@ package com.discord.dialogs
 
 import android.net.Uri
 import android.view.View
-import android.widget.TextView
 import androidx.annotation.DimenRes
 import androidx.fragment.app.FragmentManager
 import com.discord.R
 import com.discord.app.AppDialog
+import com.discord.databinding.ImageUploadDialogBinding
 import com.discord.media_picker.MediaPicker
 import com.discord.utilities.images.MGImages
 import com.discord.views.ThemedColor
-import com.discord.views.VitoImageView
-import com.google.android.material.button.MaterialButton
 
 /**
  * Preview step between picking an image and uploading it: shows the chosen image at the size it
@@ -31,11 +29,12 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
      * The order matters: [USER_AVATAR] and [GUILD_AVATAR] are the two circular previews, which the
      * reference selects by ordinal.
      */
-    enum class PreviewType(@DimenRes val previewSizeDimenId: Int) {
+    enum class PreviewType(@DimenRes val previewSizeDimenId: Int, val aspectX: Float = 1f, val aspectY: Float = 1f) {
         EMOJI(R.dimen.emoji_size),
         USER_AVATAR(R.dimen.avatar_size_extra_large_account),
         GUILD_AVATAR(R.dimen.avatar_size_xxlarge),
-        GUILD_SUBSCRIPTION_ROLE_AVATAR(R.dimen.avatar_size_huge);
+        GUILD_SUBSCRIPTION_ROLE_AVATAR(R.dimen.avatar_size_huge),
+        SERVER_BANNER(R.dimen.server_image_preview_width, 16f, 9f);
 
         val isCircular: Boolean
             get() = this == USER_AVATAR || this == GUILD_AVATAR
@@ -49,6 +48,7 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
+        val binding = ImageUploadDialogBinding.bind(view)
         val previewType = this.previewType
         val mimeType = this.mimeType
         // Shown through the companion the fields are always set; a restored instance has lost them
@@ -59,22 +59,22 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
         }
 
         val isGif = mimeType == GIF_MIME_TYPE
-        val cropButton = view.findViewById<TextView>(R.id.notice_crop)
+        val cropButton = binding.noticeCrop
         cropButton.visibility = if (isGif) View.INVISIBLE else View.VISIBLE
         if (!isGif) {
             cropButton.setOnClickListener { requestCrop() }
         }
 
-        view.findViewById<MaterialButton>(R.id.notice_upload).setOnClickListener {
+        binding.noticeUpload.setOnClickListener {
             MGImages.requestDataUrl(context, uri, mimeType, cropResultCallback)
             dismiss()
         }
-        view.findViewById<MaterialButton>(R.id.CANCEL_BUTTON).setOnClickListener { dismiss() }
+        binding.CANCELBUTTON.setOnClickListener { dismiss() }
 
         val previewSize = resources.getDimensionPixelSize(previewType.previewSizeDimenId)
-        val preview = view.findViewById<VitoImageView>(R.id.notice_image)
+        val preview = binding.noticeImage
         preview.layoutParams = preview.layoutParams.apply {
-            height = previewSize
+            height = (previewSize * previewType.aspectY / previewType.aspectX).toInt()
             width = previewSize
         }
         if (previewType.isCircular) {
@@ -85,13 +85,16 @@ class ImageUploadDialog : AppDialog(R.layout.image_upload_dialog) {
                 overlayColor = ThemedColor.resolve(requireContext(), R.attr.primary_600),
             )
         }
-        MGImages.setImage(preview, uri.toString(), previewSize, previewSize)
+        MGImages.setImage(preview, uri.toString(), previewSize, preview.layoutParams.height)
     }
 
     private fun requestCrop() {
         MediaPicker.requestCrop(
             provider = provider,
             inputUri = uri,
+            aspectRatioX = previewType?.aspectX ?: 1f,
+            aspectRatioY = previewType?.aspectY ?: 1f,
+            maxOutputDimensionPx = if (previewType == PreviewType.SERVER_BANNER) 2048 else 1024,
             theme = MediaPicker.CropTheme(
                 toolbarColor = ThemedColor.resolve(requireContext(), R.attr.color_brand_500),
                 statusBarColor = ThemedColor.resolve(requireContext(), R.attr.color_brand_630),
