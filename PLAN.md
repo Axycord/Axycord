@@ -122,9 +122,10 @@ or pause. Switching notes releases the previous player; completion, decoding
 failure, logout/account changes, task removal and two minutes paused release the
 session. ExoPlayer handles media audio focus, unplugged headphones and wake mode.
 
-A themed in-app mini player overlays the activity above navigation/input instead
-of remeasuring chat rows. It provides pause/resume, seek, speed and stop; keyboard
-and system-bar insets reposition it. Android MediaSession/notification controls
+A themed in-app mini player occupies a 48dp row above the header outside the
+source chat. It slides in/out with the content and provides pause/resume, sender,
+elapsed time, return-to-chat and stop. Inline notes retain seek and speed controls.
+System-bar insets position the row. Android MediaSession/notification controls
 address the same player. New background playback follows the
 [Android media-service requirements](https://developer.android.com/media/implement/playback-app).
 Four session regression tests and four existing player-configuration tests pass,
@@ -169,25 +170,11 @@ and click-listener path. Repeated channel changes, search returns and header/plu
 customization still need a device check at `widgets/home/WidgetHome.kt`.
 All five header regression tests, app/test compilation and resource linking pass.
 
-### Skeleton loading
+### Loading indicators
 
-The shared stock/custom theme policy installs a Material-compatible view inflater
-that substitutes the existing XML ProgressBar controls with a binding-compatible
-skeleton subclass. The inventory contains 75 such XML indicators. Programmatic
-dimmer and quest-buffering loaders use the same class. Determinate progress keeps
-its original drawable and behavior. Constrained controls retain their geometry;
-roomy loading areas can show a 320×176dp block of three avatar/text rows instead.
-
-Skeleton colors come from the active theme/tint, shapes mirror in RTL, and cached
-geometry avoids per-frame allocations. Native drawable visibility/detachment stops
-shimmer; reduced motion or disabled Android animations keeps static placeholders.
-The inflater's reflective constructor has an explicit R8 keep rule. Dedicated-device
-verification is preceded by five passing geometry/bounds/RTL/reflection tests,
-app/test compilation, resource linking and Android compatibility lint. Device
-verification remains open for stock/custom themes, dialogs, compact buttons,
-media buffering, large fonts and determinate upload/download progress at
-`views/SkeletonProgressBar.kt` and `utilities/theme/ThemeRuntime.kt` under
-`app/src/main/java/com/discord/`, against the existing layouts and loader states.
+The original themed ProgressBar controls are restored. The global skeleton inflater,
+its drawable geometry, reflection keep rule and dedicated tests have been removed.
+Programmatic dimmer and Quest buffering indicators also use ProgressBar.
 
 ### Screen capture lifecycle
 
@@ -383,6 +370,31 @@ No device or live redemption/quest verification was performed; runtime checks
 remain open, including selected-preview animation and rendering on test hardware.
 
 ### Built-in Components V2 Fix and Active Now
+
+Developer Options' Bot UI Kit renders native V2 examples for Text Display, Sections,
+Thumbnail, Media Gallery, File, Separator and Container, including nested buttons.
+Design System links to the same gallery. Chat V2 text supplies user/channel mention
+navigation callbacks and native text selection. Buttons use generated binding,
+36dp minimum height, 8dp corners and content-sized link widths.
+
+Feature Flags now has separate pages for built-in features, chat, media, profiles/
+channels, appearance/layout and cloud backup. Each page uses existing flag storage
+and Axycord's existing feature catalogue.
+
+Pinned channel hoisting includes voice/stage rows and their participant/audience
+children. Background lifecycle events publish idle only for an online preference,
+then restore the saved status in the foreground. DND, manually idle and invisible
+preferences stay authoritative. Recording views keep the screen awake until removed.
+
+Send requests enforce nonce deduplication. Voice-note network failures leave a
+failed local note for explicit retry instead of an indefinite network-backoff send.
+Background workers also fail inactive pending voice notes older than five minutes
+before attempting uploads. Concurrent recovery uses an atomic operation insertion.
+Live playback, navigation, recording and presence checks remain open on a dedicated
+device. The profile pronouns example now reads "e.g. he/him, she/her".
+The focused message-send, channel-list, component, gallery, voice-session and
+lifecycle suites have 137 passing tests and one existing Android-URI-dependent
+skip. App/test compilation and app/Plugin API compatibility lint pass.
 
 Maarij's MIT-licensed plugins are integrated behind separate Boolean flags, both
 disabled by default and included in client settings backup. Source revisions and
