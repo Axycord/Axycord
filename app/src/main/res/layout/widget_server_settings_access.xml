@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat"><androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/></com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+        <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
+            <TextView android:id="@+id/access_status" android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/access_reload" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+            <LinearLayout android:id="@+id/access_form" style="@style/UiKit.ViewGroup.LinearLayout">
+                <com.discord.views.CheckedSetting android:id="@+id/access_invite" app:cs_text="@string/server_access_invite" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/access_apply" app:cs_text="@string/server_access_apply" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
+                <TextView android:id="@+id/access_manual_help" android:text="@string/server_access_manual_locked" style="@style/UiKit.Settings.Item.SubText"/>
+                <com.discord.views.CheckedSetting android:id="@+id/access_public" app:cs_text="@string/server_access_discoverable" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
+                <View style="@style/UiKit.Settings.Divider"/>
+                <com.discord.views.CheckedSetting android:id="@+id/access_age" app:cs_text="@string/server_access_age" app:cs_subtext="@string/server_access_age_help" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/access_gate" app:cs_text="@string/server_access_gate" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/access_profile" app:cs_text="@string/server_access_profile" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
+                <TextView android:text="@string/server_access_field" style="@style/UiKit.Settings.Item.Header"/>
+                <LinearLayout android:id="@+id/access_fields" style="@style/UiKit.ViewGroup.LinearLayout"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/access_add" android:text="@string/server_access_add_field" style="@style/UiKit.Material.Button.Secondary"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/access_preview" android:text="@string/server_access_preview" style="@style/UiKit.Material.Button.Secondary"/>
+                <TextView android:id="@+id/access_applications" android:text="@string/server_access_applications" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+                <TextView android:text="@string/server_access_discovery" style="@style/UiKit.Settings.Item.Header"/>
+                <LinearLayout android:id="@+id/access_discovery" style="@style/UiKit.ViewGroup.LinearLayout"/>
+                <TextView android:id="@+id/access_validation" android:textColor="?attr/colorError" android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView"/>
+                <com.discord.views.LoadingButton android:id="@+id/access_save" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/access_reset" android:text="@string/reset" style="@style/UiKit.Material.Button.Secondary"/>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

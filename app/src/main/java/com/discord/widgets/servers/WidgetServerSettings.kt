@@ -133,6 +133,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         bindOption(R.id.server_settings_option_moderation, permissions.canManageServer)
         bindOption(R.id.server_settings_option_audit_log, permissions.canViewAuditLogs)
         bindOption(R.id.server_settings_option_channels, permissions.canManageChannels)
+        bindOption(R.id.server_settings_access_option, permissions.canManageServer)
+        bindDestination(R.id.server_settings_access_option) { WidgetServerSettingsAccess.launch(it.context, guildId) }
         bindOption(R.id.server_settings_option_integrations, permissions.canManageServer)
         bindOption(R.id.server_settings_option_security, permissions.isOwnerWithRequiredMFALevel)
         bindOption(
@@ -314,6 +316,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
             R.id.server_settings_option_moderation,
             R.id.server_settings_option_security,
             R.id.server_settings_option_vanity_url,
+            R.id.server_settings_access_option,
             R.id.server_settings_option_integrations,
             R.id.server_settings_instant_invites_option,
             R.id.server_settings_emojis_option,
@@ -342,7 +345,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
                 R.id.server_settings_option_moderation,
                 R.id.server_settings_option_audit_log,
                 R.id.server_settings_option_channels,
-                R.id.server_settings_option_integrations,
+                R.id.server_settings_access_option,
+            R.id.server_settings_option_integrations,
                 R.id.server_settings_option_security,
                 R.id.server_settings_option_vanity_url,
                 R.id.server_settings_emojis_option,

@@ -1776,6 +1776,25 @@ interface RestAPIInterface : AxycordFeatureRoutes {
      * @param inviteCode required to read the form of a guild that already rejected the user;
      *   without it the request 403s and reapplying is impossible.
      */
+    @GET("guilds/{guildId}")
+    fun getGuildAccessSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.access.GuildAccessSnapshot>
+    @PATCH("guilds/{guildId}")
+    fun updateGuildAccess(@Path("guildId") guildId: Long, @Body body: com.discord.api.guild.access.GuildAccessUpdate): Observable<com.discord.api.guild.access.GuildAccessSnapshot>
+    @GET("guilds/{guildId}/member-verification")
+    fun getGuildVerificationAdmin(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.access.GuildVerification>>
+    @PATCH("guilds/{guildId}/member-verification")
+    fun updateGuildVerificationAdmin(@Path("guildId") guildId: Long, @Body body: com.discord.api.guild.access.GuildVerificationUpdate): Observable<com.discord.api.guild.access.GuildVerification>
+    @GET("guilds/{guildId}/discovery-requirements")
+    fun getGuildDiscoveryRequirements(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.access.GuildDiscoveryRequirements>
+    @GET("guilds/{guildId}/requests")
+    fun getGuildApplications(@Path("guildId") guildId: Long, @Query("status") status: String = "SUBMITTED", @Query("limit") limit: Int = 50,
+        @Query("before") before: Long? = null): Observable<com.discord.api.guild.access.GuildApplications>
+    @PATCH("guilds/{guildId}/requests/{requestId}")
+    fun decideGuildApplication(@Path("guildId") guildId: Long, @Path("requestId") requestId: Long,
+        @Body body: com.discord.api.guild.access.GuildApplicationDecision): Observable<com.discord.api.guild.access.GuildApplication>
+    @POST("join-requests/{requestId}/interview")
+    fun interviewGuildApplication(@Path("requestId") requestId: Long): Observable<Channel>
+
     @GET("guilds/{guildId}/member-verification")
     fun getGuildMemberVerificationForm(
         @Path("guildId") guildId: Long,

@@ -16,7 +16,7 @@ Axycord components and theme attributes remain the UI contract.
 | Boost Perks | Overview banner/splash/progress, vanity editor | Separate native page, capability-based locks, banner/invite uploads, 16:9 preview/crop and vanity navigation implemented; progress/list integration pending |
 | Expressions | Emoji and Sticker editors | Preserve and relocate; Soundboard Coming Soon |
 | People | Roles, member moderation elsewhere, invites | Preserve roles/invites; settings Members Coming Soon |
-| Access | Member verification/join-request models and member-facing flows | Admin editor and eligibility integration pending |
+| Access | Member verification/join-request models and member-facing flows | Native screening/rule/question CRUD and reordering, supported join modes, age restriction, profile applications, real Discovery checks and paginated applicant review/decisions/interview messaging implemented. Manual approval stays locked without server eligibility. Verification pending |
 | Apps | Integration list/platform/editor and channel integrations | Existing webhook/followed-channel and Twitch/YouTube management preserved; dynamic bots/apps metadata and confirmed removal added. Guild-switch fetch, stale response rejection and retry state fixed; verification pending. Application command permission editing remains outside this editor; App Directory Coming Soon |
 | Safety Setup | Moderation verification/content filter and owner MFA page | Consolidation and verified protection settings pending |
 | AutoMod | Incident/moderation actions and message rendering | Dynamic five-trigger CRUD, actions, validation and searchable exemptions implemented; 7 focused contract/moderation/template tests passed before test deferral; live editor verification pending |
