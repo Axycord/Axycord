@@ -7,11 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import androidx.appcompat.widget.AppCompatImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import com.discord.R
+import com.discord.databinding.WidgetChatListBotUiButtonComponentBinding
 import com.discord.api.botuikit.ButtonStyle
 import com.discord.utilities.uri.UriHandler
 import com.discord.api.botuikit.ComponentType
@@ -19,11 +19,7 @@ import com.discord.models.botuikit.ActionInteractionComponentState
 import com.discord.models.botuikit.ButtonMessageComponent
 import com.discord.utilities.dimen.dpToPixels
 import com.discord.utilities.view.extensions.setEnabledAlpha
-import com.discord.views.typing.TypingDots
 import com.discord.widgets.botuikit.ComponentProvider
-import com.discord.views.VitoImageView
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textview.MaterialTextView
 
 class ButtonComponentView @JvmOverloads constructor(
     context: Context,
@@ -35,15 +31,18 @@ class ButtonComponentView @JvmOverloads constructor(
         componentProvider: ComponentProvider,
         componentActionListener: ComponentActionListener,
     ) {
-        val button = requireNotNull(findViewById<MaterialButton>(R.id.button))
-        val emoji = requireNotNull(findViewById<VitoImageView>(R.id.emoji))
-        val label = requireNotNull(findViewById<MaterialTextView>(R.id.label))
-        val linkIcon = requireNotNull(findViewById<AppCompatImageView>(R.id.link_icon))
-        val loadingDots = requireNotNull(findViewById<TypingDots>(R.id.loading_dots))
+        val binding = WidgetChatListBotUiButtonComponentBinding.bind(this)
+        val button = binding.button
+        val emoji = binding.emoji
+        val label = binding.label
+        val linkIcon = binding.linkIcon
+        val loadingDots = binding.loadingDots
         val loading = component.stateInteraction is ActionInteractionComponentState.Loading
         val enabled = component.stateInteraction !is ActionInteractionComponentState.Disabled
 
-        minimumWidth = dpToPixels(if (component.style == ButtonStyle.LINK) 160 else 52)
+        minimumWidth = dpToPixels(52)
+        button.cornerRadius = dpToPixels(8)
+        button.minimumHeight = dpToPixels(36)
         configureStyle(button, component.style)
         if (component.emoji != null && loading) emoji.visibility = View.INVISIBLE
         else ComponentViewUtils.run {

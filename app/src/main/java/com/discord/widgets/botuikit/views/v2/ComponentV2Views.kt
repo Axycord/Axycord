@@ -79,6 +79,18 @@ class TextDisplayComponentView @JvmOverloads constructor(
             view = binding.content,
             messageState = StoreMessageState.State(visibleSpoilerNodeIndices = visible),
             parserOptions = DiscordParser.ParserOptions.DEFAULT,
+            onUserMentionClicked = { userId ->
+                val activity = com.discord.utilities.lifecycle.ActivityProvider.getActivity()
+                    as? androidx.fragment.app.FragmentActivity
+                activity?.let {
+                    com.discord.widgets.user.usersheet.WidgetUserSheet.show(
+                        it.supportFragmentManager, userId, entry.message.channelId, entry.guildId,
+                    )
+                }
+            },
+            onChannelMentionClicked = { channelId ->
+                com.discord.utilities.channel.ChannelSelector.getInstance().findAndSet(context, channelId)
+            },
             onSpoilerClicked = { spoiler ->
                 StoreStream.getMessageState().revealSpoilerEmbedData(
                     entry.message.id,
@@ -88,6 +100,7 @@ class TextDisplayComponentView @JvmOverloads constructor(
             },
         )
         binding.content.setDraweeSpanStringBuilder(compactComponentText(rendered.text))
+        binding.content.setTextIsSelectable(true)
         binding.content.movementMethod = LinkMovementMethod.getInstance()
     }
 
