@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:background="?attr/colorBackgroundSecondary" android:padding="8dp" android:layout_marginBottom="8dp" style="@style/UiKit.ViewGroup.LinearLayout">
+    <TextView android:id="@+id/reorder_title" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+    <TextView android:id="@+id/reorder_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.button.MaterialButton android:id="@+id/reorder_up" android:layout_width="0dp" android:layout_weight="1" android:text="@string/server_management_move_up" style="@style/UiKit.Material.Button.Transparent"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/reorder_down" android:layout_width="0dp" android:layout_weight="1" android:text="@string/server_management_move_down" style="@style/UiKit.Material.Button.Transparent"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/reorder_remove" android:layout_width="0dp" android:layout_weight="1" android:text="@string/remove" android:textColor="?attr/colorError" style="@style/UiKit.Material.Button.Transparent"/>
+    </LinearLayout>
+</LinearLayout>

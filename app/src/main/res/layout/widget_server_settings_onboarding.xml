@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+        <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
+            <TextView android:id="@+id/onboarding_status" android:text="@string/loading" android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/onboarding_reload" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/onboarding_enable_community" android:text="@string/guild_settings_community_enable_community" android:visibility="gone" style="@style/UiKit.Material.Button"/>
+            <LinearLayout android:id="@+id/onboarding_form" android:visibility="gone" style="@style/UiKit.ViewGroup.LinearLayout">
+                <com.discord.views.CheckedSetting android:id="@+id/onboarding_enabled" app:cs_text="@string/server_onboarding_enabled" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/onboarding_default" app:cs_text="@string/server_onboarding_default_mode" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/onboarding_advanced" app:cs_text="@string/server_onboarding_advanced_mode" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
+                <TextView android:text="@string/server_onboarding_requirements" style="@style/UiKit.Settings.Item.SubText"/>
+                <TextView android:id="@+id/onboarding_coverage" style="@style/UiKit.Settings.Item.SubText"/>
+                <TextView android:id="@+id/onboarding_channels" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/onboarding_preview" android:text="@string/server_management_preview" style="@style/UiKit.Material.Button.Secondary"/>
+                <View style="@style/UiKit.Settings.Divider"/>
+                <TextView android:text="@string/server_onboarding_prejoin" style="@style/UiKit.Settings.Item.Header"/>
+                <LinearLayout android:id="@+id/onboarding_prejoin_list" style="@style/UiKit.ViewGroup.LinearLayout"/>
+                <TextView android:text="@string/server_onboarding_postjoin" style="@style/UiKit.Settings.Item.Header"/>
+                <LinearLayout android:id="@+id/onboarding_postjoin_list" style="@style/UiKit.ViewGroup.LinearLayout"/>
+                <TextView android:text="@string/server_onboarding_answer_limit" style="@style/UiKit.Settings.Item.SubText"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/onboarding_add_question" android:text="@string/server_onboarding_add_question" style="@style/UiKit.Material.Button.Secondary"/>
+                <TextView android:id="@+id/onboarding_validation" android:accessibilityLiveRegion="polite" android:textColor="?attr/colorError" style="@style/UiKit.TextView"/>
+                <com.discord.views.LoadingButton android:id="@+id/onboarding_save" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/onboarding_reset" android:text="@string/reset" style="@style/UiKit.Material.Button.Secondary"/>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

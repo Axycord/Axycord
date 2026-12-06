@@ -12,6 +12,9 @@ import com.discord.models.guild.Guild
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.permissions.ManageGuildContext
 import com.discord.utilities.rx.ui
+import com.discord.utilities.rx.appSubscribe
+import com.discord.utilities.rx.restSubscribeOn
+import com.discord.utilities.rest.RestAPI
 import com.discord.widgets.servers.auditlog.WidgetServerSettingsAuditLog
 import com.discord.widgets.servers.community.WidgetServerSettingsCommunityOverview
 import com.discord.widgets.servers.community.WidgetServerSettingsEnableCommunitySteps
@@ -50,6 +53,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
 
     private var _binding: WidgetServerSettingsBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private var onboardingLoaded = false
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
@@ -65,6 +69,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
 
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
+        onboardingLoaded = false
         viewModel.observeViewState().ui(this).subscribe { configureUI(it) }
     }
 
@@ -114,6 +119,15 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         val guildId = model.guild.id
 
         bindOption(R.id.server_settings_option_overview, permissions.canManageServer)
+        bindOption(R.id.server_settings_onboarding_option, permissions.canManageServer)
+        bindDestination(R.id.server_settings_onboarding_option) { WidgetServerSettingsOnboarding.launch(it.context, guildId) }
+        if (permissions.canManageServer && !onboardingLoaded) {
+            onboardingLoaded = true
+            if (!model.isCommunity) binding.serverSettingsOnboardingState.setText(R.string.server_onboarding_off)
+            else RestAPI.api.getGuildOnboardingSettings(guildId).restSubscribeOn(retry = false).ui(this).appSubscribe(javaClass,
+                errorHandler = { binding.serverSettingsOnboardingState.setText(R.string.server_management_unavailable) },
+                onNext = { binding.serverSettingsOnboardingState.setText(if (it.enabled) R.string.server_onboarding_on else R.string.server_onboarding_off) })
+        }
         bindOption(R.id.server_settings_engagement_option, permissions.canManageServer)
         bindOption(R.id.server_settings_boost_perks_option, permissions.canManageServer)
         bindOption(R.id.server_settings_option_moderation, permissions.canManageServer)
@@ -286,6 +300,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
          * once they all are.
          */
         private val IMPLEMENTED_OPTIONS = setOf(
+            R.id.server_settings_onboarding_option,
             R.id.server_settings_engagement_option,
             R.id.server_settings_boost_perks_option,
             R.id.server_settings_template_option,
@@ -336,6 +351,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
                 R.id.server_settings_server_tag_option,
             ),
             R.id.server_settings_section_community to listOf(
+                R.id.server_settings_onboarding_option,
                 R.id.server_settings_community_overview_option,
                 R.id.server_settings_enable_community_option,
             ),

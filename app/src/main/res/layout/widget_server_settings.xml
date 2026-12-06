@@ -35,6 +35,10 @@
                 <TextView android:text="@string/guild_settings_community" style="@style/UiKit.Settings.Item.Header"/>
                 <TextView android:id="@+id/server_settings_community_overview_option" android:text="@string/overview" app:drawableStartCompat="@drawable/ic_community_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/server_settings_enable_community_option" android:visibility="gone" android:text="@string/guild_settings_community_enable_community" app:drawableStartCompat="@drawable/ic_community_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
+                <LinearLayout android:id="@+id/server_settings_onboarding_option" android:orientation="horizontal" android:gravity="center_vertical" android:background="?attr/selectableItemBackground" style="@style/UiKit.ViewGroup.LinearLayout">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:text="@string/server_onboarding_page" app:drawableStartCompat="@drawable/ic_channels_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
+                    <TextView android:id="@+id/server_settings_onboarding_state" android:layout_width="wrap_content" android:paddingEnd="16dp" android:text="@string/loading" style="@style/UiKit.TextView.Subtext"/>
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout android:id="@+id/server_settings_section_server_monetization" style="@style/UiKit.ViewGroup.LinearLayout">
                 <View android:id="@+id/server_settings_section_server_monetization_divider" style="@style/UiKit.Settings.Divider"/>

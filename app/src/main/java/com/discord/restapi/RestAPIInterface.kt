@@ -1710,6 +1710,13 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     @GET("guilds/{guildId}/onboarding")
     fun getGuildOnboarding(@Path("guildId") guildId: Long): Observable<GuildOnboarding>
 
+    @GET("guilds/{guildId}/onboarding")
+    fun getGuildOnboardingSettings(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>
+
+    @PUT("guilds/{guildId}/onboarding")
+    fun updateGuildOnboardingSettings(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.onboarding.GuildOnboardingSettingsUpdate): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>
+
     @POST("guilds/{guildId}/onboarding-responses")
     fun completeGuildOnboarding(
         @Path("guildId") guildId: Long,

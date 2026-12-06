@@ -26,9 +26,11 @@ class ServerManagementSelectionSheet : AppBottomSheet(true) {
         val args = argumentsOrDefault
         val ids = args.getLongArray("ids") ?: longArrayOf()
         val labels = args.getStringArray("labels").orEmpty()
-        val options = ids.zip(labels.toList())
         selected.clear()
         selected.addAll((savedInstanceState?.getLongArray("selected") ?: args.getLongArray("selected") ?: longArrayOf()).toList())
+        val availableIds = ids.toSet()
+        val options = ids.zip(labels.toList()) + selected.filterNot { it in availableIds }
+            .map { it to getString(R.string.server_management_unavailable_item, it) }
         val limit = args.getInt("limit", 1)
         binding.selectionTitle.text = args.getString("title")
         val adapter = SimpleRecyclerAdapter(options) { inflater, parent ->
@@ -37,6 +39,10 @@ class ServerManagementSelectionSheet : AppBottomSheet(true) {
                 override fun bind(data: Pair<Long, String>) {
                     row.root.setText(data.second)
                     row.root.setChecked(data.first in selected, false)
+                    if (data.first !in availableIds && data.first !in selected) {
+                        row.root.setDisabledTooltip(R.string.server_management_unavailable)
+                        return
+                    }
                     row.root.setContainerClickListener {
                         if (limit == 1) {
                             selected.clear()
