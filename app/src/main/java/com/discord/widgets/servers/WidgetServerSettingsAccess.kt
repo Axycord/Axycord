@@ -195,7 +195,7 @@ class WidgetServerSettingsAccess : AppFragment(R.layout.widget_server_settings_a
         requirement(r?.minimumAge?.let { getString(R.string.server_access_age_requirement, it) } ?: getString(R.string.server_access_unavailable), r?.age)
         requirement(getString(R.string.server_access_activity), r?.healthy, r?.healthScorePending == true)
         requirement(getString(R.string.server_access_content), r?.nsfwProperties)
-        requirement(getString(R.string.server_access_mfa), r?.`protected`) { WidgetServerSettingsSecurity.launch(requireContext(), guildId) }
+        requirement(getString(R.string.server_access_mfa), r?.`protected`) { WidgetServerSettingsSafety.launch(requireContext(), guildId) }
         requirement(getString(R.string.server_access_rules_channel), r?.validRulesChannel)
         fun View.enableTree(enabled: Boolean) { isEnabled = enabled; if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).enableTree(enabled) }
         b.accessForm.enableTree(editable())

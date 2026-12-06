@@ -208,7 +208,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
             WidgetServerSettingsOverview.launch(it.context, guildId, section = WidgetServerSettingsOverview.SECTION_BOOST)
         }
         bindDestination(R.id.server_settings_option_moderation) {
-            WidgetServerSettingsModeration.launch(it.context, guildId)
+            WidgetServerSettingsSafety.launch(it.context, guildId)
         }
         bindDestination(R.id.server_settings_option_security) {
             WidgetServerSettingsSecurity.launch(it.context, guildId)

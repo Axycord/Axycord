@@ -1482,6 +1482,9 @@ interface RestAPIInterface : AxycordFeatureRoutes {
 
     // -- Guild roles --------------------------------------------------------------------------------------
 
+    @GET("guilds/{guildId}/roles")
+    fun getGuildRolesForManagement(@Path("guildId") guildId: Long): Observable<List<GuildRole>>
+
     @POST("guilds/{guildId}/roles")
     fun createRole(@Path("guildId") guildId: Long): Observable<GuildRole>
 

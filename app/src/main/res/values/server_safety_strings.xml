@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_safety_title">Safety Setup</string>
+    <string name="server_safety_raid">Raid Protection and CAPTCHA</string>
+    <string name="server_safety_alerts">Activity Alerts</string>
+    <string name="server_safety_captcha">CAPTCHA suspicious accounts / during raids</string>
+    <string name="server_safety_managed">Managed by Discord. This server does not expose an editable CAPTCHA state. Unavailable settings are excluded from the enabled count.</string>
+    <string name="server_safety_channel">Activity Alerts Channel: %1$s</string>
+    <string name="server_safety_dm">DM and Spam Protection</string>
+    <string name="server_safety_dm_managed">Suspicious-user DMs, unknown-user DMs, outbound-link warnings and enforced spam deletion are managed by Discord. Axycord cannot read or change their per-server state through the available settings API.</string>
+    <string name="server_safety_automod">AutoMod</string>
+    <string name="server_safety_edit_automod">Manage AutoMod Rules</string>
+    <string name="server_safety_enabled">%1$d configurable protections enabled</string>
+    <string name="server_safety_rules_count">%1$d of %2$d rules enabled</string>
+    <string name="server_safety_verification">Verification Level: %1$s</string>
+    <string name="server_safety_media">Media Filter: %1$s</string>
+    <string name="server_safety_mfa">Require 2FA for Moderation: %1$s</string>
+    <string name="server_safety_prune">Restrict Member Prune to Admins</string>
+    <string name="server_safety_prune_help">When enabled, only eligible administrators and the server owner can prune inactive members. Only the server owner can change this setting.</string>
+    <string name="server_safety_risky">Inspect Risky @everyone Permissions (%1$d)</string>
+    <string name="server_safety_safe">No risky @everyone permissions enabled</string>
+    <string name="server_safety_remove_confirm">Remove only these permissions from @everyone? All other permissions will be preserved.
+
+%1$s</string>
+    <string name="server_safety_alert_channel_required">Choose an Activity Alerts channel before enabling alerts.</string>
+    <string name="server_safety_failed">Some safety settings could not be loaded. Retry to refresh their state.</string>
+    <string name="server_safety_admin">Administrator</string>
+    <string name="server_safety_manage_server">Manage Server</string>
+    <string name="server_safety_manage_roles">Manage Roles</string>
+    <string name="server_safety_manage_channels">Manage Channels</string>
+    <string name="server_safety_manage_webhooks">Manage Webhooks</string>
+    <string name="server_safety_kick">Kick Members</string>
+    <string name="server_safety_ban">Ban Members</string>
+    <string name="server_safety_mentions">Mention Everyone</string>
+</resources>
