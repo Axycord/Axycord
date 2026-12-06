@@ -103,6 +103,14 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
 
     private fun configureOptions(model: WidgetServerSettingsViewModel.ViewState.Loaded) {
         val permissions = model.manageGuildContext
+        bindOption(R.id.server_settings_template_option, permissions.canManageServer)
+        bindOption(R.id.server_settings_delete_option, model.canDeleteGuild)
+        bindDestination(R.id.server_settings_template_option) {
+            WidgetServerSettingsTemplate.launch(it.context, guildId)
+        }
+        bindDestination(R.id.server_settings_delete_option) {
+            if (model.canDeleteGuild) WidgetServerDeleteDialog.show(parentFragmentManager, guildId)
+        }
         val guildId = model.guild.id
 
         bindOption(R.id.server_settings_option_overview, permissions.canManageServer)
@@ -270,6 +278,8 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
          * once they all are.
          */
         private val IMPLEMENTED_OPTIONS = setOf(
+            R.id.server_settings_template_option,
+            R.id.server_settings_delete_option,
             R.id.server_settings_bans_option,
             R.id.server_settings_option_audit_log,
             R.id.server_settings_members_option,
@@ -296,6 +306,10 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
 
         /** Section container → the option rows inside it. */
         private val SECTIONS = listOf(
+            R.id.server_settings_section_final to listOf(
+                R.id.server_settings_template_option,
+                R.id.server_settings_delete_option,
+            ),
             R.id.server_settings_section_general_settings to listOf(
                 R.id.server_settings_option_overview,
                 R.id.server_settings_option_moderation,

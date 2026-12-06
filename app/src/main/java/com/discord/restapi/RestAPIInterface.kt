@@ -1849,6 +1849,23 @@ interface RestAPIInterface : AxycordFeatureRoutes {
         @Path("guildTemplateCode") guildTemplateCode: String,
     ): Observable<ModelGuildTemplate>
 
+    @GET("guilds/{guildId}/templates")
+    fun getGuildTemplates(@Path("guildId") guildId: Long): Observable<List<ModelGuildTemplate>>
+
+    @POST("guilds/{guildId}/templates")
+    fun createGuildTemplate(@Path("guildId") guildId: Long,
+        @Body body: com.discord.api.guild.GuildTemplateUpdate): Observable<ModelGuildTemplate>
+
+    @PATCH("guilds/{guildId}/templates/{code}")
+    fun updateGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String,
+        @Body body: com.discord.api.guild.GuildTemplateUpdate): Observable<ModelGuildTemplate>
+
+    @PUT("guilds/{guildId}/templates/{code}")
+    fun syncGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String): Observable<ModelGuildTemplate>
+
+    @DELETE("guilds/{guildId}/templates/{code}")
+    fun deleteGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String): Observable<ModelGuildTemplate>
+
     @POST("guilds/templates/{guildTemplateCode}")
     fun createGuildFromTemplate(
         @Path("guildTemplateCode") guildTemplateCode: String,

@@ -2,4 +2,18 @@
 <resources>
     <string name="server_management_count_unavailable">Count unavailable</string>
     <string name="server_management_banned_count">%1$d Banned</string>
+    <string name="server_template_page">Server Template</string>
+    <string name="server_template_title">Template Title</string>
+    <string name="server_template_explanation">Templates copy channels, topics, roles, permissions and supported default server settings. They do not copy messages, members, bots, server icons, boosts or server-specific perks.</string>
+    <string name="server_template_copy">Copy Template Link</string>
+    <string name="server_template_sync">Synchronize Template</string>
+    <string name="server_template_sync_confirm">Replace this template’s snapshot with the server’s current channels, roles and supported settings?</string>
+    <string name="server_template_delete">Delete Template</string>
+    <string name="server_template_delete_confirm">Delete this template? Its link will stop working. The server itself will remain available.</string>
+    <string name="server_template_generate">Generate Template</string>
+    <string name="server_template_dirty">This template has unsynchronized changes.</string>
+    <string name="server_template_ready">Template ready</string>
+    <string name="server_template_empty">Create a reusable snapshot of this server.</string>
+    <string name="server_template_failed">Couldn’t load server templates. Retry to continue.</string>
+    <string name="server_template_discard">Discard your unsaved template changes?</string>
 </resources>

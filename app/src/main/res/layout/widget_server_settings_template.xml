@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+        <LinearLayout android:padding="16dp" android:paddingBottom="32dp" style="@style/UiKit.ViewGroup.LinearLayout">
+            <TextView android:text="@string/server_template_explanation" style="@style/UiKit.TextView"/>
+            <TextView android:id="@+id/template_status" android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite" android:text="@string/loading" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/template_reload" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+            <TextView android:id="@+id/template_select" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/template_title" android:hint="@string/server_template_title" android:layout_marginTop="16dp" style="@style/UiKit.TextInputLayout.Primary">
+                <com.google.android.material.textfield.TextInputEditText android:maxLength="100" android:inputType="textCapSentences" style="@style/UiKit.TextInputLayout.EditText.SingleLine"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/template_description" android:hint="@string/description" android:layout_marginTop="16dp" style="@style/UiKit.TextInputLayout.Primary">
+                <com.google.android.material.textfield.TextInputEditText android:maxLength="120" android:minLines="2" android:inputType="textCapSentences|textMultiLine" style="@style/UiKit.TextInputLayout.EditText.MultiLine"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:id="@+id/template_link" android:layout_marginTop="16dp" android:textIsSelectable="true" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/template_copy" android:text="@string/server_template_copy" style="@style/UiKit.Material.Button.Secondary"/>
+            <com.discord.views.LoadingButton android:id="@+id/template_save" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/template_reset" android:text="@string/reset" style="@style/UiKit.Material.Button.Secondary"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/template_sync" android:text="@string/server_template_sync" style="@style/UiKit.Material.Button.Secondary"/>
+            <TextView android:id="@+id/template_delete" android:text="@string/server_template_delete" android:textColor="?attr/colorError" style="@style/UiKit.Settings.Item.Icon"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
