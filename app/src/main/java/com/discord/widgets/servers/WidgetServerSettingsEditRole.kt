@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.discord.databinding.WidgetEditRoleBinding
-import com.discord.api.role.GuildRoleUpdate
-import com.discord.api.role.GuildRoleColors
+import com.discord.api.role.GuildRoleSettingsUpdate
+import com.discord.api.role.GuildRoleColorsUpdate
 import com.discord.nullserializable.NullSerializable
 import com.discord.dialogs.ImageUploadDialog
 import com.discord.media_picker.MediaPicker
@@ -76,8 +76,13 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
             currentModel?.let { model ->
                 val colors = result.getIntArray(RoleColorPickerDialog.RESULT_COLORS)
                 if (gradientPicker && colors != null && colors.size >= 2) {
-                    patchFields(model, GuildRoleUpdate(colors = GuildRoleColors(colors[0], colors[1], null)))
-                } else patchRole(model, RestAPIParams.Role(color = result.getInt(RoleColorPickerDialog.RESULT_COLOR)))
+                    patchFields(model, GuildRoleSettingsUpdate(colors = GuildRoleColorsUpdate(colors[0], colors[1], null)))
+                } else {
+                    val color = result.getInt(RoleColorPickerDialog.RESULT_COLOR)
+                    if (StoreStream.getGuilds().getGuild(guildId)?.hasFeature(GuildFeature.ENHANCED_ROLE_COLORS) == true)
+                        patchFields(model, GuildRoleSettingsUpdate(colors = GuildRoleColorsUpdate(color, null, null)))
+                    else patchRole(model, RestAPIParams.Role(color = color))
+                }
                 gradientPicker = false
             }
         }
@@ -222,11 +227,11 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
         binding.roleIconUpload.setOnClickListener { if (!busy) openMediaChooser() }
         binding.roleIconEmoji.setOnClickListener {
             WidgetEmojiPickerSheet.show(parentFragmentManager, forReaction = false) { emoji ->
-                if (emoji.id == null) patchFields(model, GuildRoleUpdate(icon = NullSerializable.Null(), unicodeEmoji = NullSerializable.Value(emoji.name)))
+                if (emoji.id == null && !emoji.name.isNullOrBlank()) patchFields(model, GuildRoleSettingsUpdate(icon = NullSerializable.Null(), unicodeEmoji = NullSerializable.Value(requireNotNull(emoji.name))))
             }
         }
         binding.roleIconRemove.setOnClickListener {
-            patchFields(model, GuildRoleUpdate(icon = NullSerializable.Null(), unicodeEmoji = NullSerializable.Null()))
+            patchFields(model, GuildRoleSettingsUpdate(icon = NullSerializable.Null(), unicodeEmoji = NullSerializable.Null()))
         }
         val enhanced = guild?.hasFeature(GuildFeature.ENHANCED_ROLE_COLORS) == true && !model.isEveryoneRole
         binding.roleStyleGradient.isEnabled = enhanced && model.canManage() && !busy
@@ -237,7 +242,7 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
                 listOf(model.role.colors?.primaryColor ?: model.role.color, model.role.colors?.secondaryColor ?: model.role.color))
         }
         binding.roleStyleHolographic.setOnClickListener {
-            patchFields(model, GuildRoleUpdate(colors = GuildRoleColors(11127295, 16759788, 16761760)))
+            patchFields(model, GuildRoleSettingsUpdate(colors = GuildRoleColorsUpdate(11127295, 16759788, 16761760)))
         }
     }
     override fun onImageChosen(uri: Uri, mimeType: String) {
@@ -253,7 +258,7 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
         MGImages.requestDataUrl(context, uri, mimeType, { uploadIcon(it) })
     }
     private fun uploadIcon(data: String) {
-        currentModel?.let { patchFields(it, GuildRoleUpdate(icon = NullSerializable.Value(data), unicodeEmoji = NullSerializable.Null())) }
+        currentModel?.let { patchFields(it, GuildRoleSettingsUpdate(icon = NullSerializable.Value(data), unicodeEmoji = NullSerializable.Null())) }
     }
 
     /** `@everyone` holds every member implicitly, so it has no membership to manage. */
@@ -338,16 +343,26 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
         }
     }
 
+    private fun freshModel(): Observable<Model?> = RestAPI.api.getGuildRolesForManagement(guildId).map { values ->
+        val guild = StoreStream.getGuilds().getGuild(guildId)
+        val me = StoreStream.getUsers().getMe()
+        val member = StoreStream.getGuilds().getMembers()[guildId]?.get(me.id)
+        val roles = values.associateBy { it.id }
+        val permissions = guild?.let { PermissionUtils.computeGuildPermissions(me.id, guildId, it.ownerId, member, roles) }
+        Model.create(guildId, roleId, me, guild, member, roles, permissions)
+    }
+    override fun onPause() { busy = false; super.onPause() }
+
     private fun patchRole(model: Model, body: RestAPIParams.Role) {
         // Apply only the selected permission bits to the newest role snapshot.
         val changedBits = body.permissions?.let { it xor model.role.permissions }
-        patchFields(model, GuildRoleUpdate(name = body.name, hoist = body.hoist, mentionable = body.mentionable,
+        patchFields(model, GuildRoleSettingsUpdate(name = body.name, hoist = body.hoist, mentionable = body.mentionable,
             color = body.color, permissions = body.permissions), changedBits)
     }
-    private fun patchFields(model: Model, body: GuildRoleUpdate, changedBits: Long? = null) {
+    private fun patchFields(model: Model, body: GuildRoleSettingsUpdate, changedBits: Long? = null) {
         if (busy || StoreStream.getUsers().getMe().id != accountId) return
         busy = true
-        Model.observe(guildId, roleId).take(1).flatMap { latest ->
+        freshModel().flatMap { latest ->
             if (StoreStream.getUsers().getMe().id != accountId || latest?.canManage() != true || latest.role.managed)
                 return@flatMap Observable.error<Void?>(IllegalStateException(getString(R.string.help_missing_manage_roles_permission)))
             if (latest.isEveryoneRole && (body.name != null || body.hoist != null || body.mentionable != null || body.color != null || body.icon != null || body.unicodeEmoji != null || body.colors != null))
@@ -364,7 +379,7 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
                     latest.isSingular(bit) && PermissionUtils.can(bit, latest.role.permissions) &&
                     (latest.manageStatus == ManageStatus.CAN_MANAGE_CONDITIONAL || bit == Permission.ADMINISTRATOR) })
                     throw IllegalStateException(getString(R.string.help_role_locked_mine))
-                (latest.role.permissions and bits.inv()) or (target and bits)
+                body.rebasePermissions(model.role.permissions, latest.role.permissions).permissions
             }
             RestAPI.api.updateRoleFields(guildId, roleId, if (permissions == null) body else body.copy(permissions = permissions))
         }.restSubscribeOn(retry = false).ui(this).appSubscribe(javaClass, context = context,
@@ -373,7 +388,7 @@ class WidgetServerSettingsEditRole : AppFragment(R.layout.widget_edit_role) {
     private fun deleteRole(model: Model) {
         if (busy || model.isEveryoneRole || StoreStream.getUsers().getMe().id != accountId) return
         busy = true
-        Model.observe(guildId, roleId).take(1).flatMap { latest ->
+        freshModel().flatMap { latest ->
             if (StoreStream.getUsers().getMe().id != accountId || latest?.canManage() != true || latest.role.managed)
                 Observable.error<Void?>(IllegalStateException(getString(R.string.help_role_locked)))
             else RestAPI.api.deleteRole(guildId, roleId)

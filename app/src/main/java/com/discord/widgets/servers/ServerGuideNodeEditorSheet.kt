@@ -101,6 +101,8 @@ class ServerGuideNodeEditorSheet : AppBottomSheet(true) {
     override fun onSaveInstanceState(outState: Bundle) { outState.putString("draft", OnboardingSettingsJson.gson.toJson(draft)); super.onSaveInstanceState(outState) }
     override fun onDestroyView() { bound = null; super.onDestroyView() }
     companion object {
+        private const val CHANNEL = "guide_node_channel"
+        private const val TYPE = "guide_node_type"
         internal fun show(manager: FragmentManager, request: String, guildId: Long, node: GuideNodeEditorState, existing: Boolean, saved: List<Long>) {
             if (manager.findFragmentByTag(request) != null) return
             ServerGuideNodeEditorSheet().apply { arguments = bundleOf("guild" to guildId, "request" to request,

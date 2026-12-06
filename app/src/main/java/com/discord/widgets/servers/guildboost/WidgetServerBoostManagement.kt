@@ -117,6 +117,14 @@ class WidgetServerBoostManagement : AppFragment(R.layout.widget_server_boost_man
         val dependency = item.sku.dependentSkuId
         val dependencyReady = dependency == null || active(source)?.any { it.skuId == dependency } == true ||
             BoostAllocation.levels(catalogue(source)).take(tier).any { it.sku?.id == dependency }
+        if (!enable) {
+            val days = item.powerupMetadata?.deactivationCooldownPeriodDays ?: 0
+            if (days > 0) {
+                val startsAt = active(source)?.firstOrNull { it.skuId == item.sku?.id }?.startsAt ?: return false
+                val timestamp = TimeUtils.parseUTCDate(startsAt)
+                if (timestamp <= 0 || ClockFactory.get().currentTimeMillis() < timestamp + days.toLong() * 86_400_000L) return false
+            }
+        }
         return if (enable) !unlocked(source, item) && dependencyReady && total - spent >= price else unlocked(source, item)
     }
     private fun toggle(item: BoostListing, enable: Boolean) {
@@ -125,14 +133,16 @@ class WidgetServerBoostManagement : AppFragment(R.layout.widget_server_boost_man
         val sku = item.sku ?: return
         val title = item.summary.orEmpty()
         WidgetNoticeDialog.show(parentFragmentManager, headerText = title,
-            bodyText = if (enable) getString(R.string.server_boost_confirm_enable, sku.powerupMetadata?.boostPrice, title) else getString(R.string.server_boost_confirm_disable, title),
+            bodyText = if (enable) getString(R.string.server_boost_confirm_enable, sku.powerupMetadata?.boostPrice, title) + (item.powerupMetadata?.deactivationCooldownPeriodDays?.takeIf { it > 0 }?.let { "\n" + getString(R.string.server_boost_cooldown, it) } ?: "") else getString(R.string.server_boost_confirm_disable, title),
             okText = getString(if (enable) R.string.server_boost_enable else R.string.server_boost_disable), cancelText = getString(R.string.cancel),
             listenerMap = mapOf(R.id.notice_ok to {
                 if (canAllocate() && !busy) {
                     busy = true; render()
                     fetch().flatMap { current ->
                         val latest = current.catalogue?.firstOrNull { it.sku?.id == sku.id }
-                        check(latest != null && canToggle(current, latest, enable)) { getString(R.string.server_boost_failed) }
+                        check(latest != null && latest.sku?.powerupMetadata?.boostPrice == sku.powerupMetadata?.boostPrice &&
+                            latest.sku?.dependentSkuId == sku.dependentSkuId && latest.powerupMetadata?.deactivationCooldownPeriodDays == item.powerupMetadata?.deactivationCooldownPeriodDays &&
+                            canToggle(current, latest, enable)) { getString(R.string.server_boost_failed) }
                         if (enable) RestAPI.api.activateGuildBoostPerk(guildId, sku.id) else RestAPI.api.deactivateGuildBoostPerk(guildId, sku.id)
                     }.restSubscribeOn(retry = false).ui(this).appSubscribe(javaClass, context = context,
                         onTerminated = { busy = false; load() }, onNext = {})
@@ -169,6 +179,7 @@ class WidgetServerBoostManagement : AppFragment(R.layout.widget_server_boost_man
                 row.reorderDescription.text = listOfNotNull(item.description,
                     getString(if (enabled) R.string.server_boost_enabled else R.string.server_boost_locked),
                     price?.let { getString(R.string.server_boost_cost, it) },
+                    item.powerupMetadata?.deactivationCooldownPeriodDays?.takeIf { it > 0 }?.let { getString(R.string.server_boost_cooldown, it) },
                     if (level && cumulative != null && total != null) getString(R.string.server_boost_progress, (levelPoints ?: 0).coerceAtMost(cumulative), cumulative) else null,
                     benefits?.additionalEmojiSlots?.let { getString(R.string.server_boost_slots_emoji, it) },
                     benefits?.additionalStickerSlots?.let { getString(R.string.server_boost_slots_sticker, it) },

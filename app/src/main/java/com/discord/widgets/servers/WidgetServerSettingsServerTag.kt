@@ -367,6 +367,7 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
 
+    override fun onPause() { busy = false; super.onPause() }
     override fun onDestroyView() {
         modelSubscription?.unsubscribe()
         modelSubscription = null

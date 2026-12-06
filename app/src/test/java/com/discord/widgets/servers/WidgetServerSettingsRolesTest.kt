@@ -55,8 +55,12 @@ class WidgetServerSettingsRolesTest {
         val manageRoles = Permission.MANAGE_ROLES
 
         assertEquals(
-            WidgetServerSettingsEditRole.ManageStatus.CAN_MANAGE_ADMIN,
+            WidgetServerSettingsEditRole.ManageStatus.USER_NOT_ELEVATED,
             WidgetServerSettingsEditRole.Model.manageStatus(true, false, null, null, target),
+        )
+        assertEquals(
+            WidgetServerSettingsEditRole.ManageStatus.CAN_MANAGE_ADMIN,
+            WidgetServerSettingsEditRole.Model.manageStatus(true, true, null, null, target),
         )
         assertEquals(
             WidgetServerSettingsEditRole.ManageStatus.LOCKED_HIGHER,

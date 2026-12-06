@@ -1497,7 +1497,7 @@ interface RestAPIInterface : AxycordFeatureRoutes {
 
     @PATCH("guilds/{guildId}/roles/{roleId}")
     fun updateRoleFields(@Path("guildId") guildId: Long, @Path("roleId") roleId: Long,
-        @Body body: com.discord.api.role.GuildRoleUpdate): Observable<Void?>
+        @Body body: com.discord.api.role.GuildRoleSettingsUpdate): Observable<Void?>
 
     @PATCH("guilds/{guildId}/roles")
     fun batchUpdateRole(

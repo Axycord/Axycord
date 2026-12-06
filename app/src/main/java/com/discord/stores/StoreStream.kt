@@ -270,7 +270,7 @@ class StoreStream private constructor(
     private val bans = StoreBans(dispatcher, observationDeck)
     private val channelFollowerStats = StoreChannelFollowerStats(dispatcher, observationDeck, clock)
     /** Deliberately NOT a `StoreV2` — the reference implements it as a plain subject store. */
-    private val guildIntegrations = StoreGuildIntegrations(dispatcher)
+    private val guildIntegrations = StoreGuildIntegrations(dispatcher).also { it.bindCurrentAccount { users.getMe().id } }
     private val guildJoinRequests = StoreGuildJoinRequest(
         users,
         guilds,
@@ -293,7 +293,7 @@ class StoreStream private constructor(
             GuildRoleSubscriptionsFeatureFlag.INSTANCE.isGuildEligibleForGuildRoleSubscriptionTrials(it)
         },
     )
-    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck, currentAccount = { users.getMe().id })
+    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck).also { it.bindCurrentAccount { users.getMe().id } }
     private val guildScheduledEvents = StoreGuildScheduledEvents(
         dispatcher, permissions, users, guilds, clock, observationDeck,
     )

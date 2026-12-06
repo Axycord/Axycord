@@ -41,6 +41,7 @@ class WidgetServerSettingsGuide : AppFragment(R.layout.widget_server_settings_gu
     private var data: StoreGuildGuide.State? = null
     private var accountId = 0L
     private var busy = false
+    private var refreshOnResume = false
     private var rendering = false
     private var discardConfirmed = false
     private var imageKind = HEADER
@@ -118,6 +119,7 @@ class WidgetServerSettingsGuide : AppFragment(R.layout.widget_server_settings_gu
     }
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
+        if (refreshOnResume) { refreshOnResume = false; StoreStream.getGuildGuide().refresh(guildId) }
         viewModel.observeViewState().ui(this).appSubscribe(javaClass) { state ->
             if (StoreStream.getUsers().getMe().id != accountId || state is ServerSettingsOverviewViewModel.ViewState.Unauthorized) appActivity?.onBackPressed()
             else if (state is ServerSettingsOverviewViewModel.ViewState.Loaded) { setActionBarSubtitle(state.guild.name); render() }
@@ -306,6 +308,7 @@ class WidgetServerSettingsGuide : AppFragment(R.layout.widget_server_settings_gu
     }
     private fun confirm(title: Int, body: Int, action: () -> Unit) = WidgetNoticeDialog.show(parentFragmentManager,
         headerText = getString(title), bodyText = getString(body), okText = getString(title), cancelText = getString(R.string.cancel), listenerMap = mapOf(R.id.notice_ok to { action() }))
+    override fun onPause() { if (busy) { busy = false; refreshOnResume = true }; super.onPause() }
     override fun onDestroyView() { bound = null; busy = false; super.onDestroyView() }
     companion object {
         private const val ARG_GUILD = "GUILD_ID"

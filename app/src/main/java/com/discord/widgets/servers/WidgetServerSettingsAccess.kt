@@ -211,6 +211,7 @@ class WidgetServerSettingsAccess : AppFragment(R.layout.widget_server_settings_a
             row.reorderUp.isEnabled = editable() && i > 0; row.reorderDown.isEnabled = editable() && i < b.accessFields.childCount - 1
         }
     }
+    override fun onPause() { if (busy) { busy = false; failed = true }; super.onPause() }
     override fun onDestroyView() { bound = null; super.onDestroyView() }
     companion object {
         private const val GUILD = "GUILD_ID"

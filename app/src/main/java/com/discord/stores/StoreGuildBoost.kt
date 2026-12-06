@@ -25,8 +25,9 @@ class StoreGuildBoost(
     private val dispatcher: Dispatcher,
     private val observationDeck: ObservationDeck = ObservationDeckProvider.get(),
     private val restApi: () -> RestAPIInterface? = { RestAPI.apiOrNull },
-    private val currentAccount: () -> Long = { 0L },
 ) : StoreV2() {
+    private var currentAccount: () -> Long = { 0L }
+    internal fun bindCurrentAccount(provider: () -> Long) { currentAccount = provider }
 
     sealed class State {
         object Loading : State()

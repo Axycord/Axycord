@@ -93,7 +93,7 @@ class WidgetServerSettings : AppFragment(R.layout.widget_server_settings) {
         bind(R.id.server_settings_option_moderation, permissions.canManageServer) { WidgetServerSettingsSafety.launch(it.context, guildId) }
         bind(R.id.server_settings_option_audit_log, permissions.canViewAuditLogs) { WidgetServerSettingsAuditLog.launch(it.context, guildId, model.guild.name) }
         bind(R.id.server_settings_bans_option, permissions.canManageBans) { WidgetServerSettingsBans.launch(it.context, guildId) }
-        bind(R.id.server_settings_community_overview_option, permissions.canManageServer || model.canEnableCommunity) {
+        bind(R.id.server_settings_community_overview_option, permissions.canManageServer || model.canEnableCommunity, enabled = model.isCommunity || model.canEnableCommunity) {
             if (model.isCommunity) WidgetServerSettingsCommunityOverview.launch(it.context, guildId)
             else if (model.canEnableCommunity) WidgetServerSettingsEnableCommunitySteps.launch(it.context, guildId)
         }

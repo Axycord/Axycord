@@ -10,7 +10,7 @@ import com.discord.api.guild.GuildFeature
 import com.discord.api.guild.GuildSafetyAlertsChannelUpdate
 import com.discord.api.guild.automod.AutoModRule
 import com.discord.api.permission.Permission
-import com.discord.api.role.GuildRoleUpdate
+import com.discord.api.role.GuildRoleSettingsUpdate
 import com.discord.app.AppFragment
 import com.discord.databinding.WidgetServerSettingsSafetyBinding
 import com.discord.nullserializable.NullSerializable
@@ -86,7 +86,7 @@ class WidgetServerSettingsSafety : AppFragment(R.layout.widget_server_settings_s
         }
         b.safetyRisky.setOnClickListener { inspectRisky() }
         parentFragmentManager.setFragmentResultListener(RISKY, viewLifecycleOwner) { _, result ->
-            val selected = result.getLongArray(ServerManagementSelectionSheet.RESULT_IDS).orEmpty().toSet().intersect(RISKS.map { it.first }.toSet())
+            val selected = (result.getLongArray(ServerManagementSelectionSheet.RESULT_IDS) ?: longArrayOf()).toSet().intersect(RISKS.map { it.first }.toSet())
             if (selected.isNotEmpty()) confirmRemoval(selected)
         }
     }
@@ -139,7 +139,7 @@ class WidgetServerSettingsSafety : AppFragment(R.layout.widget_server_settings_s
                     val model = requireNotNull(WidgetServerSettingsEditRole.Model.create(guildId, guildId, me, StoreStream.getGuilds().getGuild(guildId),
                         StoreStream.getGuilds().getMembers()[guildId]?.get(me.id), roles.associateBy { it.id }, StoreStream.getPermissions().getGuildPermissions()[guildId]))
                     check(model.canManage() && (model.owner || !selected.any { model.isSingular(it) && (model.manageStatus == WidgetServerSettingsEditRole.Model.ManageStatus.CAN_MANAGE_CONDITIONAL || it == Permission.ADMINISTRATOR) })) { getString(R.string.help_role_locked_mine) }
-                    RestAPI.api.updateRoleFields(guildId, guildId, GuildRoleUpdate(permissions = model.role.permissions and mask.inv()))
+                    RestAPI.api.updateRoleFields(guildId, guildId, GuildRoleSettingsUpdate(permissions = model.role.permissions and mask.inv()))
                 }
                 write(operation, Permission.MANAGE_ROLES)
             }))

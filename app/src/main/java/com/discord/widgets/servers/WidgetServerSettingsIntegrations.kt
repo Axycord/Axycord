@@ -90,7 +90,8 @@ class WidgetServerSettingsIntegrations : AppFragment(R.layout.widget_server_sett
                 row.reorderRemove.isVisible = canManage()
                 row.reorderRemove.setOnClickListener { confirmRemove(integration) }
                 val botId = integration.application?.bot?.id
-                row.reorderTitle.setOnClickListener { botId?.let { id -> WidgetUserSheet.show(parentFragmentManager, id, guildId = guildId) } }
+                if (botId != null) row.reorderTitle.setOnClickListener { WidgetUserSheet.show(parentFragmentManager, botId, guildId = guildId) }
+                else row.reorderTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
                 binding.integrationsApplications.addView(row.root)
             }
         }

@@ -944,7 +944,7 @@ object RestAPIParams {
         val defaultAutoArchiveDuration: Int?,
         /** Private threads only. */
         val invitable: Boolean? = null,
-        val flags: Long? = null,
+        var flags: Long? = null,
         /** Thread-only channels: what members see before overriding it for themselves. */
         val defaultForumLayout: Int? = null,
         val defaultSortOrder: Int? = null,

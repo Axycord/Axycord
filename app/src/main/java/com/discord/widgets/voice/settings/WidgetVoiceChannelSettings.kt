@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.discord.R
 import com.discord.databinding.WidgetVoiceChannelSettingsBinding
+import com.discord.databinding.WidgetChannelSettingsDeleteBinding
 import com.discord.api.channel.VoiceChannelUpdate
 import com.discord.nullserializable.NullSerializable
 import com.discord.widgets.channels.settings.WidgetTextChannelSettings
@@ -263,6 +264,7 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
             nsfw.isChecked != channel.nsfw || draftVideoQuality != savedVideoQuality ||
             !channel.isStageVoiceChannel() && WidgetTextChannelSettings.SLOWMODE_COOLDOWN_VALUES[binding.voiceChatSlowmode.progress] != channel.rateLimitPerUser
     }
+    override fun onPause() { busy = false; super.onPause() }
     override fun onDestroyView() { bound = null; model = null; busy = false; super.onDestroyView() }
 
     private fun regionName(regions: List<ModelVoiceRegion>, id: String?): String =
@@ -341,6 +343,7 @@ internal class VoiceChannelDeleteDialog : AppDialog(R.layout.widget_channel_sett
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
+        val binding = WidgetChannelSettingsDeleteBinding.bind(view)
         binding.channelSettingsDeleteBody.text =
             argumentsOrDefault.getCharSequence(ARG_BODY)
         binding.channelSettingsDeleteCancel.setOnClickListener { dismiss() }

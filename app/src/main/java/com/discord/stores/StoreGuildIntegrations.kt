@@ -33,6 +33,8 @@ class StoreGuildIntegrations(
     private val timer: (Long, TimeUnit) -> Observable<Long> =
         { delay, unit -> Observable.timer(delay, unit) },
 ) {
+    private var currentAccount: () -> Long = { 0L }
+    internal fun bindCurrentAccount(provider: () -> Long) { currentAccount = provider }
 
     private val allIntegrations = HashMap<Long, Map<Long, ModelGuildIntegration>>()
     private val integrationsSubject =
@@ -44,6 +46,7 @@ class StoreGuildIntegrations(
     private val requests = mutableMapOf<Long, Any>()
     private var activeGuildId: Long? = null
     private var generation = 0L
+    @Volatile private var accountId = 0L
     private var isOnIntegrationsScreen = false
     fun observeLoadState(guildId: Long): Observable<LoadState> = loadSubject.map { it[guildId] ?: LoadState() }.distinctUntilChanged()
     fun refresh(guildId: Long) = dispatcher.schedule { if (activeGuildId == guildId) requestGuildIntegrations(guildId) }
@@ -52,7 +55,7 @@ class StoreGuildIntegrations(
 
     /** All loaded integrations of [guildId], or `null` before the first fetch returns. */
     fun get(guildId: Long): Observable<Map<Long, ModelGuildIntegration>?> =
-        integrationsSubject.map { integrations -> integrations[guildId] }.distinctUntilChanged()
+        integrationsSubject.map { integrations -> integrations[guildId].takeIf { accountId == currentAccount() } }.distinctUntilChanged()
 
     fun get(guildId: Long, integrationId: Long): Observable<ModelGuildIntegration?> =
         get(guildId).map { integrations -> integrations?.get(integrationId) }.distinctUntilChanged()
@@ -88,6 +91,12 @@ class StoreGuildIntegrations(
 
     @StoreThread
     internal fun handleIntegrationScreenOpened(guildId: Long) {
+        val account = currentAccount()
+        if (account != accountId) {
+            generation++; requests.clear(); loadStates.clear(); allIntegrations.clear()
+            accountId = account; integrationsSubject.onNext(emptyMap()); loadSubject.onNext(emptyMap())
+            isOnIntegrationsScreen = false
+        }
         if (isOnIntegrationsScreen && activeGuildId == guildId) return
         activeGuildId = guildId
         isOnIntegrationsScreen = true
@@ -108,10 +117,15 @@ class StoreGuildIntegrations(
 
     @StoreThread
     internal fun handleConnectionOpen() {
+        val resumeGuild = activeGuildId
+        val previousAccount = accountId
         generation++; requests.clear(); loadStates.clear(); loadSubject.onNext(emptyMap())
         isOnIntegrationsScreen = false; activeGuildId = null
         allIntegrations.clear()
         integrationsSubject.onNext(HashMap(allIntegrations))
+        dispatcher.schedule {
+            if (resumeGuild != null && previousAccount == currentAccount()) handleIntegrationScreenOpened(resumeGuild)
+        }
     }
 
     private fun requestGuildIntegrations(guildId: Long) {
@@ -119,15 +133,16 @@ class StoreGuildIntegrations(
         if (requests.containsKey(guildId)) return
         val token = Any(); requests[guildId] = token
         val expectedGeneration = generation
+        val expectedAccount = accountId
         publishLoad(guildId, LoadState(loading = true))
         api.getGuildIntegrations(guildId)
             .restSubscribeOn(false)
             .appSubscribe(StoreGuildIntegrations::class.java, errorHandler = { dispatcher.schedule {
-                if (generation == expectedGeneration && requests[guildId] === token) {
+                if (generation == expectedGeneration && requests[guildId] === token && expectedAccount == currentAccount()) {
                     requests.remove(guildId); publishLoad(guildId, LoadState(failed = true))
                 }
             } }, onNext = { integrations -> dispatcher.schedule {
-                if (generation == expectedGeneration && requests[guildId] === token) {
+                if (generation == expectedGeneration && requests[guildId] === token && expectedAccount == currentAccount()) {
                     requests.remove(guildId); handleIntegrationsLoaded(guildId, integrations); publishLoad(guildId, LoadState())
                 }
             } })

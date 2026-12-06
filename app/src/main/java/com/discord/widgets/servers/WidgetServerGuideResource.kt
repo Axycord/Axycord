@@ -10,6 +10,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
 import com.discord.api.botuikit.ComponentType
+import com.discord.api.message.reaction.MessageReaction
+import com.discord.widgets.chat.list.WidgetChatList
+import com.discord.widgets.chat.managereactions.WidgetManageReactions
 import com.discord.api.channel.Channel
 import com.discord.api.guild.GuildFeature
 import com.discord.api.permission.Permission
@@ -21,6 +24,7 @@ import com.discord.stores.StoreStream
 import com.discord.utilities.mg_recycler.MGRecyclerAdapter
 import com.discord.utilities.permissions.PermissionUtils
 import com.discord.utilities.rest.RestAPI
+import com.discord.utilities.user.UserUtils.isPremiumTier2
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
@@ -78,7 +82,7 @@ class WidgetServerGuideResource : AppFragment(R.layout.widget_server_guide_resou
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
         renderRequest?.unsubscribe()
-        renderRequest = Observable.combineLatest(StoreStream.getGuildGuide().observe(guildId),
+        Observable.combineLatest(StoreStream.getGuildGuide().observe(guildId),
             StoreStream.getPermissions().observePermissionsForChannel(channelId), StoreStream.getUsers().observeMeId()) { _, _, _ -> readable() }
             .switchMap { allowed ->
                 if (!allowed) Observable.just(false to emptyList<ChatListEntry>()) else messages.switchMap { source ->
@@ -100,7 +104,7 @@ class WidgetServerGuideResource : AppFragment(R.layout.widget_server_guide_resou
                         ).items
                     }
                 }
-            }.ui(this).appSubscribe(javaClass) { (allowed, rows) ->
+            }.ui(this).appSubscribe(javaClass, subscriptionHandler = { renderRequest = it }) { (allowed, rows) ->
                 if (StoreStream.getUsers().getMe().id != accountId) { appActivity?.onBackPressed(); return@appSubscribe }
                 bound?.resourceMessages?.isVisible = allowed
                 if (allowed) {
@@ -128,8 +132,8 @@ class WidgetServerGuideResource : AppFragment(R.layout.widget_server_guide_resou
         if (loading || exhausted || !readable()) return
         loading = true; failed = false; renderStatus()
         val cursor = messages.value.maxOfOrNull { it.id } ?: 0L
-        request = RestAPI.api.getChannelMessages(channelId, after = cursor, limit = PAGE_SIZE).restSubscribeOn(retry = false).ui(this)
-            .appSubscribe(javaClass, errorHandler = { loading = false; failed = true; renderStatus() }, onNext = { page ->
+        RestAPI.api.getChannelMessages(channelId, after = cursor, limit = PAGE_SIZE).restSubscribeOn(retry = false).ui(this)
+            .appSubscribe(javaClass, subscriptionHandler = { request = it }, errorHandler = { loading = false; failed = true; renderStatus() }, onNext = { page ->
                 loading = false
                 if (!readable()) return@appSubscribe
                 loaded = true; exhausted = page.size < PAGE_SIZE
@@ -154,6 +158,16 @@ class WidgetServerGuideResource : AppFragment(R.layout.widget_server_guide_resou
             .setPrimaryClip(ClipData.newPlainText(getString(R.string.server_guide_resources), text))
     }
     private inner class Events : WidgetChatListAdapter.EventHandler {
+        override fun onReactionClicked(guildId: Long, myUserId: Long, channelId: Long, messageId: Long,
+            reaction: MessageReaction, canAddReactions: Boolean, burst: Boolean) {
+            if (!readable() || !canAddReactions) return
+            val message = messages.value.firstOrNull { it.id == messageId } ?: return
+            WidgetChatList.actionCoordinator?.toggleReaction(message, reaction.emoji,
+                burst = burst && (reaction.meBurst || StoreStream.getUsers().getMe().isPremiumTier2))
+        }
+        override fun onReactionLongClicked(guildId: Long, channelId: Long, messageId: Long, reaction: MessageReaction, burst: Boolean) {
+            if (readable()) WidgetManageReactions.show(parentFragmentManager, channelId, messageId, reaction, burst)
+        }
         override fun onUserMentionClicked(userId: Long, channelId: Long, guildId: Long) =
             WidgetUserSheet.show(parentFragmentManager, userId, channelId, guildId)
         override fun onMessageAuthorAvatarClicked(message: Message, guildId: Long) {
