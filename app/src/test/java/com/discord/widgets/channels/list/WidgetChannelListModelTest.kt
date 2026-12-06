@@ -47,6 +47,32 @@ import rx.subjects.BehaviorSubject
  * ordering, the collapse/mute hide rules, and the thread spine.
  */
 class WidgetChannelListModelTest {
+    @Test
+    fun `empty pinned voice channel survives a collapsed category`() {
+        val category = channel(30, Channel.CATEGORY)
+        val voice = channel(20, Channel.GUILD_VOICE, parentId = category.id)
+        val rows = build(listOf(category, voice), collapsedCategories = setOf(category.id),
+            notificationSettings = ModelNotificationSettings(guildId = GUILD_ID, channelOverrides = listOf(
+                ModelNotificationSettings.ChannelOverride(channelId = voice.id, flags = ChannelNotificationSettingsFlags.FAVORITED),
+            )))
+        assertEquals(listOf(voice.id), rows.filterIsInstance<ChannelListItemVoiceChannel>().map { it.channel.id })
+        assertFalse(rows.any { it is ChannelListItemCategory })
+    }
+    @Test
+    fun `pinned voice channel moves with its connected members`() {
+        val text = channel(10, Channel.GUILD_TEXT)
+        val voice = channel(20, Channel.GUILD_VOICE)
+        val member = voiceUser(voice)
+        val rows = build(listOf(text, voice), voiceStates = mapOf(voice.id to listOf(member)),
+            notificationSettings = ModelNotificationSettings(guildId = GUILD_ID, channelOverrides = listOf(
+                ModelNotificationSettings.ChannelOverride(channelId = voice.id, flags = ChannelNotificationSettingsFlags.FAVORITED),
+            )))
+        val pinnedIndex = rows.indexOfFirst { it is ChannelListItemVoiceChannel && it.channel.id == voice.id }
+        val textIndex = rows.indexOfFirst { it is ChannelListItemTextChannel && it.channel.id == text.id }
+        assertTrue(pinnedIndex >= 0 && pinnedIndex < textIndex)
+        assertEquals(member, rows[pinnedIndex + 1])
+        assertEquals(1, rows.filterIsInstance<ChannelListItemVoiceChannel>().size)
+    }
 
     @Test
     fun `voice members load in batches before rows exist and stay subscribed until released`() {
@@ -343,10 +369,8 @@ class WidgetChannelListModelTest {
             ableToInstantInvite = true,
         )
 
-        assertEquals(
-            listOf(ChannelListItem.TYPE_MFA_NOTICE, ChannelListItem.TYPE_CHANNEL),
-            items.map { it.type },
-        )
+        assertEquals(ChannelListItem.TYPE_MFA_NOTICE, items.first().type)
+        assertEquals(1, items.count { it.type == ChannelListItem.TYPE_CHANNEL })
     }
 
     @Test

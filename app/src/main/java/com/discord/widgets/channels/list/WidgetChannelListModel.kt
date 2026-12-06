@@ -40,6 +40,7 @@ import com.discord.utilities.rx.leadingEdgeThrottle
 import java.util.concurrent.TimeUnit
 import com.discord.widgets.channels.list.items.ChannelListBottomNavSpaceItem
 import com.discord.widgets.channels.list.items.ChannelListItem
+import com.discord.widgets.channels.list.items.ChannelListVocalItem
 import com.discord.widgets.channels.list.items.ChannelListItemActiveEvent
 import com.discord.widgets.channels.list.items.ChannelListItemActiveEventData
 import com.discord.widgets.channels.list.items.ChannelListItemAddServer
@@ -958,12 +959,13 @@ data class WidgetChannelListModel(
                         if (!canView && !voiceChannelSelected && !isRoleSubscription) return null
                         // Under opt-in RN drops a voice channel the viewer never opted into, and
                         // unlike a text channel it does not resurface under Recents for activity.
-                        if (optInEnabled && !isOptedIn(vocalChannel, guild) && !voiceChannelSelected) {
+                        val pinned = guild.notificationSettings.getChannelOverride(vocalChannel.id)?.isFavorite == true
+                        if (optInEnabled && !isOptedIn(vocalChannel, guild) && !voiceChannelSelected && !pinned) {
                             return null
                         }
                         // A collapsed category keeps only the voice channels somebody is in.
                         if (vocalChannel.parentId in collapsedCategories &&
-                            numUsersConnected == 0 && !voiceChannelSelected
+                            numUsersConnected == 0 && !voiceChannelSelected && !pinned
                         ) {
                             return null
                         }
@@ -1188,7 +1190,13 @@ data class WidgetChannelListModel(
                 .filter { it.isFavorite }
                 .map { it.channelId }
                 .toSet()
-            fun ChannelListItem.isPinned() = this is ChannelListItemTextChannel && channel.id in pinnedIds
+            fun ChannelListItem.isPinned() = when (this) {
+                is ChannelListItemTextChannel -> channel.id in pinnedIds
+                is ChannelListVocalItem -> channel.id in pinnedIds
+                is ChannelListItemVoiceUser -> channel.id in pinnedIds
+                is ChannelListItemStageAudienceCount -> channel.id in pinnedIds
+                else -> false
+            }
             val pinned = items.filter { it.isPinned() } + suggested.filter { it.isPinned() }
             if (pinned.isNotEmpty()) {
                 items.removeAll(pinned)
