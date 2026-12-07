@@ -30,6 +30,40 @@ that compatibility. This documentation cleanup does not change the SDK settings.
 
 ## Architecture
 
+### Microcord review and replacement 4.0 release
+
+The maintainer canceled the server-management expansion. Commit `05e1ff14`
+reverts that entire 23-commit batch; the Switch Accounts blue text/icon is retained.
+The tree was verified against pre-batch `6e26bb51`, with only that color change.
+Ten obsolete APK copies from the canceled build were deleted; its manifest and
+verification records were invalidated. No APK from that run was installed or
+copied to a device, and no ADB device is currently connected.
+
+Review snapshot: Microcord `828e621a`, 7 December 2026, 08:10 Asia/Karachi.
+The past 15 hours contain five upstream commits: hiding ignored messages,
+thread/forum jump-to-top, Disable Tablet Mode, modern server settings and AutoMod.
+Port the four approved changes independently, preserving Axycord-specific features.
+Disable Tablet Mode was explicitly declined. The maintainer approved review
+items 7, 8, 10, 11, 13, 17, 18, 19, 20, 21, 24, 25, 26, 28, 31 and 34 in
+[the upstream inventory](docs/upstream-review-2026-12-07.md). Port those selected
+changes independently; preserve existing Axycord equivalents and import only
+required shared helpers from unselected commits. Other older changes remain
+unapproved. Approved ports are implemented; the existing sparse Overview write
+implementation is retained rather than replaced. Compilation, resource linking,
+148 focused app JVM tests, four Plugin API ABI tests and app/SDK debug
+compatibility lint pass. The protected Channels & Roles blob remains
+`818a7bfc8fa3d66dba26a44ee99d0e4f53ba4831`; native libraries, Firebase
+configuration and plugin API contracts are unchanged. Clean signed release
+artifact verification/publication are in progress.
+
+Adaptive picker grids replace fixed tile widths and update recovered XML classes,
+column dimensions and GIF wrap-content measurements because the pane resize
+behavior requires those geometry changes. Data Saver stays default-off, uses the
+existing media/preferences pipeline, and bounds remembered explicit loads to
+1,024 URLs. Item 25 uses only item 33's shared opaque-color helper; the unselected
+jump-button redesign is not imported. All selected concerns have separate commits.
+No BlueStacks testing is authorized.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated
