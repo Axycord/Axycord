@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.text.Spannable
 import android.text.SpannableStringBuilder
+import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
@@ -11,9 +12,9 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.TextView
 import com.discord.R
 import com.discord.api.premium.PremiumTier
+import com.discord.databinding.ViewPremiumUpsellInfoBinding
 import com.discord.utilities.color.ColorCompat
 import java.text.NumberFormat
 import java.util.Currency
@@ -22,20 +23,10 @@ class GuildBoostSubscriptionUpsellView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
-    private val subheading: TextView
-    private val blurb: TextView
-    private val price: TextView
-
-    init {
-        val content = LayoutInflater.from(context).inflate(R.layout.view_premium_upsell_info, this, false)
-        addView(content)
-        subheading = requireNotNull(content.findViewById(R.id.view_premium_upsell_info_subheading))
-        blurb = requireNotNull(content.findViewById(R.id.view_premium_upsell_info_subheading_blurb))
-        price = requireNotNull(content.findViewById(R.id.view_premium_upsell_info_subheading_price))
-    }
+    private val binding = ViewPremiumUpsellInfoBinding.inflate(LayoutInflater.from(context), this, true)
 
     fun configure(userPremiumTier: PremiumTier, showBlurb: Boolean) {
-        blurb.visibility = if (showBlurb) View.VISIBLE else View.GONE
+        binding.viewPremiumUpsellInfoSubheadingBlurb.visibility = if (showBlurb) View.VISIBLE else View.GONE
         val originalPrice = formatUsd(BOOST_PRICE_CENTS)
         val discountedPrice = formatUsd((BOOST_PRICE_CENTS * (1 - BOOST_DISCOUNT)).toInt())
         val discount = NumberFormat.getPercentInstance().format(BOOST_DISCOUNT)
@@ -51,23 +42,23 @@ class GuildBoostSubscriptionUpsellView @JvmOverloads constructor(
 
         when (userPremiumTier) {
             PremiumTier.NONE, PremiumTier.PREMIUM_GUILD_SUBSCRIPTION_ONLY, PremiumTier.TIER_0 -> {
-                subheading.text = basePrice
-                price.visibility = View.GONE
+                binding.viewPremiumUpsellInfoSubheading.text = basePrice
+                binding.viewPremiumUpsellInfoSubheadingPrice.visibility = View.GONE
             }
             PremiumTier.TIER_1 -> {
-                subheading.text = context.getString(
+                binding.viewPremiumUpsellInfoSubheading.text = context.getString(
                     R.string.guild_settings_premium_upsell_subheading_tier_1_mobile,
                 ).replace("{discountPercent}", discount)
-                price.text = extraPrice
-                price.visibility = View.VISIBLE
+                binding.viewPremiumUpsellInfoSubheadingPrice.text = extraPrice
+                binding.viewPremiumUpsellInfoSubheadingPrice.visibility = View.VISIBLE
             }
             PremiumTier.TIER_2 -> {
-                subheading.text = context.getString(
+                binding.viewPremiumUpsellInfoSubheading.text = context.getString(
                     R.string.guild_settings_premium_upsell_subheading_tier_2_mobile,
                 ).replace("{freeSubscriptionCount}", FREE_BOOST_COUNT.toString())
                     .replace("{discountPercent}", discount)
-                price.text = extraPrice
-                price.visibility = View.VISIBLE
+                binding.viewPremiumUpsellInfoSubheadingPrice.text = extraPrice
+                binding.viewPremiumUpsellInfoSubheadingPrice.visibility = View.VISIBLE
             }
         }
     }
@@ -85,7 +76,7 @@ class GuildBoostSubscriptionUpsellView @JvmOverloads constructor(
         )
         applyMarkup(text, BOLD_PATTERN) { StyleSpan(Typeface.BOLD) }
         applyMarkup(text, STRIKETHROUGH_PATTERN) {
-            arrayOf(StrikethroughSpan(), ForegroundColorSpan(ColorCompat.getThemedColor(context, R.attr.colorHeaderSecondary)))
+            arrayOf<CharacterStyle>(StrikethroughSpan(), ForegroundColorSpan(ColorCompat.getThemedColor(context, R.attr.colorHeaderSecondary)))
         }
         return text
     }
