@@ -2,4 +2,6 @@
 <resources>
     <string name="feature_hide_ignored_messages">Hide ignored messages</string>
     <string name="feature_hide_ignored_messages_description">Hide ignored messages completely instead of showing collapsed message groups.</string>
+    <string name="jump_to_top">Jump to top</string>
+    <item name="menu_chat_jump_to_top" type="id"/>
 </resources>
