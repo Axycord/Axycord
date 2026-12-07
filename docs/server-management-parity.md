@@ -64,7 +64,12 @@ performed as incidental verification.
 - [Channels](https://github.com/discord/discord-api-docs/blob/main/developers/resources/channel.mdx)
 - [Permissions and roles](https://github.com/discord/discord-api-docs/blob/main/developers/topics/permissions.mdx)
 
-Testing is deferred at the maintainer’s request until the requested implementation is finished. A signed public v4.0 release is authorized after implementation and verification.
-
-Detailed final test/build results and unsupported fields remain pending. This
-matrix records implementation coverage, not completed desktop parity.
+Production Kotlin/Java compilation, resource linking, all 53 focused JVM checks
+and app/plugin API debug compatibility lint pass on 7 December 2026. The checks
+cover sparse updates and explicit removals, route metadata, account-scoped stores,
+role permission rebasing, screening/application contracts, Guide operations,
+onboarding, templates, AutoMod and boost accounting. Signed release artifact
+verification is in progress. Live UI/backend interactions are unverified in this
+pass; no BlueStacks testing was performed, as requested. Pending/deferred
+verification in the coverage table refers to those live interactions. This matrix
+records implementation coverage, not completed desktop parity.
