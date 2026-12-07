@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_hide_ignored_messages">Hide ignored messages</string>
+    <string name="feature_hide_ignored_messages_description">Hide ignored messages completely instead of showing collapsed message groups.</string>
+</resources>
