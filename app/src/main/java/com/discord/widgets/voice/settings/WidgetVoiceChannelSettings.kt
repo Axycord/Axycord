@@ -11,11 +11,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.discord.R
-import com.discord.databinding.WidgetVoiceChannelSettingsBinding
-import com.discord.databinding.WidgetChannelSettingsDeleteBinding
-import com.discord.api.channel.VoiceChannelUpdate
-import com.discord.nullserializable.NullSerializable
-import com.discord.widgets.channels.settings.WidgetTextChannelSettings
 import com.discord.api.channel.Channel
 import com.discord.api.channel.getDeletedMessage
 import com.discord.api.channel.getDisplayNameOrDefault
@@ -50,18 +45,14 @@ import rx.Observable
 /** Edits a guild voice or stage channel. */
 class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_settings) {
 
-    private var bound: WidgetVoiceChannelSettingsBinding? = null
-    private val binding get() = requireNotNull(bound)
-    private var accountId = 0L
-    private var busy = false
-    private val name get() = binding.channelSettingsEditName
-    private val bitrate get() = binding.bitrateSeekbar
-    private val bitrateDisplay get() = binding.currentBitrateDisplay
-    private val userLimit get() = binding.userLimitSeekbar
-    private val userLimitDisplay get() = binding.currentUserLimitDisplay
-    private val region get() = binding.channelSettingsRegionOverride
-    private val nsfw get() = binding.channelSettingsNsfw
-    private val save get() = binding.channelSettingsSave
+    private lateinit var name: TextInputLayout
+    private lateinit var bitrate: SeekBar
+    private lateinit var bitrateDisplay: TextView
+    private lateinit var userLimit: SeekBar
+    private lateinit var userLimitDisplay: TextView
+    private lateinit var region: TextView
+    private lateinit var nsfw: CheckedSetting
+    private lateinit var save: FloatingActionButton
     private var model: Model? = null
     private var selectedRegion: String? = null
     private var savedVideoQuality = VIDEO_QUALITY_AUTO
@@ -70,12 +61,14 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        bound = WidgetVoiceChannelSettingsBinding.bind(view)
-        if (accountId == 0L) accountId = StoreStream.getUsers().getMe().id
-        binding.voiceChatSlowmode.max = WidgetTextChannelSettings.SLOWMODE_COOLDOWN_VALUES.lastIndex
-        binding.voiceChatSlowmode.setOnSeekBarChangeListener(listener { progress ->
-            binding.voiceChatSlowmodeValue.text = WidgetTextChannelSettings.durationLabel(requireContext(), WidgetTextChannelSettings.SLOWMODE_COOLDOWN_VALUES[progress])
-        })
+        name = view.findViewById(R.id.channel_settings_edit_name)
+        bitrate = view.findViewById(R.id.bitrate_seekbar)
+        bitrateDisplay = view.findViewById(R.id.current_bitrate_display)
+        userLimit = view.findViewById(R.id.user_limit_seekbar)
+        userLimitDisplay = view.findViewById(R.id.current_user_limit_display)
+        region = view.findViewById(R.id.channel_settings_region_override)
+        nsfw = view.findViewById(R.id.channel_settings_nsfw)
+        save = view.findViewById(R.id.channel_settings_save)
 
         name.editText?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -89,9 +82,9 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
             userLimitDisplay.text = if (progress == 0) getString(R.string.no_user_limit) else progress.toString()
         })
         nsfw.setOnCheckedListener { updateSaveVisibility() }
-        binding.channelSettingsVideoQualityAuto
+        view.findViewById<CheckedSetting>(R.id.channel_settings_video_quality_auto)
             .setContainerClickListener { selectVideoQuality(VIDEO_QUALITY_AUTO) }
-        binding.channelSettingsVideoQualityFull
+        view.findViewById<CheckedSetting>(R.id.channel_settings_video_quality_full)
             .setContainerClickListener { selectVideoQuality(VIDEO_QUALITY_FULL) }
         save.setOnClickListener { saveChanges() }
     }
@@ -104,36 +97,34 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
 
     private fun renderVideoQualityRadios() {
         val root = view ?: return
-        binding.channelSettingsVideoQualityAuto.isChecked =
+        root.findViewById<CheckedSetting>(R.id.channel_settings_video_quality_auto).isChecked =
             draftVideoQuality == VIDEO_QUALITY_AUTO
-        binding.channelSettingsVideoQualityFull.isChecked =
+        root.findViewById<CheckedSetting>(R.id.channel_settings_video_quality_full).isChecked =
             draftVideoQuality == VIDEO_QUALITY_FULL
     }
 
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
         Model.observe(channelId()).ui(this).appSubscribe(WidgetVoiceChannelSettings::class.java) {
-            if (it == null || StoreStream.getUsers().getMe().id != accountId) appActivity?.finish() else render(it)
+            if (it == null) appActivity?.finish() else render(it)
         }
     }
 
-    private fun render(next: Model, force: Boolean = false) {
+    private fun render(next: Model) {
         if (!next.canManageChannel && !next.canManagePermissions) {
             appActivity?.finish()
             return
         }
         val root = view ?: return
-        val preserveDraft = !force && model?.channel?.id == next.channel.id && hasChanges()
         model = next
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.channel_settings)
         setActionBarSubtitle(next.channel.getDisplayNameOrDefault(requireContext()))
-        setActionBarOptionsMenu(if (next.canManageChannel) R.menu.menu_voice_channel_settings else R.menu.menu_empty, onSelected = {
+        setActionBarOptionsMenu(R.menu.menu_voice_channel_settings, onSelected = {
             if (it.itemId == R.id.menu_channel_settings_delete) confirmDelete(next.channel)
         })
 
         bindingState = true
-        if (!preserveDraft) {
         name.editText?.setText(next.channel.name.orEmpty())
         bitrate.max = (next.maxBitrateKbps - MIN_BITRATE_KBPS).coerceAtLeast(0)
         bitrate.progress = (next.channel.bitrate / 1_000 - MIN_BITRATE_KBPS).coerceIn(0, bitrate.max)
@@ -148,47 +139,41 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
         nsfw.setOnCheckedListener { updateSaveVisibility() }
         savedVideoQuality = next.channel.videoQualityMode ?: VIDEO_QUALITY_AUTO
         draftVideoQuality = savedVideoQuality
-        binding.voiceChatSlowmode.progress = WidgetTextChannelSettings.slowModeProgress(next.channel.rateLimitPerUser)
-        binding.voiceChatSlowmodeValue.text = WidgetTextChannelSettings.durationLabel(requireContext(), next.channel.rateLimitPerUser)
-        }
         renderVideoQualityRadios()
         bindingState = false
 
         val ordinaryVoice = !next.channel.isStageVoiceChannel()
-        binding.voiceChatSlowmodeSection.isVisible = ordinaryVoice && next.canManageChannel
-        binding.settingsUserLimitHelp.text = SettingsStrings.render(
+        root.findViewById<TextView>(R.id.settings_user_limit_help).text = SettingsStrings.render(
             requireContext(),
             if (ordinaryVoice) R.string.form_help_user_limit else R.string.form_help_user_limit_stage,
         ).trim()
 
         val canEdit = next.canManageChannel
-        bitrate.isEnabled = canEdit
-        userLimit.isEnabled = canEdit
         name.isVisible = canEdit
-        binding.channelSettingsSectionVideoQuality.isVisible = canEdit
+        root.findViewById<LinearLayout>(R.id.channel_settings_section_video_quality).isVisible = canEdit
         val showRegion = canEdit && ordinaryVoice
-        binding.regionOverrideDivider.isVisible = showRegion
-        binding.channelSettingsRegionOverrideContainer.apply {
+        root.findViewById<View>(R.id.region_override_divider).isVisible = showRegion
+        root.findViewById<LinearLayout>(R.id.channel_settings_region_override_container).apply {
             isVisible = showRegion
             setOnClickListener { showRegionDialog(next.regions) }
         }
-        binding.channelSettingsRegionOverrideHelp.apply {
+        root.findViewById<TextView>(R.id.channel_settings_region_override_help).apply {
             isVisible = showRegion
             setText(R.string.form_help_region_override)
         }
-        binding.settingsBitrateHelp.text = SettingsStrings.render(
+        root.findViewById<TextView>(R.id.settings_bitrate_help).text = SettingsStrings.render(
             requireContext(), R.string.form_help_bitrate, "bitrate" to DEFAULT_BITRATE_KBPS,
         )
-        binding.channelSettingsSectionUserManagement.isVisible = next.canManagePermissions
-        binding.channelSettingsPermissions.setOnClickListener {
+        root.findViewById<LinearLayout>(R.id.channel_settings_section_user_management).isVisible = next.canManagePermissions
+        root.findViewById<TextView>(R.id.channel_settings_permissions).setOnClickListener {
             WidgetChannelSettingsPermissionsOverview.launch(requireContext(), next.channel.id)
         }
-        binding.channelSettingsSectionIntegrations.isVisible =
+        root.findViewById<LinearLayout>(R.id.channel_settings_section_integrations).isVisible =
             next.canManageWebhooks
-        binding.channelSettingsIntegrations.setOnClickListener {
+        root.findViewById<TextView>(R.id.channel_settings_integrations).setOnClickListener {
             WidgetChannelSettingsIntegrations.launch(requireContext(), next.channel.id)
         }
-        binding.channelSettingsSectionPrivacySafety.isVisible =
+        root.findViewById<LinearLayout>(R.id.channel_settings_section_privacy_safety).isVisible =
             canEdit && ordinaryVoice
         save.isVisible = canEdit
         updateSaveVisibility()
@@ -208,30 +193,23 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
     }
 
     private fun saveChanges() {
-        val original = model?.channel ?: return
-        if (busy || model?.canManageChannel != true || StoreStream.getUsers().getMe().id != accountId) return
-        val newName = name.editText?.text?.toString().orEmpty().trim()
-        if (newName.isEmpty() || newName.length > 100) { name.error = getString(R.string.form_label_role_enter_name); return }
-        val cooldown = WidgetTextChannelSettings.SLOWMODE_COOLDOWN_VALUES[binding.voiceChatSlowmode.progress]
-        val body = VoiceChannelUpdate(
-            name = newName.takeIf { it != original.name },
-            nsfw = nsfw.isChecked.takeIf { it != original.nsfw && !original.isStageVoiceChannel() },
-            userLimit = userLimit.progress.takeIf { it != original.userLimit },
-            bitrate = ((MIN_BITRATE_KBPS + bitrate.progress) * 1000).takeIf { it != original.bitrate },
-            rtcRegion = if (selectedRegion == original.rtcRegion) null else selectedRegion?.let { NullSerializable.Value(it) } ?: NullSerializable.Null(),
-            videoQualityMode = draftVideoQuality.takeIf { it != savedVideoQuality },
-            rateLimitPerUser = cooldown.takeIf { it != original.rateLimitPerUser && !original.isStageVoiceChannel() },
-        )
-        busy = true; save.isEnabled = false
-        Model.observe(original.id).take(1).flatMap { latest ->
-            if (StoreStream.getUsers().getMe().id != accountId || latest?.canManageChannel != true)
-                Observable.error<Channel>(IllegalStateException(getString(R.string.channel_settings_access_changed)))
-            else RestAPI.api.editVoiceChannelFields(original.id, body)
-        }.restSubscribeOn(retry = false).ui(this).appSubscribe(javaClass, context = context,
-            onTerminated = { busy = false; bound?.channelSettingsSave?.isEnabled = true }, onNext = { channel ->
-                model?.let { render(it.copy(channel = channel), force = true) }
-                AppToast.show(context, R.string.saved_settings); hideKeyboard()
-            })
+        val current = model?.channel ?: return
+        RestAPI.api.editVoiceChannel(
+            current.id,
+            RestAPIParams.VoiceChannel(
+                name = name.editText?.text?.toString().orEmpty(),
+                topic = current.topic,
+                type = current.type,
+                nsfw = nsfw.isChecked,
+                userLimit = userLimit.progress,
+                bitrate = (MIN_BITRATE_KBPS + bitrate.progress) * 1_000,
+                rtcRegion = selectedRegion,
+                videoQualityMode = draftVideoQuality,
+            ),
+        ).restSubscribeOn().ui(this).appSubscribe(WidgetVoiceChannelSettings::class.java, context = context) {
+            AppToast.show(context, R.string.saved_settings)
+            hideKeyboard()
+        }
     }
 
     private fun confirmDelete(channel: Channel) {
@@ -255,19 +233,15 @@ class WidgetVoiceChannelSettings : AppFragment(R.layout.widget_voice_channel_set
     }
 
     private fun updateSaveVisibility() {
-        if (bindingState || bound == null) return
-        save.isVisible = model?.canManageChannel == true && hasChanges()
+        if (bindingState || !::save.isInitialized) return
+        val channel = model?.channel ?: return
+        save.isVisible = model?.canManageChannel == true && (
+            name.editText?.text?.toString().orEmpty() != channel.name.orEmpty() ||
+                (MIN_BITRATE_KBPS + bitrate.progress) * 1_000 != channel.bitrate ||
+                userLimit.progress != channel.userLimit || selectedRegion != channel.rtcRegion ||
+                nsfw.isChecked != channel.nsfw || draftVideoQuality != savedVideoQuality
+            )
     }
-    private fun hasChanges(): Boolean {
-        val channel = model?.channel ?: return false
-        return name.editText?.text?.toString().orEmpty() != channel.name.orEmpty() ||
-            (MIN_BITRATE_KBPS + bitrate.progress) * 1000 != channel.bitrate ||
-            userLimit.progress != channel.userLimit || selectedRegion != channel.rtcRegion ||
-            nsfw.isChecked != channel.nsfw || draftVideoQuality != savedVideoQuality ||
-            !channel.isStageVoiceChannel() && WidgetTextChannelSettings.SLOWMODE_COOLDOWN_VALUES[binding.voiceChatSlowmode.progress] != channel.rateLimitPerUser
-    }
-    override fun onPause() { busy = false; super.onPause() }
-    override fun onDestroyView() { bound = null; model = null; busy = false; super.onDestroyView() }
 
     private fun regionName(regions: List<ModelVoiceRegion>, id: String?): String =
         regions.firstOrNull { it.id == id }?.name ?: getString(R.string.automatic_region)
@@ -345,11 +319,10 @@ internal class VoiceChannelDeleteDialog : AppDialog(R.layout.widget_channel_sett
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        val binding = WidgetChannelSettingsDeleteBinding.bind(view)
-        binding.channelSettingsDeleteBody.text =
+        view.findViewById<TextView>(R.id.channel_settings_delete_body).text =
             argumentsOrDefault.getCharSequence(ARG_BODY)
-        binding.channelSettingsDeleteCancel.setOnClickListener { dismiss() }
-        binding.channelSettingsDeleteConfirm.setOnClickListener {
+        view.findViewById<MaterialButton>(R.id.channel_settings_delete_cancel).setOnClickListener { dismiss() }
+        view.findViewById<MaterialButton>(R.id.channel_settings_delete_confirm).setOnClickListener {
             RestAPI.api.deleteChannel(argumentsOrDefault.getLong(ARG_CHANNEL_ID))
                 .restSubscribeOn().ui(this)
                 .appSubscribe(VoiceChannelDeleteDialog::class.java, context = context) { deleted ->

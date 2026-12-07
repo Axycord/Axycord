@@ -6,8 +6,6 @@
     <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingTop="16dp" android:focusableInTouchMode="true" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:text="@string/guild_settings_tag_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/server_tag_unlock" android:layout_margin="16dp" android:text="@string/server_profile_unlock" android:visibility="gone" style="@style/UiKit.Material.Button"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/server_tag_reload" android:layout_margin="16dp" android:text="@string/retry" android:visibility="gone" style="@style/UiKit.Material.Button.Secondary"/>
             <com.discord.views.CheckedSetting android:id="@+id/server_tag_enable" app:cs_text="@string/guild_settings_tag_enable" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
             <LinearLayout android:id="@+id/server_tag_customize" style="@style/UiKit.ViewGroup.LinearLayout">
                 <View style="@style/UiKit.Settings.Divider"/>
@@ -17,7 +15,6 @@
                 <TextView android:id="@+id/server_tag_rename_warning" android:visibility="gone" android:text="@string/guild_settings_tag_change_clear_warning" style="@style/UiKit.Settings.Item.SubText"/>
                 <TextView android:text="@string/guild_settings_tag_choose_badge" style="@style/UiKit.Settings.Item.Header"/>
                 <GridLayout android:id="@+id/server_tag_badges" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:columnCount="5"/>
-                <com.google.android.material.button.MaterialButton android:id="@+id/server_tag_show_all" android:text="@string/server_tag_show_all" android:layout_margin="16dp" style="@style/UiKit.Material.Button.Secondary"/>
                 <TextView android:text="@string/guild_settings_tag_choose_color" style="@style/UiKit.Settings.Item.Header"/>
                 <GridLayout android:id="@+id/server_tag_colors" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:columnCount="5"/>
                 <TextView android:text="@string/guild_sticker_upload_preview_title" style="@style/UiKit.Settings.Item.Header"/>
@@ -26,7 +23,6 @@
                     <TextView android:textStyle="bold" android:id="@+id/server_tag_preview_label" android:layout_marginStart="2dp" style="@style/UiKit.TextView"/>
                 </LinearLayout>
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton android:id="@+id/server_tag_reset" android:text="@string/reset" android:layout_margin="16dp" style="@style/UiKit.Material.Button.Secondary"/>
             <View android:layout_width="match_parent" android:layout_height="64dp"/>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

@@ -5,22 +5,23 @@ import android.view.View
 import androidx.fragment.app.FragmentManager
 import com.discord.R
 import com.discord.app.AppDialog
-import com.discord.databinding.WidgetConfirmRemoveCommunityDialogBinding
+import com.discord.app.appActivityViewModels
 
 class WidgetConfirmRemoveCommunityDialog : AppDialog(R.layout.widget_confirm_remove_community_dialog) {
 
-    private val viewModel: WidgetServerSettingsCommunityOverviewViewModel by communityOverviewViewModel {
-        argumentsOrDefault.getLong(INTENT_EXTRA_GUILD_ID, INVALID_ID)
+    private val viewModel: WidgetServerSettingsCommunityOverviewViewModel by appActivityViewModels {
+        WidgetServerSettingsCommunityOverviewViewModel(
+            argumentsOrDefault.getLong(INTENT_EXTRA_GUILD_ID, INVALID_ID),
+        )
     }
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        val binding = WidgetConfirmRemoveCommunityDialogBinding.bind(view)
-        binding.confirmDeletingCommunityOk.setOnClickListener {
+        view.findViewById<View>(R.id.confirm_deleting_community_ok).setOnClickListener {
             dismiss()
             viewModel.disableCommunity()
         }
-        binding.confirmDeletingCommunityCancel.setOnClickListener { dismiss() }
+        view.findViewById<View>(R.id.confirm_deleting_community_cancel).setOnClickListener { dismiss() }
     }
 
     companion object {

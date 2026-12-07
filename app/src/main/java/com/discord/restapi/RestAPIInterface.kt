@@ -923,10 +923,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     ): Observable<Channel>
 
     @PATCH("channels/{channelId}")
-    fun editVoiceChannelFields(@Path("channelId") channelId: Long,
-        @Body body: com.discord.api.channel.VoiceChannelUpdate): Observable<Channel>
-
-    @PATCH("channels/{channelId}")
     fun editVoiceChannel(
         @Path("channelId") channelId: Long,
         @Body body: RestAPIParams.VoiceChannel,
@@ -1266,31 +1262,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     @POST("guilds/{guildId}/auto-moderation/report-raid")
     fun reportRaid(@Path("guildId") guildId: Long): Observable<Void>
 
-    @GET("guilds/{guildId}")
-    fun getGuildFeatureSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.GuildFeatureSnapshot>
-
-    @PATCH("guilds/{guildId}")
-    fun updateGuildFeatures(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.GuildFeaturePatch): Observable<Guild>
-
-    @PATCH("guilds/{guildId}")
-    fun updateGuildSafetyAlertsChannel(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.GuildSafetyAlertsChannelUpdate): Observable<Guild>
-
-    @GET("guilds/{guildId}/auto-moderation/rules")
-    fun getGuildAutoModRules(@Path("guildId") guildId: Long): Observable<List<com.discord.api.guild.automod.AutoModRule>>
-
-    @POST("guilds/{guildId}/auto-moderation/rules")
-    fun createGuildAutoModRule(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.automod.AutoModRuleUpdate): Observable<com.discord.api.guild.automod.AutoModRule>
-
-    @PATCH("guilds/{guildId}/auto-moderation/rules/{ruleId}")
-    fun updateGuildAutoModRule(@Path("guildId") guildId: Long, @Path("ruleId") ruleId: Long,
-        @Body body: com.discord.api.guild.automod.AutoModRuleUpdate): Observable<com.discord.api.guild.automod.AutoModRule>
-
-    @DELETE("guilds/{guildId}/auto-moderation/rules/{ruleId}")
-    fun deleteGuildAutoModRule(@Path("guildId") guildId: Long, @Path("ruleId") ruleId: Long): Observable<Void>
-
     @POST("read-states/ack-bulk")
     fun bulkAck(@Body body: RestAPIParams.BulkAck): Observable<Void>
 
@@ -1482,9 +1453,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
 
     // -- Guild roles --------------------------------------------------------------------------------------
 
-    @GET("guilds/{guildId}/roles")
-    fun getGuildRolesForManagement(@Path("guildId") guildId: Long): Observable<List<GuildRole>>
-
     @POST("guilds/{guildId}/roles")
     fun createRole(@Path("guildId") guildId: Long): Observable<GuildRole>
 
@@ -1494,10 +1462,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
         @Path("roleId") roleId: Long,
         @Body body: RestAPIParams.Role,
     ): Observable<Void?>
-
-    @PATCH("guilds/{guildId}/roles/{roleId}")
-    fun updateRoleFields(@Path("guildId") guildId: Long, @Path("roleId") roleId: Long,
-        @Body body: com.discord.api.role.GuildRoleSettingsUpdate): Observable<Void?>
 
     @PATCH("guilds/{guildId}/roles")
     fun batchUpdateRole(
@@ -1710,10 +1674,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     fun getGuildProfile(@Path("guildId") guildId: Long): Observable<GuildProfile>
 
     @PATCH("guilds/{guildId}/profile")
-    fun updateGuildProfileSettings(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.profile.GuildProfileUpdate): Observable<GuildProfile>
-
-    @PATCH("guilds/{guildId}/profile")
     fun updateGuildProfile(
         @Path("guildId") guildId: Long,
         @Body body: RestAPIParams.UpdateGuildProfile,
@@ -1724,42 +1684,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
 
     @GET("guilds/{guildId}/onboarding")
     fun getGuildOnboarding(@Path("guildId") guildId: Long): Observable<GuildOnboarding>
-
-    @GET("guilds/{guildId}/onboarding")
-    fun getGuildOnboardingSettings(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>
-
-    @GET("guilds/{guildId}/new-member-welcome")
-    fun getGuildGuide(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.guide.GuildGuideSettings>>
-
-    @PUT("guilds/{guildId}/new-member-welcome")
-    fun updateGuildGuide(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.guide.GuildGuideSettingsUpdate): Observable<com.discord.api.guild.guide.GuildGuideSettings>
-
-    @GET("guilds/{guildId}/new-member-actions")
-    fun getGuildGuideCompletions(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.guide.GuildGuideCompletions>>
-
-    @POST("guilds/{guildId}/new-member-action/{channelId}")
-    fun completeGuildGuideTask(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long): Observable<Void>
-
-    @GET("guilds/{guildId}")
-    fun getGuildGuideMetadata(@Path("guildId") guildId: Long,
-        @Query("with_counts") withCounts: Boolean = true): Observable<com.discord.api.guild.guide.GuildGuideMetadata>
-
-    @PATCH("guilds/{guildId}")
-    fun updateGuildGuideHeader(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.guide.GuildGuideHeaderUpdate): Observable<com.discord.api.guild.guide.GuildGuideMetadata>
-
-    @PATCH("guilds/{guildId}/new-member-actions/{channelId}")
-    fun updateGuildGuideTaskIcon(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long,
-        @Body body: com.discord.api.guild.guide.GuildGuideIconUpdate): Observable<com.discord.api.guild.guide.GuideTask>
-
-    @PUT("guilds/{guildId}/resource-channels/{channelId}")
-    fun updateGuildGuideResourceIcon(@Path("guildId") guildId: Long, @Path("channelId") channelId: Long,
-        @Body body: com.discord.api.guild.guide.GuildGuideIconUpdate): Observable<com.discord.api.guild.guide.GuideResource>
-
-    @PUT("guilds/{guildId}/onboarding")
-    fun updateGuildOnboardingSettings(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.onboarding.GuildOnboardingSettingsUpdate): Observable<com.discord.api.guild.onboarding.GuildOnboardingSettings>
 
     @POST("guilds/{guildId}/onboarding-responses")
     fun completeGuildOnboarding(
@@ -1779,25 +1703,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
      * @param inviteCode required to read the form of a guild that already rejected the user;
      *   without it the request 403s and reapplying is impossible.
      */
-    @GET("guilds/{guildId}")
-    fun getGuildAccessSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.access.GuildAccessSnapshot>
-    @PATCH("guilds/{guildId}")
-    fun updateGuildAccess(@Path("guildId") guildId: Long, @Body body: com.discord.api.guild.access.GuildAccessUpdate): Observable<com.discord.api.guild.access.GuildAccessSnapshot>
-    @GET("guilds/{guildId}/member-verification")
-    fun getGuildVerificationAdmin(@Path("guildId") guildId: Long): Observable<Response<com.discord.api.guild.access.GuildVerification>>
-    @PATCH("guilds/{guildId}/member-verification")
-    fun updateGuildVerificationAdmin(@Path("guildId") guildId: Long, @Body body: com.discord.api.guild.access.GuildVerificationUpdate): Observable<com.discord.api.guild.access.GuildVerification>
-    @GET("guilds/{guildId}/discovery-requirements")
-    fun getGuildDiscoveryRequirements(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.access.GuildDiscoveryRequirements>
-    @GET("guilds/{guildId}/requests")
-    fun getGuildApplications(@Path("guildId") guildId: Long, @Query("status") status: String = "SUBMITTED", @Query("limit") limit: Int = 50,
-        @Query("before") before: Long? = null): Observable<com.discord.api.guild.access.GuildApplications>
-    @PATCH("guilds/{guildId}/requests/{requestId}")
-    fun decideGuildApplication(@Path("guildId") guildId: Long, @Path("requestId") requestId: Long,
-        @Body body: com.discord.api.guild.access.GuildApplicationDecision): Observable<com.discord.api.guild.access.GuildApplication>
-    @POST("join-requests/{requestId}/interview")
-    fun interviewGuildApplication(@Path("requestId") requestId: Long): Observable<Channel>
-
     @GET("guilds/{guildId}/member-verification")
     fun getGuildMemberVerificationForm(
         @Path("guildId") guildId: Long,
@@ -1943,23 +1848,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
     fun getGuildTemplateCode(
         @Path("guildTemplateCode") guildTemplateCode: String,
     ): Observable<ModelGuildTemplate>
-
-    @GET("guilds/{guildId}/templates")
-    fun getGuildTemplates(@Path("guildId") guildId: Long): Observable<List<ModelGuildTemplate>>
-
-    @POST("guilds/{guildId}/templates")
-    fun createGuildTemplate(@Path("guildId") guildId: Long,
-        @Body body: com.discord.api.guild.GuildTemplateUpdate): Observable<ModelGuildTemplate>
-
-    @PATCH("guilds/{guildId}/templates/{code}")
-    fun updateGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String,
-        @Body body: com.discord.api.guild.GuildTemplateUpdate): Observable<ModelGuildTemplate>
-
-    @PUT("guilds/{guildId}/templates/{code}")
-    fun syncGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String): Observable<ModelGuildTemplate>
-
-    @DELETE("guilds/{guildId}/templates/{code}")
-    fun deleteGuildTemplate(@Path("guildId") guildId: Long, @Path("code") code: String): Observable<ModelGuildTemplate>
 
     @POST("guilds/templates/{guildTemplateCode}")
     fun createGuildFromTemplate(
@@ -2144,20 +2032,6 @@ interface RestAPIInterface : AxycordFeatureRoutes {
         @Path("guildId") guildId: Long,
         @Path("subscriptionId") subscriptionId: Long,
     ): Observable<Void>
-
-    @GET("store/published-listings/skus")
-    fun getGuildBoostCatalogue(@Query("guild_id") guildId: Long,
-        @Query("application_id") applicationId: Long = 1340102344645283891L): Observable<List<com.discord.api.guild.boost.BoostListing>>
-    @GET("guilds/{guildId}/powerups")
-    fun getGuildBoostEntitlements(@Path("guildId") guildId: Long, @Query("include_ends_at") includeEndsAt: Boolean = true): Observable<List<com.discord.api.guild.boost.BoostEntitlement>>
-    @POST("guilds/{guildId}/skus/{skuId}")
-    fun activateGuildBoostPerk(@Path("guildId") guildId: Long, @Path("skuId") skuId: Long): Observable<Void>
-    @DELETE("guilds/{guildId}/skus/{skuId}")
-    fun deactivateGuildBoostPerk(@Path("guildId") guildId: Long, @Path("skuId") skuId: Long): Observable<Void>
-    @GET("guilds/{guildId}")
-    fun getGuildBoostManagementSnapshot(@Path("guildId") guildId: Long): Observable<com.discord.api.guild.boost.BoostGuildSnapshot>
-    @GET("guilds/{guildId}/premium/subscriptions")
-    fun getServerBoostSubscriptions(@Path("guildId") guildId: Long, @Query("include_ended") includeEnded: Boolean = true): Observable<List<com.discord.api.guild.boost.ServerBoostSubscription>>
 
     @GET("users/@me/guilds/premium/subscription-slots")
     fun getSubscriptionSlots(): Observable<List<ModelGuildBoostSlot>>

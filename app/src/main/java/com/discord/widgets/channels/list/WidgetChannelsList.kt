@@ -102,15 +102,6 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         )
         adapter.setOnUpdated { _, newData -> channelListUnreads?.onDatasetChanged(newData) }
 
-        binding.channelsListBoosts.setOnClickListener {
-            selectedGuildId?.let { com.discord.widgets.servers.guildboost.WidgetServerBoostManagement.launch(requireContext(), it) }
-        }
-        binding.channelsListBoostSummary.setOnClickListener {
-            selectedGuildId?.let { com.discord.widgets.servers.guildboost.WidgetServerBoostManagement.launch(requireContext(), it) }
-        }
-        binding.channelsListGuide.setOnClickListener {
-            selectedGuildId?.let { com.discord.widgets.servers.WidgetServerGuide.launch(requireContext(), it) }
-        }
         binding.channelsListSearch.setOnClickListener {
             WidgetGlobalSearchDialog.show(parentFragmentManager)
         }
@@ -380,14 +371,6 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         val guild = model.selectedGuild
         guild?.let { StoreStream.getVoiceChannelInfo().fetchChannelInfo(it.id) }
         val hasBanner = guild?.banner != null
-        val administrator = guild != null && com.discord.utilities.permissions.PermissionUtils.can(
-            com.discord.api.permission.Permission.ADMINISTRATOR, StoreStream.getPermissions().getGuildPermissions()[guild.id])
-        binding.channelsListMembers.visibility = if (administrator) View.VISIBLE else View.GONE
-        binding.channelsListBoosts.visibility = if (administrator) View.VISIBLE else View.GONE
-        binding.channelsListBoostSummary.visibility = if (guild?.premiumProgressBarEnabled == true) View.VISIBLE else View.GONE
-        binding.channelsListBoostSummary.text = guild?.let { getString(R.string.server_boost_channel_summary, it.premiumTier, it.premiumSubscriptionCount) }
-
-        binding.channelsListGuide.visibility = if (guild?.hasFeature(com.discord.api.guild.GuildFeature.GUILD_SERVER_GUIDE) == true) View.VISIBLE else View.GONE
 
         binding.widgetChannelsListEmptyFriendsStateView.visibility = if (model.showEmptyState) View.VISIBLE else View.GONE
         // INVISIBLE rather than GONE: the recycler keeps its measured size, so the first DM to

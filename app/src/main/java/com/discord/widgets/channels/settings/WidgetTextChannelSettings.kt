@@ -74,8 +74,6 @@ class WidgetTextChannelSettings : AppFragment() {
     private var _binding: WidgetTextChannelSettingsBinding? = null
     private val binding get() = checkNotNull(_binding)
     private var model: Model? = null
-    private var saving = false
-    private var accountId = 0L
     private var savedName = ""
     private var savedTopic = ""
     private var savedSlowMode = 0
@@ -94,7 +92,6 @@ class WidgetTextChannelSettings : AppFragment() {
     private var draftSortOrder = ForumSortOrder.LATEST_ACTIVITY
     private var savedTagSetting = ForumTagSetting.MATCH_SOME
     private var draftTagSetting = ForumTagSetting.MATCH_SOME
-    private var savedFlags = Channel.FLAGS_NONE
     private var savedParentId = 0L
     private var draftParentId = 0L
     private var savedHideMediaDownloads = false
@@ -111,7 +108,6 @@ class WidgetTextChannelSettings : AppFragment() {
     override fun onViewBound(view: View) {
         super.onViewBound(view)
         _binding = WidgetTextChannelSettingsBinding.bind(view)
-        accountId = StoreStream.getUsers().getMe().id
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -152,11 +148,9 @@ class WidgetTextChannelSettings : AppFragment() {
         }
     }
 
-    private fun render(next: Model, force: Boolean = false) {
+    private fun render(next: Model) {
         if (_binding == null) return
-        val preserveDraft = !force && model?.channel?.id == next.channel.id && hasChanges()
         model = next
-        setSavingEnabled(!saving)
         val channel = next.channel
         val category = channel.isCategory()
         setActionBarDisplayHomeAsUpEnabled()
@@ -178,43 +172,40 @@ class WidgetTextChannelSettings : AppFragment() {
         )
 
         bindingState = true
-        if (!preserveDraft) {
-            savedFlags = channel.flags ?: Channel.FLAGS_NONE
-            if (force || savedName.isEmpty() || binding.channelSettingsEditName.editText?.text?.toString() == savedName) {
-                savedName = channel.name.orEmpty()
-                binding.channelSettingsEditName.editText?.setText(savedName)
-            }
-            if (force || savedTopic.isEmpty() || binding.channelSettingsEditTopic.editText?.text?.toString() == savedTopic) {
-                savedTopic = channel.topic.orEmpty()
-                binding.channelSettingsEditTopic.editText?.setText(savedTopic)
-            }
-            savedSlowMode = channel.rateLimitPerUser
-            binding.channelSettingsSlowModeCooldownSlider.progress = slowModeProgress(savedSlowMode)
-            setSliderValueLabel(binding.channelSettingsSlowModeCooldownSlider, binding.channelSettingsSlowModeCooldownLabel, savedSlowMode)
-            savedMessageSlowMode = channel.defaultThreadRateLimitPerUser ?: 0
-            binding.channelSettingsMessageSlowModeSlider.progress = slowModeProgress(savedMessageSlowMode)
-            setSliderValueLabel(binding.channelSettingsMessageSlowModeSlider, binding.channelSettingsMessageSlowModeValue, savedMessageSlowMode)
-            savedArchiveDuration = channel.defaultAutoArchiveDuration ?: DEFAULT_ARCHIVE_DURATION
-            draftArchiveDuration = savedArchiveDuration
-            savedVisibility = ContentVisibility.of(channel)
-            draftVisibility = savedVisibility
-            savedIsAnnouncement = channel.isAnnouncementChannel()
-            draftIsAnnouncement = savedIsAnnouncement
-            savedRequireTag = (channel.flags ?: Channel.FLAGS_NONE) and Channel.FLAG_REQUIRE_TAG != 0L
-            draftRequireTag = savedRequireTag
-            savedForumLayout = ForumLayout.fromApiValue(channel.defaultForumLayout) ?: ForumLayout.LIST
-            draftForumLayout = savedForumLayout
-            savedSortOrder = ForumSortOrder.entries.getOrNull(channel.defaultSortOrder ?: 0)
-                ?: ForumSortOrder.LATEST_ACTIVITY
-            draftSortOrder = savedSortOrder
-            savedTagSetting = ForumTagSetting.fromApiValue(channel.defaultTagSetting)
-            draftTagSetting = savedTagSetting
-            savedParentId = channel.parentId
-            draftParentId = savedParentId
-            savedHideMediaDownloads =
-                (channel.flags ?: Channel.FLAGS_NONE) and Channel.FLAG_HIDE_MEDIA_DOWNLOAD_OPTIONS != 0L
-            draftHideMediaDownloads = savedHideMediaDownloads
+        if (savedName.isEmpty() || binding.channelSettingsEditName.editText?.text?.toString() == savedName) {
+            savedName = channel.name.orEmpty()
+            binding.channelSettingsEditName.editText?.setText(savedName)
         }
+        if (savedTopic.isEmpty() || binding.channelSettingsEditTopic.editText?.text?.toString() == savedTopic) {
+            savedTopic = channel.topic.orEmpty()
+            binding.channelSettingsEditTopic.editText?.setText(savedTopic)
+        }
+        savedSlowMode = channel.rateLimitPerUser
+        binding.channelSettingsSlowModeCooldownSlider.progress = slowModeProgress(savedSlowMode)
+        setSliderValueLabel(binding.channelSettingsSlowModeCooldownSlider, binding.channelSettingsSlowModeCooldownLabel, savedSlowMode)
+        savedMessageSlowMode = channel.defaultThreadRateLimitPerUser ?: 0
+        binding.channelSettingsMessageSlowModeSlider.progress = slowModeProgress(savedMessageSlowMode)
+        setSliderValueLabel(binding.channelSettingsMessageSlowModeSlider, binding.channelSettingsMessageSlowModeValue, savedMessageSlowMode)
+        savedArchiveDuration = channel.defaultAutoArchiveDuration ?: DEFAULT_ARCHIVE_DURATION
+        draftArchiveDuration = savedArchiveDuration
+        savedVisibility = ContentVisibility.of(channel)
+        draftVisibility = savedVisibility
+        savedIsAnnouncement = channel.isAnnouncementChannel()
+        draftIsAnnouncement = savedIsAnnouncement
+        savedRequireTag = (channel.flags ?: Channel.FLAGS_NONE) and Channel.FLAG_REQUIRE_TAG != 0L
+        draftRequireTag = savedRequireTag
+        savedForumLayout = ForumLayout.fromApiValue(channel.defaultForumLayout) ?: ForumLayout.LIST
+        draftForumLayout = savedForumLayout
+        savedSortOrder = ForumSortOrder.entries.getOrNull(channel.defaultSortOrder ?: 0)
+            ?: ForumSortOrder.LATEST_ACTIVITY
+        draftSortOrder = savedSortOrder
+        savedTagSetting = ForumTagSetting.fromApiValue(channel.defaultTagSetting)
+        draftTagSetting = savedTagSetting
+        savedParentId = channel.parentId
+        draftParentId = savedParentId
+        savedHideMediaDownloads =
+            (channel.flags ?: Channel.FLAGS_NONE) and Channel.FLAG_HIDE_MEDIA_DOWNLOAD_OPTIONS != 0L
+        draftHideMediaDownloads = savedHideMediaDownloads
         bindingState = false
 
         val isThreadOnly = channel.isThreadOnlyChannel()
@@ -336,7 +327,6 @@ class WidgetTextChannelSettings : AppFragment() {
                 .filterIsInstance<MessageMenuGroup>().forEach(MessageMenuGroup::refresh)
         }
         updateSaveVisibility()
-        if (saving) setSavingEnabled(false)
     }
 
     private fun configureForumTags(model: Model) {
@@ -516,65 +506,54 @@ class WidgetTextChannelSettings : AppFragment() {
         archiveOptions().forEach { (_, radio, minutes) -> radio.isChecked = draftArchiveDuration == minutes }
 
     private fun saveChanges() {
-        val current = model ?: return
-        val channel = current.channel
-        fun canWrite(): Boolean {
-            val me = StoreStream.getUsers().getMe()
-            val guild = StoreStream.getGuilds().getGuild(channel.guildId) ?: return false
-            return accountId == me.id && PermissionUtils.canAndIsElevated(Permission.MANAGE_CHANNELS,
-                StoreStream.getPermissions().getPermissionsByChannel()[channel.id], me.mfaEnabled, guild.mfaLevel)
+        val channel = model?.channel ?: return
+        val currentName = binding.channelSettingsEditName.editText?.text?.toString().orEmpty()
+        val currentTopic = binding.channelSettingsEditTopic.editText?.text?.toString().orEmpty()
+        val currentSlowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsSlowModeCooldownSlider.progress]
+        val currentMessageSlowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsMessageSlowModeSlider.progress]
+        RestAPI.api.editTextChannel(
+            channel.id,
+            RestAPIParams.TextChannel(
+                name = currentName.takeIf { it != savedName },
+                type = (if (draftIsAnnouncement) Channel.GUILD_ANNOUNCEMENT else Channel.GUILD_TEXT)
+                    .takeIf { draftIsAnnouncement != savedIsAnnouncement },
+                topic = currentTopic.takeIf { it != savedTopic },
+                nsfw = (draftVisibility == ContentVisibility.AGE_RESTRICTED)
+                    .takeIf { draftVisibility != savedVisibility },
+                rateLimitPerUser = currentSlowMode.takeIf { it != savedSlowMode },
+                defaultAutoArchiveDuration = draftArchiveDuration.takeIf { it != savedArchiveDuration },
+                defaultThreadRateLimitPerUser = currentMessageSlowMode.takeIf { it != savedMessageSlowMode },
+                flags = draftFlags(channel).takeIf { it != (channel.flags ?: Channel.FLAGS_NONE) },
+                defaultForumLayout = draftForumLayout.apiValue.takeIf { draftForumLayout != savedForumLayout },
+                defaultSortOrder = draftSortOrder.ordinal.takeIf { draftSortOrder != savedSortOrder },
+                defaultTagSetting = draftTagSetting.apiValue.takeIf { draftTagSetting != savedTagSetting },
+            ),
+        ).restSubscribeOn().ui(this).appSubscribe(WidgetTextChannelSettings::class.java, context = context) {
+            AppToast.show(context, if (it.isCategory()) R.string.category_settings else R.string.channel_settings)
+            hideKeyboard()
         }
-        if (saving || !current.canManageChannel || !canWrite()) return
-        val name = binding.channelSettingsEditName.editText?.text?.toString().orEmpty().trim()
-        if (name.isBlank() || name.length > 100) return
-        val topic = binding.channelSettingsEditTopic.editText?.text?.toString().orEmpty()
-        val slowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsSlowModeCooldownSlider.progress]
-        val threadSlowMode = SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsMessageSlowModeSlider.progress]
-        val desiredFlags = draftFlags(savedFlags)
-        val changedFlags = desiredFlags xor savedFlags
-        val parent = draftParentId
-        val moveParent = parent != savedParentId
-        val body = RestAPIParams.TextChannel(
-            name = name.takeIf { it != savedName },
-            type = (if (draftIsAnnouncement) Channel.GUILD_ANNOUNCEMENT else Channel.GUILD_TEXT).takeIf { draftIsAnnouncement != savedIsAnnouncement },
-            topic = topic.takeIf { it != savedTopic },
-            nsfw = (draftVisibility == ContentVisibility.AGE_RESTRICTED).takeIf { draftVisibility != savedVisibility },
-            rateLimitPerUser = slowMode.takeIf { it != savedSlowMode },
-            defaultAutoArchiveDuration = draftArchiveDuration.takeIf { it != savedArchiveDuration },
-            defaultThreadRateLimitPerUser = threadSlowMode.takeIf { it != savedMessageSlowMode },
-            defaultForumLayout = draftForumLayout.apiValue.takeIf { draftForumLayout != savedForumLayout },
-            defaultSortOrder = draftSortOrder.ordinal.takeIf { draftSortOrder != savedSortOrder },
-            defaultTagSetting = draftTagSetting.apiValue.takeIf { draftTagSetting != savedTagSetting },
-        )
-        saving = true; setSavingEnabled(false)
-        RestAPI.api.getChannel(channel.id).flatMap { latest ->
-            check(canWrite()) { getString(R.string.channel_settings_access_changed) }
-            if (changedFlags != 0L) body.flags = ((latest.flags ?: Channel.FLAGS_NONE) and changedFlags.inv()) or (desiredFlags and changedFlags)
-            RestAPI.api.editTextChannel(channel.id, body)
-        }.flatMap { updated ->
-            if (!moveParent) Observable.just(updated) else {
-                check(canWrite()) { getString(R.string.channel_settings_access_changed) }
-                RestAPI.api.reorderChannels(channel.guildId, listOf(RestAPIParams.ChannelPosition(updated.id, updated.position,
-                    parentId = parent.takeIf { it != 0L } ?: RestAPIParams.ChannelPosition.PARENT_ID_NONE)))
-                    .ignoreElements().cast(Channel::class.java).concatWith(Observable.just(updated.copy(parentId = parent)))
-            }
-        }.restSubscribeOn(retry = false).ui(this).appSubscribe(javaClass, context = context,
-            onTerminated = { saving = false; setSavingEnabled(true); model?.let { render(it) } }, onNext = { updated ->
-                if (accountId != StoreStream.getUsers().getMe().id) return@appSubscribe
-                render(current.copy(channel = updated), force = true)
-                AppToast.show(context, if (updated.isCategory()) R.string.category_settings else R.string.channel_settings)
-                hideKeyboard()
-            })
+        if (draftParentId != savedParentId) moveToCategory(channel)
     }
-    private fun setSavingEnabled(enabled: Boolean) {
-        val root = _binding?.root ?: return
-        root.descendants.forEach { it.isEnabled = enabled }
+
+    /** `parent_id` only accepts an explicit null through the reorder route, so a move goes there. */
+    private fun moveToCategory(channel: Channel) {
+        RestAPI.api.reorderChannels(
+            channel.guildId,
+            listOf(
+                RestAPIParams.ChannelPosition(
+                    id = channel.id,
+                    position = channel.position,
+                    parentId = draftParentId.takeIf { it != 0L } ?: RestAPIParams.ChannelPosition.PARENT_ID_NONE,
+                ),
+            ),
+        ).restSubscribeOn().ui(this).appSubscribe(WidgetTextChannelSettings::class.java, context = context) {
+            savedParentId = draftParentId
+        }
     }
-    override fun onPause() { saving = false; super.onPause() }
 
     /** Spoiler, require-tag and media downloads share one field, so every draft folds in together. */
-    private fun draftFlags(base: Long): Long {
-        var flags = draftVisibility.flags(base)
+    private fun draftFlags(channel: Channel): Long {
+        var flags = draftVisibility.flags(channel.flags ?: Channel.FLAGS_NONE)
         flags = if (draftRequireTag) {
             flags or Channel.FLAG_REQUIRE_TAG
         } else {
@@ -638,9 +617,7 @@ class WidgetTextChannelSettings : AppFragment() {
 
     private fun updateSaveVisibility() {
         if (bindingState || _binding == null) return
-        binding.channelSettingsSave.isVisible = model?.canManageChannel == true && !saving && hasChanges()
-    }
-    private fun hasChanges() = binding.channelSettingsEditName.editText?.text?.toString().orEmpty() != savedName ||
+        binding.channelSettingsSave.isVisible = binding.channelSettingsEditName.editText?.text?.toString().orEmpty() != savedName ||
             binding.channelSettingsEditTopic.editText?.text?.toString().orEmpty() != savedTopic ||
             SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsSlowModeCooldownSlider.progress] != savedSlowMode ||
             SLOWMODE_COOLDOWN_VALUES[binding.channelSettingsMessageSlowModeSlider.progress] != savedMessageSlowMode ||
@@ -653,6 +630,7 @@ class WidgetTextChannelSettings : AppFragment() {
             draftTagSetting != savedTagSetting ||
             draftParentId != savedParentId ||
             draftHideMediaDownloads != savedHideMediaDownloads
+    }
 
     private fun channelId() = mostRecentIntent.getLongExtra(ARG_CHANNEL_ID, -1L)
 

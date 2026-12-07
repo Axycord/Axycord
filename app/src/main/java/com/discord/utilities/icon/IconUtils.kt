@@ -48,12 +48,6 @@ object IconUtils  {
     /** Host of the production Discord CDN (`BuildConfig.HOST_CDN` in the reference build). */
     val CDN_HOST: String get() = "${ClientBackend.active.cdn}"
 
-    fun getGuildGuideHeader(guildId: Long, hash: String?): String? =
-        hash?.let { "$CDN_HOST/guilds/$guildId/home-headers/$it.jpg" }
-
-    fun getGuildGuideIcon(guildId: Long, hash: String?): String? =
-        hash?.let { "$CDN_HOST/guilds/$guildId/avatars/$it.jpg" }
-
     /** Sentinel dimension resource meaning "do not constrain the decoded image". */
     @DimenRes
     private val UNRESTRICTED = R.dimen.avatar_size_unrestricted

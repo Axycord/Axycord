@@ -13,7 +13,6 @@ import com.discord.stores.StorePermissions
 import com.discord.stores.StoreStream
 import com.discord.stores.StoreUser
 import com.discord.utilities.permissions.PermissionUtils
-import com.discord.utilities.guilds.GuildFeatureUpdates
 import com.discord.utilities.rest.RestAPI
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.computationLatest
@@ -28,9 +27,7 @@ class WidgetServerSettingsCommunityOverviewViewModel(
     private val updateGuild: (Long, RestAPIParams.UpdateGuild) -> Observable<com.discord.api.guild.Guild>? =
         { id, params -> RestAPI.apiOrNull?.updateGuild(id, params) },
     private val disableCommunityRequest: (Long, RestAPIParams.DisableCommunity) ->
-    Observable<com.discord.api.guild.Guild>? = { id, params -> GuildFeatureUpdates.updateCurrent(id,
-        disable = setOf("COMMUNITY", "DISCOVERABLE"), disableCommunity = params,
-        requiredPermission = Permission.ADMINISTRATOR) },
+    Observable<com.discord.api.guild.Guild>? = { id, params -> RestAPI.apiOrNull?.disableCommunity(id, params) },
 ) : AppViewModel<WidgetServerSettingsCommunityOverviewViewModel.ViewState>(ViewState.Uninitialized) {
 
     sealed class StoreState {
@@ -92,7 +89,7 @@ class WidgetServerSettingsCommunityOverviewViewModel(
             handleGuildUpdateError()
             return
         }
-        request.restSubscribeOn(retry = false).ui(this).appSubscribe(
+        request.restSubscribeOn().ui(this).appSubscribe(
             errorClass = WidgetServerSettingsCommunityOverviewViewModel::class.java,
             errorHandler = { handleGuildUpdateError() },
         ) {

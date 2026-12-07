@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="integrations_applications">Bots and Applications</string>
-    <string name="integrations_load_failed">Could not load integrations. Try again.</string>
-    <string name="integration_remove_warning">Remove this integration? Discord may also remove its connected bot, webhooks and integration roles.</string>
-</resources>

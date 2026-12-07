@@ -1,6 +1,5 @@
 package com.discord.api.guild
 import com.google.gson.annotations.SerializedName
-import com.google.gson.annotations.JsonAdapter
 
 import com.discord.api.channel.Channel
 import com.discord.api.embeddedactivities.EmbeddedActivityInGuild
@@ -15,7 +14,6 @@ import com.discord.api.stageinstance.StageInstance
 import com.discord.api.sticker.Sticker
 import com.discord.api.voice.state.VoiceState
 
-@JsonAdapter(GuildPayloadAdapterFactory::class)
 data class Guild(
     val roles: List<GuildRole>?,
     val emojis: List<GuildEmoji>?,
@@ -73,8 +71,6 @@ data class Guild(
     @SerializedName("geo_restricted") val geoRestricted: Boolean = false,
     /** The guild's server tag, when it has one. */
     val profile: GuildTagProfile? = null,
-    val homeHeader: String? = null,
 ) {
     @Transient var version: Long = 0
-    @Transient internal var receivedFields: Set<String>? = null
 }

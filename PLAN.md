@@ -30,19 +30,6 @@ that compatibility. This documentation cleanup does not change the SDK settings.
 
 ## Architecture
 
-### Server management expansion
-
-The active expansion follows the requested native server-management hierarchy,
-capability-aware writes, administrative Onboarding/Guide/AutoMod/template flows
-and channel/role parity. Existing Channels & Roles stays unchanged. The coverage
-map and primary API references are maintained in
-[server-management-parity.md](docs/server-management-parity.md). The implementation pass is complete. Production compilation, 53 focused JVM
-checks and app/plugin API debug compatibility lint pass. Signed release artifact
-verification and publication are in progress.
-BlueStacks testing is excluded by the maintainer.
-A signed public v4.0 release is authorized after verification. Complete desktop
-parity is not yet claimed.
-
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated

@@ -2,13 +2,13 @@ package com.discord.widgets.servers
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
-import com.discord.databinding.WidgetServerSettingsServerTagBinding
 import android.widget.GridLayout
+import android.widget.ImageView
+import android.widget.TextView
 import com.discord.R
 import com.discord.api.guild.GuildFeature
 import com.discord.api.guild.profile.GuildProfile
@@ -19,6 +19,7 @@ import com.discord.app.AppToast
 import com.discord.models.guild.Guild
 import com.discord.nullserializable.NullSerializable
 import com.discord.restapi.RestAPIParams
+import com.discord.utilities.color.ColorCompat
 import com.discord.stores.StoreStream
 import com.discord.utilities.permissions.PermissionUtils
 import com.discord.utilities.rest.RestAPI
@@ -28,10 +29,14 @@ import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
 import com.discord.utilities.view.extensions.getTextOrEmpty
 import com.discord.utilities.view.extensions.setText
+import com.discord.views.CheckedSetting
 import com.discord.views.guildtag.GuildTagBadgeDrawable
 import com.discord.views.guildtag.GuildTagPickerCell
 import com.discord.widgets.settings.SettingsNavigation
 import com.discord.widgets.settings.StatefulViews
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.textfield.TextInputLayout
 import rx.Observable
 
 /**
@@ -39,7 +44,7 @@ import rx.Observable
  * colours.
  *
  * Everything is staged and committed by one `PATCH /guilds/{id}/profile`; turning the tag off is
- * sending a null `tag`, which is why the binding.serverTagEnable switch is not a separate write.
+ * sending a null `tag`, which is why the enable switch is not a separate write.
  *
  * Renaming an existing tag detaches it from every member who had adopted it — the server clears
  * their identity so an established tag cannot be swapped out from under them — so the warning below
@@ -57,46 +62,42 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
         STATE_ID_ENABLED,
         STATE_ID_BADGE,
         STATE_ID_COLOR_PRIMARY,
-        STATE_ID_COLOR_ACCENT,
     )
 
-
-    private var bound: WidgetServerSettingsServerTagBinding? = null
-    private val binding get() = requireNotNull(bound)
-    private var currentModel: Model? = null
-    private var expanded = false
-    private var busy = false
-    private var accountId = 0L
-    private var modelSubscription: rx.Subscription? = null
+    private lateinit var enable: CheckedSetting
+    private lateinit var customize: View
+    private lateinit var nameInput: TextInputLayout
+    private lateinit var renameWarning: TextView
+    private lateinit var badgeGrid: GridLayout
+    private lateinit var colorGrid: GridLayout
+    private lateinit var previewBadge: ImageView
+    private lateinit var previewLabel: TextView
+    private lateinit var save: FloatingActionButton
 
     private var serverProfile: GuildProfile? = null
     private var badges: List<GuildTagBadge> = emptyList()
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        bound = WidgetServerSettingsServerTagBinding.bind(view)
-        retainInstance = true
-        if (accountId == 0L) accountId = StoreStream.getUsers().getMe().id
-        badges = emptyList()
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.guild_settings_tag)
+        enable = view.findViewById(R.id.server_tag_enable)
+        customize = view.findViewById(R.id.server_tag_customize)
+        nameInput = view.findViewById(R.id.server_tag_name)
+        renameWarning = view.findViewById(R.id.server_tag_rename_warning)
+        badgeGrid = view.findViewById(R.id.server_tag_badges)
+        colorGrid = view.findViewById(R.id.server_tag_colors)
+        previewBadge = view.findViewById(R.id.server_tag_preview_badge)
+        previewLabel = view.findViewById(R.id.server_tag_preview_label)
+        save = view.findViewById(R.id.server_tag_save)
 
-        binding.serverTagSave.hide()
+        save.hide()
         state.setupUnsavedChangesConfirmation(this)
-        state.setupTextWatcherWithSaveAction(this, binding.serverTagSave, binding.serverTagName)
-        binding.serverTagName.editText?.doAfterTextChanged { render() }
-        binding.serverTagReset.setOnClickListener { state.clear(true); currentModel?.let(::configureUI) }
-        binding.serverTagShowAll.setOnClickListener {
-            expanded = !expanded
-            currentModel?.let { buildBadgeGrid(it.guild.features) }
-            render()
-        }
-        binding.serverTagUnlock.setOnClickListener { com.discord.widgets.servers.guildboost.WidgetGuildBoost.create(it.context, guildId) }
-        binding.serverTagReload.setOnClickListener { loadModel() }
+        state.setupTextWatcherWithSaveAction(this, save, nameInput)
         buildColorGrid(GuildTagBadge.DEFAULT)
         parentFragmentManager.setFragmentResultListener(
             RoleColorPickerDialog.REQUEST_KEY,
-            viewLifecycleOwner,
+            this,
         ) { _, result ->
             state.put(STATE_ID_COLOR_PRIMARY, result.getInt(RoleColorPickerDialog.RESULT_COLOR))
             if (result.containsKey(RoleColorPickerDialog.RESULT_ACCENT_COLOR)) {
@@ -111,38 +112,32 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
 
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
-        loadModel()
-    }
-
-    private fun loadModel() {
-        modelSubscription?.unsubscribe()
         observeModel(guildId).ui(this).appSubscribe(
             WidgetServerSettingsServerTag::class.java,
             context,
-            subscriptionHandler = { modelSubscription = it },
             onNext = ::configureUI,
         )
     }
 
     private fun configureUI(model: Model?) {
-        if (model == null || StoreStream.getUsers().getMe().id != accountId) {
+        if (model == null) {
             appActivity?.onBackPressed()
             return
         }
-        currentModel = model
         setActionBarSubtitle(model.guild.name)
         serverProfile = model.profile
         buildBadgeGrid(model.guild.features)
-        val name = state.get(binding.serverTagName.id, model.profile?.tag.orEmpty())
-        if (binding.serverTagName.getTextOrEmpty() != name) binding.serverTagName.setText(name)
-        binding.serverTagEnable.setChecked(isEnabled(model), false)
-        binding.serverTagEnable.setContainerClickListener {
-            binding.serverTagEnable.toggle()
-            state.put(STATE_ID_ENABLED, binding.serverTagEnable.isChecked())
+        if (nameInput.getTextOrEmpty().isEmpty()) {
+            nameInput.setText(state.get(nameInput.id, model.profile?.tag.orEmpty()))
+        }
+        enable.setChecked(isEnabled(model), false)
+        enable.setContainerClickListener {
+            enable.toggle()
+            state.put(STATE_ID_ENABLED, enable.isChecked())
             render()
         }
         render()
-        binding.serverTagSave.setOnClickListener { saveTag(model) }
+        save.setOnClickListener { saveTag(model) }
     }
 
     private fun isEnabled(model: Model) =
@@ -154,14 +149,11 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
      */
     private fun buildBadgeGrid(features: Set<GuildFeature>) {
         val unlocked = GuildTagBadge.unlockedFor(features)
-        val displayed = if (expanded) unlocked else unlocked.take(10)
-        binding.serverTagShowAll.isVisible = unlocked.size > 10
-        binding.serverTagShowAll.setText(if (expanded) R.string.server_tag_show_less else R.string.server_tag_show_all)
-        if (displayed == badges) return
-        badges = displayed
-        binding.serverTagBadges.removeAllViews()
-        displayed.forEach { badge ->
-            binding.serverTagBadges.addView(
+        if (unlocked == badges) return
+        badges = unlocked
+        badgeGrid.removeAllViews()
+        unlocked.forEach { badge ->
+            badgeGrid.addView(
                 pickerCell(badge.name) {
                     state.put(STATE_ID_BADGE, badge.apiValue)
                     render()
@@ -175,9 +167,9 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
      * swatches, because a palette only means anything through the art it tints.
      */
     private fun buildColorGrid(badge: GuildTagBadge) {
-        binding.serverTagColors.removeAllViews()
+        colorGrid.removeAllViews()
         PALETTE.forEach { palette ->
-            binding.serverTagColors.addView(
+            colorGrid.addView(
                 pickerCell(paletteLabel(palette)) {
                     state.put(STATE_ID_COLOR_PRIMARY, palette.primary)
                     state.put(STATE_ID_COLOR_ACCENT, palette.accent)
@@ -185,14 +177,14 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
                 },
             )
         }
-        binding.serverTagColors.addView(
+        colorGrid.addView(
             pickerCell(getString(R.string.guild_settings_tag_default_color_label)) {
                 state.put(STATE_ID_COLOR_PRIMARY, NO_COLOR)
                 state.put(STATE_ID_COLOR_ACCENT, NO_COLOR)
                 render()
             },
         )
-        binding.serverTagColors.addView(
+        colorGrid.addView(
             pickerCell(getString(R.string.custom_color)) { openCustomColorPicker() },
         )
         renderColorGrid(badge)
@@ -225,12 +217,12 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
 
     private fun renderColorGrid(badge: GuildTagBadge) {
         PALETTE.forEachIndexed { index, palette ->
-            cell(binding.serverTagColors, index).setArtwork(
+            cell(colorGrid, index).setArtwork(
                 GuildTagBadgeDrawable(badge, palette.primary or OPAQUE, palette.accent or OPAQUE),
             )
         }
-        cell(binding.serverTagColors, PALETTE.size).setArtwork(GuildTagBadgeDrawable(badge))
-        cell(binding.serverTagColors, PALETTE.size + 1)
+        cell(colorGrid, PALETTE.size).setArtwork(GuildTagBadgeDrawable(badge))
+        cell(colorGrid, PALETTE.size + 1)
             .setArtwork(requireContext().getDrawable(R.drawable.ic_eyedropper_24dp))
     }
 
@@ -247,10 +239,9 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
         state.get(STATE_ID_COLOR_ACCENT, parseColor(serverProfile?.badgeColorSecondary))
 
     private fun render() {
-        if (bound == null) return
         val profile = serverProfile
         val enabled = state.get(STATE_ID_ENABLED, profile?.tag?.isNotEmpty() == true)
-        binding.serverTagCustomize.visibility = if (enabled) View.VISIBLE else View.GONE
+        customize.visibility = if (enabled) View.VISIBLE else View.GONE
 
         // A legacy or since-revoked badge has no swatch to highlight, and saving keeps whatever the
         // guild already has, so nothing is selected until the user picks one.
@@ -259,19 +250,19 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
         val shown = badge ?: GuildTagBadge.DEFAULT
         val primary = currentPrimary()
         val accent = currentAccent()
-        val tag = binding.serverTagName.getTextOrEmpty().trim()
+        val tag = nameInput.getTextOrEmpty().trim()
 
         // The badge picker always shows default colours; the colour picker is what previews tints.
         badges.forEachIndexed { index, entry ->
-            cell(binding.serverTagBadges, index).setArtwork(GuildTagBadgeDrawable(entry))
+            cell(badgeGrid, index).setArtwork(GuildTagBadgeDrawable(entry))
         }
-        renderSelection(binding.serverTagBadges, badges.indexOf(badge))
+        renderSelection(badgeGrid, badges.indexOf(badge))
 
         renderColorGrid(shown)
-        renderSelection(binding.serverTagColors, selectedColorIndex(primary, accent, shown))
+        renderSelection(colorGrid, selectedColorIndex(primary, accent, shown))
 
-        binding.serverTagPreviewLabel.text = tag
-        binding.serverTagPreviewBadge.setImageDrawable(
+        previewLabel.text = tag
+        previewBadge.setImageDrawable(
             GuildTagBadgeDrawable(
                 shown,
                 primary.takeIf { it != NO_COLOR }?.or(OPAQUE),
@@ -280,27 +271,10 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
         )
 
         val original = profile?.tag.orEmpty()
-        binding.serverTagRenameWarning.visibility =
+        renameWarning.visibility =
             if (original.isNotEmpty() && tag != original) View.VISIBLE else View.GONE
 
-        state.configureSaveActionView(binding.serverTagSave)
-        val eligible = currentModel?.guild?.hasFeature(GuildFeature.GUILD_TAGS) == true
-        binding.serverTagUnlock.isVisible = !eligible
-        binding.serverTagReload.isVisible = currentModel != null && serverProfile == null
-        fun View.enableTree(value: Boolean) {
-            isEnabled = value
-            if (this is ViewGroup) for (index in 0 until childCount) getChildAt(index).enableTree(value)
-        }
-        val guild = currentModel?.guild
-        val me = StoreStream.getUsers().getMe()
-        val editable = eligible && serverProfile != null && !busy && guild != null &&
-            PermissionUtils.canAndIsElevated(Permission.MANAGE_GUILD,
-                StoreStream.getPermissions().getGuildPermissions()[guildId], me.mfaEnabled, guild.mfaLevel)
-        binding.serverTagEnable.enableTree(editable)
-        binding.serverTagCustomize.enableTree(editable)
-        binding.serverTagSave.isEnabled = editable
-        binding.serverTagReset.isEnabled = editable
-        if (!eligible || serverProfile == null) binding.serverTagSave.hide()
+        state.configureSaveActionView(save)
     }
 
     /** The default cell when nothing is set, a preset when both halves match it, else custom. */
@@ -319,35 +293,28 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
     }
 
     private fun saveTag(model: Model) {
-        val guild = StoreStream.getGuilds().getGuild(guildId) ?: return
-        val me = StoreStream.getUsers().getMe()
-        if (busy || me.id != accountId || serverProfile == null || !guild.hasFeature(GuildFeature.GUILD_TAGS) ||
-            !PermissionUtils.canAndIsElevated(Permission.MANAGE_GUILD, StoreStream.getPermissions().getGuildPermissions()[guildId], me.mfaEnabled, guild.mfaLevel)) return
         val enabled = isEnabled(model)
-        val tag = binding.serverTagName.getTextOrEmpty().trim()
-        if (enabled && tag.length !in MIN_TAG_LENGTH..4) {
-            binding.serverTagName.error = getString(R.string.guild_settings_tag_name_label)
+        val tag = nameInput.getTextOrEmpty().trim()
+        if (enabled && tag.length < MIN_TAG_LENGTH) {
+            nameInput.error = getString(R.string.guild_settings_tag_name_label)
             return
         }
         val body = if (!enabled) {
             RestAPIParams.UpdateGuildProfile(tag = NullSerializable.Null())
         } else {
             RestAPIParams.UpdateGuildProfile(
-                tag = if (state.hasChanged(binding.serverTagName.id) || state.hasChanged(STATE_ID_ENABLED)) NullSerializable.Value(tag) else null,
-                badge = state.getIfChanged(STATE_ID_BADGE),
-                badgeColorPrimary = if (state.hasChanged(STATE_ID_COLOR_PRIMARY)) nullableHex(currentPrimary()) else null,
-                badgeColorSecondary = if (state.hasChanged(STATE_ID_COLOR_ACCENT)) nullableHex(currentAccent()) else null,
+                tag = NullSerializable.Value(tag),
+                badge = state.get(STATE_ID_BADGE, model.profile?.badge ?: GuildTagBadge.DEFAULT.apiValue),
+                badgeColorPrimary = nullableHex(currentPrimary()),
+                badgeColorSecondary = nullableHex(currentAccent()),
             )
         }
-        busy = true
-        render()
         RestAPI.api.updateGuildProfile(model.guild.id, body)
-            .restSubscribeOn(retry = false)
+            .restSubscribeOn()
             .ui(this)
             .appSubscribe(
                 errorClass = WidgetServerSettingsServerTag::class.java,
                 context = null,
-                onTerminated = { busy = false; if (bound != null) render() },
                 errorHandler = { error ->
                     if (error.statusCode == RATE_LIMITED) {
                         AppToast.show(this, R.string.guild_settings_tag_rate_limited_error)
@@ -357,24 +324,13 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
                 },
             ) { updated ->
                 serverProfile = updated
-                currentModel = Model(model.guild, updated)
                 state.clear(clearDefaults = true)
                 hideKeyboard()
                 AppToast.show(this, R.string.server_settings_updated)
-                loadModel()
             }
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
-
-    override fun onPause() { busy = false; super.onPause() }
-    override fun onDestroyView() {
-        modelSubscription?.unsubscribe()
-        modelSubscription = null
-        busy = false
-        bound = null
-        super.onDestroyView()
-    }
 
     data class Model(val guild: Guild, val profile: GuildProfile?)
 
@@ -433,6 +389,7 @@ class WidgetServerSettingsServerTag : AppFragment(R.layout.widget_server_setting
                 ?: Observable.just(null),
         ) { guild, permissions, me, profile ->
             val allowed = guild != null &&
+                guild.hasFeature(GuildFeature.GUILD_TAGS) &&
                 (guild.isOwner(me.id) || PermissionUtils.can(Permission.MANAGE_GUILD, permissions))
             if (allowed) Model(guild!!, profile) else null
         }.computationLatest().distinctUntilChanged()

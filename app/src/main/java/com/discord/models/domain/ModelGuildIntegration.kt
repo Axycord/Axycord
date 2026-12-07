@@ -17,9 +17,6 @@ data class ModelGuildIntegration(
     val account: IntegrationAccount?,
     val syncedAt: String?,
     val subscriberCount: Int,
-    val application: com.discord.api.application.Application? = null,
-    val scopes: List<String>? = null,
-    val revoked: Boolean? = null,
 ) {
     /** The provider's own account identity; [id] is a provider handle, not a Discord snowflake. */
     data class IntegrationAccount(val id: String, val name: String)

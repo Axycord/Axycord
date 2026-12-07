@@ -59,7 +59,6 @@ data class Guild(
     val officialMessageColor: Int? = null,
     /** The guild's server tag, when it has one. */
     val profile: GuildTagProfile? = null,
-    val homeHeader: String? = null,
 ) {
     val shortName: String = toShortName(name)
 
@@ -114,59 +113,51 @@ data class Guild(
  * one for a guild the user has not joined.
  */
 fun Guild.merge(api: ApiGuild): Guild {
-    fun <T> field(name: String, current: T, incoming: T): T =
-        if (api.receivedFields?.contains(name) == false) current else incoming
-    fun <T> nullable(name: String, current: T?, incoming: T?): T? = when (api.receivedFields?.contains(name)) {
-        true -> incoming
-        false -> current
-        null -> incoming ?: current
-    }
     // Gson bypasses Kotlin constructors; omitted fields in partial guild payloads are JVM null.
     val incomingName: String? = api.name
     val incomingFeatures: List<GuildFeature>? = api.features
     val incomingNsfwLevel: GuildNsfwLevel? = api.nsfwLevel
     return Guild(
         roles = emptyList(),
-        emojis = api.emojis ?: emojis,
-        stickers = api.stickers ?: stickers,
+        emojis = api.emojis.orEmpty(),
+        stickers = api.stickers.orEmpty(),
         name = incomingName?.takeIf(String::isNotEmpty) ?: name,
-        description = nullable("description", description, api.description),
+        description = api.description ?: description,
         defaultMessageNotifications = api.defaultMessageNotifications ?: defaultMessageNotifications,
         id = api.id.takeUnless { it == 0L } ?: id,
-        region = nullable("region", region, api.region),
+        region = api.region ?: region,
         ownerId = api.ownerId.takeUnless { it == 0L } ?: ownerId,
-        icon = nullable("icon", icon, api.icon),
+        icon = api.icon ?: icon,
         verificationLevel = api.verificationLevel ?: verificationLevel,
         explicitContentFilter = api.explicitContentFilter ?: explicitContentFilter,
-        unavailable = field("unavailable", unavailable, api.unavailable),
-        mfaLevel = field("mfa_level", mfaLevel, api.mfaLevel),
+        unavailable = api.unavailable,
+        mfaLevel = api.mfaLevel,
         afkTimeout = api.afkTimeout.takeUnless { it == 0 } ?: afkTimeout,
-        afkChannelId = if (api.receivedFields == null) api.afkChannelId else nullable("afk_channel_id", afkChannelId, api.afkChannelId),
-        systemChannelId = if (api.receivedFields == null) api.systemChannelId else nullable("system_channel_id", systemChannelId, api.systemChannelId),
-        features = incomingFeatures?.filterNotNull()?.toSet() ?: features,
-        memberCount = field("member_count", memberCount, api.memberCount),
-        banner = if (api.receivedFields == null) api.banner else nullable("banner", banner, api.banner),
-        splash = nullable("splash", splash, api.splash),
-        premiumTier = field("premium_tier", premiumTier, api.premiumTier),
-        premiumSubscriptionCount = field("premium_subscription_count", premiumSubscriptionCount, api.premiumSubscriptionCount),
-        systemChannelFlags = field("system_channel_flags", systemChannelFlags, api.systemChannelFlags),
+        afkChannelId = api.afkChannelId,
+        systemChannelId = api.systemChannelId,
+        features = incomingFeatures?.toSet() ?: features,
+        memberCount = api.memberCount,
+        banner = api.banner,
+        splash = api.splash ?: splash,
+        premiumTier = api.premiumTier,
+        premiumSubscriptionCount = api.premiumSubscriptionCount,
+        systemChannelFlags = api.systemChannelFlags,
         joinedAt = api.joinedAt ?: joinedAt,
-        rulesChannelId = nullable("rules_channel_id", rulesChannelId, api.rulesChannelId),
-        publicUpdatesChannelId = nullable("public_updates_channel_id", publicUpdatesChannelId, api.publicUpdatesChannelId),
+        rulesChannelId = api.rulesChannelId ?: rulesChannelId,
+        publicUpdatesChannelId = api.publicUpdatesChannelId ?: publicUpdatesChannelId,
         preferredLocale = api.preferredLocale ?: preferredLocale,
-        welcomeScreen = nullable("welcome_screen", welcomeScreen, api.welcomeScreen),
-        profile = nullable("profile", profile, api.profile),
-        homeHeader = nullable("home_header", homeHeader, api.homeHeader),
+        welcomeScreen = api.welcomeScreen ?: welcomeScreen,
+        profile = api.profile ?: profile,
         maxVideoChannelUsers = api.maxVideoChannelUsers ?: maxVideoChannelUsers,
-        vanityUrlCode = nullable("vanity_url_code", vanityUrlCode, api.vanityUrlCode),
+        vanityUrlCode = api.vanityUrlCode ?: vanityUrlCode,
         approximatePresenceCount = api.approximatePresenceCount.takeUnless { it == 0 } ?: approximatePresenceCount,
-        nsfw = field("nsfw", nsfw, api.nsfw),
-        hubType = if (api.receivedFields == null) api.hubType else nullable("hub_type", hubType, api.hubType),
-        safetyAlertsChannelId = if (api.receivedFields == null) api.safetyAlertsChannelId else nullable("safety_alerts_channel_id", safetyAlertsChannelId, api.safetyAlertsChannelId),
-        premiumProgressBarEnabled = field("premium_progress_bar_enabled", premiumProgressBarEnabled, api.premiumProgressBarEnabled),
+        nsfw = api.nsfw,
+        hubType = api.hubType,
+        safetyAlertsChannelId = api.safetyAlertsChannelId,
+        premiumProgressBarEnabled = api.premiumProgressBarEnabled,
         nsfwLevel = incomingNsfwLevel ?: nsfwLevel,
-        ownerConfiguredContentLevel = if (api.receivedFields == null) api.ownerConfiguredContentLevel else nullable("owner_configured_content_level", ownerConfiguredContentLevel, api.ownerConfiguredContentLevel),
-        incidentsData = nullable("incidents_data", incidentsData, api.incidentsData),
-        officialMessageColor = nullable("official_message_color", officialMessageColor, api.officialMessageColor),
+        ownerConfiguredContentLevel = api.ownerConfiguredContentLevel,
+        incidentsData = api.incidentsData ?: incidentsData,
+        officialMessageColor = api.officialMessageColor ?: officialMessageColor,
     )
 }

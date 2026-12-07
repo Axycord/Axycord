@@ -270,7 +270,7 @@ class StoreStream private constructor(
     private val bans = StoreBans(dispatcher, observationDeck)
     private val channelFollowerStats = StoreChannelFollowerStats(dispatcher, observationDeck, clock)
     /** Deliberately NOT a `StoreV2` — the reference implements it as a plain subject store. */
-    private val guildIntegrations = StoreGuildIntegrations(dispatcher).also { it.bindCurrentAccount { users.getMe().id } }
+    private val guildIntegrations = StoreGuildIntegrations(dispatcher)
     private val guildJoinRequests = StoreGuildJoinRequest(
         users,
         guilds,
@@ -293,7 +293,7 @@ class StoreStream private constructor(
             GuildRoleSubscriptionsFeatureFlag.INSTANCE.isGuildEligibleForGuildRoleSubscriptionTrials(it)
         },
     )
-    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck).also { it.bindCurrentAccount { users.getMe().id } }
+    private val guildBoost = StoreGuildBoost(dispatcher, observationDeck)
     private val guildScheduledEvents = StoreGuildScheduledEvents(
         dispatcher, permissions, users, guilds, clock, observationDeck,
     )
@@ -529,7 +529,6 @@ class StoreStream private constructor(
     )
     private val guildProfiles = StoreGuildProfiles(dispatcher, observationDeck)
     private val guildWelcomeScreens = StoreGuildWelcomeScreens(dispatcher, observationDeck)
-    private val guildGuide = StoreGuildGuide(dispatcher, observationDeck, users)
     private val userNotes = StoreUserNotes(
         dispatcher,
         observationDeck,
@@ -1126,7 +1125,6 @@ class StoreStream private constructor(
         userProfiles,
         guildProfiles,
         guildWelcomeScreens,
-        guildGuide,
         userNotes,
         friendSuggestions,
         userAffinities,
@@ -1398,7 +1396,6 @@ class StoreStream private constructor(
         guildProfiles.bindApi(api)
         channelFollowerStats.bindApi(api)
         guildWelcomeScreens.bindApi(api)
-        guildGuide.bindApi(api)
         lurking.bindApi(api)
         userSettingsSystem.init(context)
         messageSendCoordinator = MessageSendCoordinator(api, contentResolver = context.contentResolver)
@@ -2714,7 +2711,6 @@ class StoreStream private constructor(
         mentions.handleMessageCreateOrUpdate(message)
         users.handleMessageCreateOrUpdate(domain)
         usersTyping.handleMessageCreate(domain.channelId, domain.author?.id)
-        guildGuide.handleMessageCreated(domain.channelId, domain.author?.id)
         applicationInteractions.handleMessageCreate(message)
         messages.handleMessageCreate(
             if (PluginUiRegistry.hasMessageInterceptors(PluginMessageInterceptionType.RECEIVE)) {
@@ -3211,7 +3207,6 @@ class StoreStream private constructor(
     @StoreThread
     private fun handleChannelSelected(selected: StoreChannelsSelected.ResolvedSelectedChannel) {
         val channelId = selected.id
-        guildGuide.handleChannelSelected(channelId)
         channelConversions.handleChannelSelected(channelId)
         mentions.handleChannelSelected(channelId)
         messages.handleChannelSelected(channelId)
@@ -3948,7 +3943,6 @@ class StoreStream private constructor(
         channelMembers.handleGuildRemove(guild.id)
         guildSubscriptions.handleGuildRemove(guild.id)
         guildMemberCounts.handleGuildDelete(guild.id)
-        guildGuide.handleGuildRemove(guild.id)
         bans.handleGuildRemove(guild.id)
         guildJoinRequests.handleGuildRemove(guild.id)
         guildScheduledEvents.handleGuildRemove(guild.id)
@@ -4279,7 +4273,6 @@ class StoreStream private constructor(
         @JvmStatic fun getUserProfiles() = requireInstance().userProfiles
         @JvmStatic fun getGuildProfiles() = requireInstance().guildProfiles
         @JvmStatic fun getGuildWelcomeScreens() = requireInstance().guildWelcomeScreens
-        @JvmStatic fun getGuildGuide() = requireInstance().guildGuide
         @JvmStatic fun getLurking() = requireInstance().lurking
         @JvmStatic fun getUserNotes() = requireInstance().userNotes
         @JvmStatic fun getFriendSuggestions() = requireInstance().friendSuggestions

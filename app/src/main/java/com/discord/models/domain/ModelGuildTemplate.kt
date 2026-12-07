@@ -3,7 +3,7 @@ package com.discord.models.domain
 import com.discord.api.guild.Guild
 import com.discord.api.user.User
 
-data class ModelGuildTemplate @JvmOverloads constructor(
+data class ModelGuildTemplate(
     val creatorId: Long,
     val creator: User?,
     val sourceGuildId: Long,
@@ -14,5 +14,4 @@ data class ModelGuildTemplate @JvmOverloads constructor(
     val code: String,
     val name: String,
     val description: String,
-    val isDirty: Boolean? = null,
 )

@@ -19,7 +19,6 @@ import com.discord.stores.StorePermissions
 import com.discord.stores.StoreStream
 import com.discord.stores.StoreUser
 import com.discord.utilities.permissions.PermissionUtils
-import com.discord.utilities.guilds.GuildFeatureUpdates
 import com.discord.utilities.rest.RestAPI
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.computationLatest
@@ -40,8 +39,7 @@ class WidgetServerSettingsEnableCommunityViewModel(
     val guildId: Long,
     storeStateObservable: Observable<StoreState> = observeStoreState(guildId),
     private val updateGuild: (Long, RestAPIParams.UpdateGuild) -> Observable<com.discord.api.guild.Guild>? =
-        { id, params -> GuildFeatureUpdates.updateCurrent(id, enable = setOf("COMMUNITY"),
-            settings = params, requiredPermission = Permission.ADMINISTRATOR) },
+        { id, params -> RestAPI.apiOrNull?.updateGuild(id, params) },
     private val updateRole: (Long, Long, RestAPIParams.Role) -> Observable<Void?>? =
         { id, roleId, params -> RestAPI.apiOrNull?.updateRole(id, roleId, params) },
 ) : AppViewModel<WidgetServerSettingsEnableCommunityViewModel.ViewState>(ViewState.Uninitialized) {
@@ -123,7 +121,7 @@ class WidgetServerSettingsEnableCommunityViewModel(
         updateViewState(loaded.copy(isLoading = true))
         val request = updateGuild(guildId, updatedGuildParams(config))
         if (request == null) return handleGuildUpdateError()
-        request.restSubscribeOn(retry = false).ui(this).appSubscribe(
+        request.restSubscribeOn().ui(this).appSubscribe(
             errorClass = WidgetServerSettingsEnableCommunityViewModel::class.java,
             errorHandler = { handleGuildUpdateError() },
         ) { guild ->

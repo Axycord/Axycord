@@ -833,8 +833,8 @@ object RestAPIParams {
      * Guild tag settings. [tag] is nullable because clearing it is how the tag is turned off, and
      * the badge fields are nullable because "default colours" is expressed as an explicit null.
      */
-    class UpdateGuildProfile @JvmOverloads constructor(
-        val tag: NullSerializable<String>? = null,
+    class UpdateGuildProfile(
+        val tag: NullSerializable<String>,
         val badge: Int? = null,
         val badgeColorPrimary: NullSerializable<String>? = null,
         val badgeColorSecondary: NullSerializable<String>? = null,
@@ -944,7 +944,7 @@ object RestAPIParams {
         val defaultAutoArchiveDuration: Int?,
         /** Private threads only. */
         val invitable: Boolean? = null,
-        var flags: Long? = null,
+        val flags: Long? = null,
         /** Thread-only channels: what members see before overriding it for themselves. */
         val defaultForumLayout: Int? = null,
         val defaultSortOrder: Int? = null,

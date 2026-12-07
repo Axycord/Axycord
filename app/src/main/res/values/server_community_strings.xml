@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="server_community_safety_channel">Safety Alerts Channel</string>
-    <string name="server_community_safety_help">Discord sends server safety alerts here. Choose an existing text channel or disable the destination.</string>
-    <string name="server_community_overview">Community Overview</string>
-</resources>

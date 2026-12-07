@@ -34,21 +34,11 @@ class StoreBans(
     private val bannedUsers = HashMap<Long, HashMap<Long, ModelBan>>()
 
     /** Guilds with a page request in flight, so scrolling cannot stack duplicate requests. */
-    private val fetching = HashMap<Long, Long>()
-    private var nextRequest = 0L
-    private val pageCursors = HashMap<Long, Long>()
+    private val fetching = HashSet<Long>()
 
     /** Guilds whose last page came back short; there is nothing further to ask for. */
     private val exhausted = HashSet<Long>()
     private var bannedUsersSnapshot: Map<Long, Map<Long, ModelBan>> = emptyMap()
-    private var exhaustedSnapshot: Set<Long> = emptySet()
-
-    /** A loaded page is not a total. Search hits never advance the page cursor. */
-    fun getTotalCount(guildId: Long): Int? =
-        bannedUsersSnapshot[guildId]?.size?.takeIf { guildId in exhaustedSnapshot }
-
-    fun observeTotalCount(guildId: Long): Observable<Int?> =
-        observationDeck.connectRx(this) { getTotalCount(guildId) }.distinctUntilChanged()
 
     /** `null` until the guild's ban list has been fetched at least once. */
     fun getBans(guildId: Long): Map<Long, ModelBan>? = bannedUsersSnapshot[guildId]
@@ -69,34 +59,23 @@ class StoreBans(
      * thousands of rows the user has not asked to see. The endpoint returns ascending by user id,
      * so the cursor is simply the highest id held so far, and a short page means there is no more.
      */
-    fun loadMoreBans(guildId: Long) = dispatcher.schedule {
-        if (guildId in fetching || guildId in exhausted) return@schedule
-        val api = restApi() ?: return@schedule
-        val after = pageCursors[guildId]
-        val request = ++nextRequest
-        fetching[guildId] = request
+    fun loadMoreBans(guildId: Long) {
+        if (guildId in fetching || guildId in exhausted) return
+        val api = restApi() ?: return
+        val after = bannedUsersSnapshot[guildId]?.keys?.maxOrNull()
+        fetching.add(guildId)
         api.getBans(guildId, after = after)
             .restSubscribeOn(false)
             .appSubscribe(
                 StoreBans::class.java,
-                errorHandler = { dispatcher.schedule {
-                    if (fetching[guildId] == request) fetching.remove(guildId)
-                } },
+                errorHandler = { fetching.remove(guildId) },
             ) { bans ->
                 dispatcher.schedule {
-                    if (fetching[guildId] != request) return@schedule
                     fetching.remove(guildId)
-                    handleBanPageLoaded(guildId, bans)
+                    if (bans.size < RestAPIInterface.BANS_PAGE_SIZE) exhausted.add(guildId)
+                    handleBansLoaded(guildId, bans)
                 }
             }
-    }
-
-    @StoreThread
-    internal fun handleBanPageLoaded(guildId: Long, bans: List<ModelBan>) {
-        bans.maxOfOrNull { it.user.id }?.let { pageCursors[guildId] = it }
-        if (bans.size < RestAPIInterface.BANS_PAGE_SIZE) exhausted.add(guildId)
-        handleBansLoaded(guildId, bans)
-        markChanged()
     }
 
     /**
@@ -149,7 +128,6 @@ class StoreBans(
     fun handleGuildRemove(guildId: Long) {
         fetching.remove(guildId)
         exhausted.remove(guildId)
-        pageCursors.remove(guildId)
         if (bannedUsers.remove(guildId) != null) markChanged()
     }
 
@@ -158,14 +136,12 @@ class StoreBans(
         bannedUsers.clear()
         fetching.clear()
         exhausted.clear()
-        pageCursors.clear()
         markChanged()
     }
 
     @StoreThread
     override fun snapshotData() {
         bannedUsersSnapshot = bannedUsers.mapValues { (_, bans) -> HashMap(bans) }
-        exhaustedSnapshot = exhausted.toSet()
     }
 
     private companion object {
