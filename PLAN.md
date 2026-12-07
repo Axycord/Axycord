@@ -54,7 +54,7 @@ implementation is retained rather than replaced. Compilation, resource linking,
 compatibility lint pass. The protected Channels & Roles blob remains
 `818a7bfc8fa3d66dba26a44ee99d0e4f53ba4831`; native libraries, Firebase
 configuration and plugin API contracts are unchanged. Clean signed release
-artifact verification/publication are in progress.
+artifacts and public updater delivery are verified; see Release 4.0 below.
 
 Adaptive picker grids replace fixed tile widths and update recovered XML classes,
 column dimensions and GIF wrap-content measurements because the pane resize
@@ -608,6 +608,29 @@ version code `217852506`, with the same signing identity as v1.0. All five APKs
 were verified for Firebase resources, notification components, package/version,
 embedded source revision and v1/v2 signatures. The release includes its updater
 manifest and checksums and is marked latest stable.
+
+### Release 4.0
+
+[Public release v4.0](https://github.com/Axycord/Axycord/releases/tag/v4.0), dated
+7 December 2026, publishes source `892a09d039c854091d0abbb5349a1dff80ca2aa7`, version name `4.0`
+and version code `218781055`. The canceled server-management
+batch was reverted while preserving Switch Accounts blue. The approved recent
+ports and 16 selected older improvements are recorded in the upstream inventory;
+the existing Overview save fix is retained. Release notes also cover the earlier
+client fixes preserved before the rollback boundary.
+
+All 148 focused app JVM checks, four Plugin API ABI tests, app/SDK debug and
+release compatibility lint, and the clean signed release build pass. All five
+APKs pass v1/v2 signature, package/version/source/build-label, Firebase/service,
+ZIP alignment and native ABI byte checks. Canceled expansion class descriptors
+are absent. The universal APK is `169720949` bytes with SHA-256
+`85903a9327731eff9b54e3e8857d218e0f4227bdd5a04cef8654c1bc709657a7`. The source tag, seven GitHub asset digests, public
+manifest/checksum downloads and latest-stable selection are verified. No
+BlueStacks/device/live-backend tests were performed in this pass.
+The full Windows clean build used in-process Kotlin compilation with an 8 GiB
+Gradle heap and one worker after the default compiler heap was exhausted. A
+pre-existing reified span inference error was resolved with an explicit
+`CharacterStyle` array and generated binding in the boost-price view.
 
 ### Release 3.1
 
