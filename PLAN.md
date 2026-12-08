@@ -64,6 +64,33 @@ existing media/preferences pipeline, and bounds remembered explicit loads to
 jump-button redesign is not imported. All selected concerns have separate commits.
 No BlueStacks testing is authorized.
 
+### Axycord 4.1
+
+The approved scope adds modern server management, installed-app details and
+app-wide command access controls, synced Favorites, DM search scope/self
+suggestions, correct verification state after reconnect, and silent restoration
+of settings switches. Each concern has its own commit. The notification pipeline,
+Switch Accounts blue, Axycord-only features, native binaries, Firebase setup,
+plugin contracts and the existing Channels & Roles implementation are retained.
+Disable Tablet Mode remains excluded. No BlueStacks/device testing is authorized.
+
+Favorites use the existing preloaded-settings proto and writer, with a local
+feature gate and a synced visibility preference. The channel sidebar preserves
+Axycord's search-only DM entry and view-lifecycle guards. Its Favorites header
+uses a weighted title and an adjacent 48dp add button so narrow screens retain
+both actions. Modern/legacy settings use generated bindings and shared sparse
+PATCH semantics; the earlier authenticated Overview transport regressions are
+adapted to the current payload builder.
+
+App integrations expose app-wide role/member/channel overrides, command listings,
+bot role permissions, webhooks and confirmed removal. Per-command overrides and
+command-list search are not implemented. Webhook editing reuses the existing
+screen. Read/save failures surface through the existing transport; reopened views
+reload their data. Favorites keep voice channels after text within a section;
+stage speaker rows are not implemented. The new UI does not establish live
+backend or device parity. Focused checks and clean release verification are in
+progress; publication must wait for successful results.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated

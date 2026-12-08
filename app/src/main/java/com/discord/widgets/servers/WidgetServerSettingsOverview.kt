@@ -533,7 +533,7 @@ class WidgetServerSettingsOverview : AppFragment(R.layout.widget_server_settings
         )
         if (modern) {
             notificationAll.setSubtext(
-                if (viewState.showsNotifyAllWarning) getString(R.string.large_guild_notify_all_messages_members) else null,
+                if (viewState.showsNotifyAllWarning) getString(R.string.large_guild_notify_all_messages_description) else null,
             )
         }
         radios.forEach { (radio, level) ->
