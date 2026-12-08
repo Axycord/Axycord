@@ -3,6 +3,7 @@ package com.discord.widgets.servers
 import com.discord.R
 import com.discord.api.channel.Channel
 import com.discord.api.guild.GuildVerificationLevel
+import com.discord.nullserializable.NullSerializable
 import com.discord.models.guild.Guild
 import com.discord.restapi.RestAPIBuilder
 import com.discord.restapi.RestAPIParams
@@ -72,7 +73,7 @@ class ServerSettingsOverviewWriteTest {
     }
 
     @Test fun `clearing description keeps an explicit empty string`() {
-        assertEquals("""{"description":""}""",write(edited(R.id.overview_description,"Description","   ")).toString())
+        assertEquals("""{"description":""}""",write(edited(R.id.overview_description,"Description","   "), guild.copy(description = "Description")).toString())
     }
 
     @Test fun `only selected new image data is uploaded`() {
@@ -133,8 +134,32 @@ class ServerSettingsOverviewWriteTest {
         memberCount = null, memberIdsPreview = null, member = null,
     )
 
-    private fun write(state: StatefulViews, current: Guild = guild) =
-        send(WidgetServerSettingsOverview.createUpdate(current,state))
+    private fun write(state: StatefulViews, current: Guild = guild): JsonObject {
+        fun <T> nullableChange(id: Int, value: T?): NullSerializable<T>? =
+            if (!state.hasChanged(id)) null else value?.let { NullSerializable.Value(it) } ?: NullSerializable.Null()
+        fun image(id: Int) = nullableChange(id, state.getIfChanged<String>(id)?.takeIf { it.isNotBlank() })
+        val switches = listOf(
+            R.id.system_channel_join to 1, R.id.system_channel_join_replies to 8,
+            R.id.system_channel_boost to 2, R.id.system_channel_guild_reminders to 4,
+            R.id.system_channel_role_subscription_purchase to 16,
+            R.id.system_channel_role_subscription_purchase_replies to 32,
+            R.id.system_channel_voice_hangout to 512,
+        ).mapNotNull { (id, flag) -> state.getIfChanged<Boolean>(id)?.let { flag to it } }.toMap()
+        return send(WidgetServerSettingsOverview.buildUpdate(
+            guild = current,
+            name = state.getIfChanged<String>(R.id.overview_name) ?: current.name,
+            description = state.getIfChanged<String>(R.id.overview_description) ?: current.description.orEmpty(),
+            messagesEnabled = switches,
+            afkChannelId = nullableChange(R.id.afk_channel, state.getIfChanged<Channel>(R.id.afk_channel)?.id),
+            afkTimeout = state.getIfChanged(R.id.afk_timeout_wrap),
+            systemChannelId = nullableChange(R.id.system_channel, state.getIfChanged<Channel>(R.id.system_channel)?.id),
+            defaultMessageNotifications = state.getIfChanged(90001),
+            premiumProgressBarEnabled = state.getIfChanged(R.id.premium_progress_bar),
+            icon = image(R.id.server_settings_overview_icon),
+            splash = image(R.id.upload_splash),
+            banner = image(R.id.upload_banner),
+        ))
+    }
 
     private fun send(params: RestAPIParams.UpdateGuild): JsonObject {
         RestAPI.install(RestAPIBuilder(server.url("/api/").toString(),CookieJar.NO_COOKIES),listOf(okhttp3.Interceptor { chain ->
