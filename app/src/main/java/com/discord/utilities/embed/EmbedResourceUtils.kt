@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import com.discord.R
+import com.discord.panels.OverlappingPanelsLayout
 import com.discord.api.message.attachment.MessageAttachment
 import com.discord.utilities.images.MediaProxyUrl
 import com.discord.api.message.attachment.MessageAttachmentType
@@ -183,12 +184,27 @@ object EmbedResourceUtils {
      * tablet or a wide window does not blow media up to the whole width. A portrait phone is
      * narrower than that and is unaffected.
      */
+    // Width reported by the live chat list; zero before its first layout.
+    internal var chatListWidthPx = 0
+
     fun computeMaximumImageWidthPx(context: Context): Int {
         val resources = context.resources
         val gutters = resources.getDimensionPixelSize(R.dimen.uikit_guideline_chat) +
             resources.getDimensionPixelSize(R.dimen.chat_cell_horizontal_spacing_total)
-        val desktopCap = (MAX_MEDIA_WIDTH_DP * resources.displayMetrics.density).toInt()
-        return minOf(MAX_IMAGE_SIZE, resources.displayMetrics.widthPixels - gutters, desktopCap)
+        val density = resources.displayMetrics.density
+        val desktopCap = (MAX_MEDIA_WIDTH_DP * density).toInt()
+        val availableWidth = chatListWidthPx.takeIf { it > 0 } ?: run {
+            val startPanel = if (OverlappingPanelsLayout.isDocked(resources)) {
+                resources.getDimensionPixelSize(R.dimen.nav_panel_width)
+            } else 0
+            val endPanel = if (OverlappingPanelsLayout.isDockedEndPanelShownAtStart(resources)) {
+                resources.getDimensionPixelSize(R.dimen.right_panel_width)
+            } else 0
+            val windowWidth = (resources.configuration.screenWidthDp * density).toInt()
+                .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            windowWidth - startPanel - endPanel
+        }
+        return minOf(MAX_IMAGE_SIZE, availableWidth - gutters, desktopCap).coerceAtLeast(1)
     }
 
     private const val MAX_MEDIA_WIDTH_DP = 550

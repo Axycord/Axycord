@@ -95,7 +95,7 @@ class WidgetChatListAdapterItemEmbed(
     private val embedTinyIconSize = itemView.resources.getDimensionPixelSize(R.dimen.embed_tiny_icon_size)
     private val embedThumbnailMaxSize =
         itemView.resources.getDimensionPixelSize(R.dimen.embed_thumbnail_max_size)
-    private val maxEmbedImageWidth = EmbedResourceUtils.computeMaximumImageWidthPx(itemView.context)
+    private val maxEmbedImageWidth get() = EmbedResourceUtils.computeMaximumImageWidthPx(itemView.context)
 
     /**
      * One detector for the whole row, so rebinding an unchanged embed does not re-issue four image

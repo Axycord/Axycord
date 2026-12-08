@@ -59,7 +59,7 @@ class ChatAttachmentView @JvmOverloads constructor(
     private val voiceMessage: VoiceMessageView = binding.chatListItemAttachmentVoiceMessage
     private val audioPlayer: AudioAttachmentPlayerView = binding.chatListItemAttachmentAudioPlayer
     private val userSettings = StoreStream.getUserSettings()
-    private val maxAttachmentImageWidth = EmbedResourceUtils.computeMaximumImageWidthPx(context)
+    private val maxAttachmentImageWidth get() = EmbedResourceUtils.computeMaximumImageWidthPx(context)
     private var previewCall: Call? = null
     private var previewUrl: String? = null
     private var previewContent: String? = null
