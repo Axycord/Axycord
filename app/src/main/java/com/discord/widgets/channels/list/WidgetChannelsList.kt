@@ -20,6 +20,8 @@ import com.discord.api.channel.isGuildVocalChannel
 import com.discord.widgets.voice.fullscreen.WidgetGuildCallOnboardingSheet
 import com.discord.api.guild.GuildFeature
 import com.discord.app.AppFragment
+import com.discord.databinding.WidgetChannelsListBinding
+import com.discord.stores.Favorites
 import com.discord.models.guild.Guild
 import com.discord.stores.SelectedChannelAnalyticsLocation
 import com.discord.stores.StoreNavigation
@@ -63,7 +65,7 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
     private lateinit var adapter: WidgetChannelsListAdapter
     private var channelListUnreads: WidgetChannelListUnreads? = null
 
-    private var _binding: com.discord.databinding.WidgetChannelsListBinding? = null
+    private var _binding: WidgetChannelsListBinding? = null
     private val binding get() = checkNotNull(_binding)
 
     /** Tracks the collapsing-toolbar state so the header only restyles when it actually flips. */
@@ -82,7 +84,7 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        _binding = com.discord.databinding.WidgetChannelsListBinding.bind(view)
+        _binding = WidgetChannelsListBinding.bind(view)
         binding.widgetChannelsListEmptyFriendsStateView.updateView(ANALYTICS_SOURCE)
 
         adapter = MGRecyclerAdapter.configure(WidgetChannelsListAdapter(binding.channelsList))
@@ -108,6 +110,9 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         binding.channelsListMessageRequests.setOnClickListener { WidgetMessageRequests.show(requireContext()) }
         binding.channelsListPremiumGuildHintButton
             .setOnClickListener { ackPremiumGuildHint() }
+        binding.channelsListFavoritesAdd.setOnClickListener {
+            WidgetFavoritesActions.showAddActions(parentFragmentManager)
+        }
 
         ViewCompat.setAccessibilityHeading(binding.channelsListHeader, true)
         ViewCompat.setAccessibilityHeading(binding.channelsListDirectMessagesTitle, true)
@@ -264,8 +269,10 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
             WidgetGuildCallOnboardingSheet.show(parentFragmentManager, channel.id)
             return
         }
+        // A favorite opens inside the Favorites server, as RN routes it to `CHANNEL(373, id)`.
         ChannelSelector.getInstance().selectChannel(
-            channel,
+            guildId = if (selectedGuildId == Favorites.GUILD_ID) Favorites.GUILD_ID else channel.guildId,
+            channelId = channel.id,
             analyticsLocation = SelectedChannelAnalyticsLocation.CHANNEL_LIST,
         )
         storeNavigation.setNavigationPanelAction(StoreNavigation.PanelAction.UNLOCK_LEFT)
@@ -285,6 +292,10 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
      * from anyone without permission to manage the channel.
      */
     private fun showChannelOptions(channel: Channel) {
+        if (channel.guildId == Favorites.GUILD_ID) {
+            WidgetFavoritesActions.showCategoryActions(parentFragmentManager, channel.id)
+            return
+        }
         when (channel.type) {
             Channel.ANNOUNCEMENT_THREAD, Channel.PUBLIC_THREAD, Channel.PRIVATE_THREAD ->
                 WidgetChannelsListItemThreadActions.show(parentFragmentManager, channel.id)
@@ -319,6 +330,11 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
             event.text.add("$state ${category.getDisplayName()}")
             // Throws if accessibility is turned off between the lookup and the send.
             runCatching { manager.sendAccessibilityEvent(event) }
+        }
+        // A favorites category keeps its state in the settings proto (RN `setFavoriteCategoryCollapsed`).
+        if (category.guildId == Favorites.GUILD_ID) {
+            Favorites.setCategoryCollapsed(category.id, !wasCollapsed)
+            return
         }
         StoreStream.getCollapsedChannelCategories()
             .setCollapsedCategory(category.guildId, category.id, !wasCollapsed)
@@ -406,11 +422,17 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         binding.channelsListMessageRequestsCount.text = model.messageRequestCount.coerceAtMost(99).toString()
         binding.channelsListSearch.visibility = if (model.isGuildSelected) View.GONE else View.VISIBLE
 
-        binding.channelsListHeader.text = guild?.name
+        val isFavorites = guild?.id == Favorites.GUILD_ID
+        binding.channelsListHeader.text = if (isFavorites) getString(R.string.favorites_guild_name) else guild?.name
         binding.channelsListHeader.setOnClickListener {
             ackPremiumGuildHint()
-            ChannelListNavigation.showGuildProfile(this, guild?.id ?: 0L)
+            if (isFavorites) {
+                WidgetFavoritesActions.showHeaderActions(parentFragmentManager)
+            } else {
+                ChannelListNavigation.showGuildProfile(this, guild?.id ?: 0L)
+            }
         }
+        binding.channelsListFavoritesAdd.visibility = if (isFavorites) View.VISIBLE else View.GONE
         configureHeaderIcons(guild, isCollapsed = false)
 
         binding.channelsListBanner.visibility = if (hasBanner) View.VISIBLE else View.GONE
@@ -506,6 +528,10 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
         val badge = guildBadge(guild, binding.appBarLayout.isCollapsed)
         val badgeDrawable =
             if (badge == 0) null else ContextCompat.getDrawable(requireContext(), badge)
+        // The Favorites star is a glyph in the header's colour; guild badges carry their own.
+        if (guild?.id == Favorites.GUILD_ID) {
+            badgeDrawable?.mutate()?.let { DrawableCompat.setTint(it, tintColor(requireContext(), guild, isCollapsed)) }
+        }
         val moreRes = requireContext().getThemedDrawableRes(R.attr.ic_more)
         val moreDrawable = if (moreRes == 0) {
             null
@@ -522,6 +548,7 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
     @DrawableRes
     private fun guildBadge(guild: Guild?, collapsed: Boolean): Int = when {
         guild == null -> 0
+        guild.id == Favorites.GUILD_ID -> R.drawable.ic_favorites_star
         guild.hasFeature(GuildFeature.VERIFIED) ->
             if (collapsed) R.drawable.ic_verified_badge else R.drawable.ic_verified_badge_banner
         guild.hasFeature(GuildFeature.PARTNERED) ->

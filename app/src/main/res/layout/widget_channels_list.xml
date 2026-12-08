@@ -7,7 +7,10 @@
                 <FrameLayout android:id="@+id/channels_list_banner_foreground" android:background="@drawable/drawable_top_down_black_40_alpha_gradient" android:layout_width="match_parent" android:layout_height="48dp"/>
             </FrameLayout>
             <androidx.appcompat.widget.Toolbar android:id="@+id/channels_toolbar" android:background="@null" style="@style/AppTheme.Toolbar">
-                <TextView android:textAppearance="@style/UiKit.TextView.H1.Bold" android:textSize="18sp" android:textColor="?attr/colorInteractiveActive" android:gravity="center_vertical" android:id="@+id/channels_list_header" android:paddingRight="16dp" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:singleLine="true" android:drawablePadding="4dp" app:drawableEndCompat="?attr/ic_overflow" app:drawableRightCompat="?attr/ic_overflow" style="@style/UiKit.TextView"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:orientation="horizontal">
+                <TextView android:textAppearance="@style/UiKit.TextView.H1.Bold" android:textSize="18sp" android:textColor="?attr/colorInteractiveActive" android:gravity="center_vertical" android:id="@+id/channels_list_header" android:paddingRight="16dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="?attr/actionBarSize" android:singleLine="true" android:drawablePadding="4dp" app:drawableEndCompat="?attr/ic_overflow" app:drawableRightCompat="?attr/ic_overflow" style="@style/UiKit.TextView"/>
+                    <androidx.appcompat.widget.AppCompatImageView android:id="@+id/channels_list_favorites_add" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp" android:background="?attr/bg_pressed_highlight" android:visibility="gone" android:src="@drawable/ic_add_24dp" android:contentDescription="@string/favorites_add_channels" app:tint="?attr/colorInteractiveNormal"/>
+                </LinearLayout>
             </androidx.appcompat.widget.Toolbar>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
         <androidx.appcompat.widget.Toolbar android:id="@+id/channels_list_private_channels_header" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" app:contentInsetStart="0dp">

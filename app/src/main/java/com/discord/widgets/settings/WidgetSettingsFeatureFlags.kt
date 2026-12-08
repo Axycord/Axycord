@@ -139,6 +139,10 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             isChecked = FeatureFlags.hideBlockedMessagesEnabled()
             setOnCheckedListener(FeatureFlags::setHideBlockedMessagesEnabled)
         }
+        binding.settingsFeatureFavoritesServer.apply {
+            isChecked = com.discord.stores.Favorites.isEnabled()
+            setOnCheckedListener(com.discord.stores.Favorites::setEnabled)
+        }
         binding.settingsFeatureHideIgnoredMessages.apply {
             isChecked = FeatureFlags.hideIgnoredMessagesEnabled()
             setOnCheckedListener(FeatureFlags::setHideIgnoredMessagesEnabled)
