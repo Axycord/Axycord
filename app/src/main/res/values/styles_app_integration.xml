@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppIntegration.SectionTitle" parent="@style/UiKit.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:textColor">?attr/colorHeaderPrimary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">?attr/font_display_bold</item>
+        <item name="drawableTint">?attr/colorInteractiveNormal</item>
+    </style>
+    <style name="AppIntegration.LabelRow" parent="@style/UiKit.ViewGroup.LinearLayout">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="AppIntegration.Link" parent="@style/UiKit.TextView">
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">?attr/colorTextLink</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">?attr/font_primary_semibold</item>
+    </style>
+    <style name="AppIntegration.EmptyCard" parent="@style/UiKit.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:textColor">?attr/colorHeaderSecondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>
