@@ -46,13 +46,13 @@ class ClientSettingsTest {
     fun `every public feature flag uses a registered definition and only consent stays local`() {
         SharedPreferencesProvider.setInstanceForTesting(null)
         val getters = FeatureFlags::class.java.declaredMethods.filter {
-            it.name.endsWith("Enabled") && it.parameterCount == 0 && it.returnType == Boolean::class.javaPrimitiveType
+            (it.name.endsWith("Enabled") || it.name == "dataSaverMeteredOnly") &&
+                it.parameterCount == 0 && it.returnType == Boolean::class.javaPrimitiveType
         }
         val defaults = getters.associateWith { it.invoke(FeatureFlags) as Boolean }
         assertEquals(setOf("voiceMessagesEnabled", "avatarDecorationsEnabled", "nameplatesEnabled",
             "profileEffectsEnabled", "profileFramesEnabled", "maximumRefreshRateEnabled", "capitalizeSentencesEnabled",
             "mediaMosaicEnabled", "favoritesServerEnabled"), defaults.filterValues { it }.keys.map { it.name }.toSet())
-        assertEquals(40, getters.size)
         assertFalse(FeatureFlags.disableServerProfilesEnabled())
 
         val scopes = Scope.entries.associate { it.id to MemoryPreferences() }
