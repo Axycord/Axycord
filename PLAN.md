@@ -865,3 +865,9 @@ run connected/Orchestrator tests on the daily-use A065 (`188b1209`). Use a
 dedicated emulator/device for instrumentation. Device updates are in-place;
 an explicitly approved downgrade must also retain data. Stop on signing/version
 conflicts rather than falling back to uninstalling.
+
+## Axycord 4.2 release scope
+
+- Reduce cold-start work across local caches and keep fast-connect state until cache restore completes.
+- Defer nonessential startup work and hidden panels; avoid unnecessary loading fades, chat row work, and repeated placeholder decoding. Rebind media only when its available width changes.
+- Remove Google Play purchases while retaining non-Play settings.
