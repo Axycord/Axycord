@@ -117,8 +117,8 @@ class SearchGifExpressionStoresTest {
                 QueryParser(SEARCH_STRINGS).parse("from:manti", Unit).toMutableList(),
             )
 
-            assertEquals(listOf("hello", "in:"), rendered[0])
-            assertEquals(listOf("from:", "manti", "in:"), rendered[1])
+            assertEquals(listOf("hello", "in"), rendered[0])
+            assertEquals(listOf("from", "manti", "in"), rendered[1])
         }
     }
 
@@ -295,19 +295,19 @@ class SearchGifExpressionStoresTest {
 
     private companion object {
         val SEARCH_STRINGS = object : SearchStringProvider {
-            override val fromFilterString = "from:"
-            override val inFilterString = "in:"
-            override val mentionsFilterString = "mentions:"
-            override val hasFilterString = "has:"
-            override val duringFilterString = "during:"
-            override val onFilterString = "on:"
-            override val beforeFilterString = "before:"
-            override val afterFilterString = "after:"
-            override val authorTypeFilterString = "authorType:"
-            override val linkFromFilterString = "linkFrom:"
-            override val fileTypeFilterString = "fileType:"
-            override val fileNameFilterString = "fileName:"
-            override val pinnedFilterString = "pinned:"
+            override val fromFilterString = "from"
+            override val inFilterString = "in"
+            override val mentionsFilterString = "mentions"
+            override val hasFilterString = "has"
+            override val duringFilterString = "during"
+            override val onFilterString = "on"
+            override val beforeFilterString = "before"
+            override val afterFilterString = "after"
+            override val authorTypeFilterString = "authorType"
+            override val linkFromFilterString = "linkFrom"
+            override val fileTypeFilterString = "fileType"
+            override val fileNameFilterString = "fileName"
+            override val pinnedFilterString = "pinned"
             override val linkAnswerString = "link"
             override val embedAnswerString = "embed"
             override val fileAnswerString = "file"

@@ -36,7 +36,11 @@ class ModernServerSettingsLayoutsTest {
             val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
             val inflater = LayoutInflater.from(context)
             for ((resource, bind) in layouts) {
-                val view = inflater.inflate(resource, null)
+                val view = try {
+                    inflater.inflate(resource, null)
+                } catch (error: android.view.InflateException) {
+                    throw AssertionError("Could not inflate ${context.resources.getResourceEntryName(resource)} in theme $theme", error)
+                }
                 assertNotNull(context.resources.getResourceEntryName(resource), bind(view))
             }
         }

@@ -136,11 +136,13 @@ internal object SettingsStrings {
         prefixLength: Int,
         span: (start: Int, end: Int) -> Unit,
     ) {
-        val start = match.range.first + prefixLength
+        val originalStart = match.range.first
+        val originalEnd = match.range.last + 1
+        val start = originalStart + prefixLength
         val end = start + match.groupValues[1].length
         // Trailing delimiters go first so [start] and [end] stay valid.
-        builder.delete(end, match.range.last + 1)
-        builder.delete(match.range.first, start)
-        span(match.range.first, match.range.first + match.groupValues[1].length)
+        builder.delete(end, originalEnd)
+        builder.delete(originalStart, start)
+        span(originalStart, end - prefixLength)
     }
 }
