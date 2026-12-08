@@ -17,9 +17,9 @@ import com.discord.utilities.persister.Persister
  * pushes a completed [SettingsV2] here through [updateSettings]; the push entry point then reads
  * that snapshot synchronously, because it runs in a process that may have no store graph yet.
  *
- * Firebase registration runs in the main process; [FCMMessagingService] receives push messages in
- * the FCM process. Both use the client configuration packaged by the Google Services plugin.
- * See `third_party/firebase-client/README.md` for its provenance and verification boundary.
+ * Firebase registration runs in the main process; [FCMMessagingService] receives pushes in its own
+ * FCM process without booting the store graph or a Gateway connection. That process reads the
+ * notification snapshot from disk. See third_party/firebase-client/README.md for Firebase provenance.
  */
 object NotificationClient {
     /** Push payload type the reference deliberately drops instead of displaying. */
@@ -81,8 +81,19 @@ object NotificationClient {
     @Volatile
     private var isBackgrounded: Boolean = true
 
-    private val settings: Persister<SettingsV2> by lazy {
-        Persister(SETTINGS_CACHE_KEY, SettingsV2(), preload = false)
+    private var settings: Persister<SettingsV2>? = null
+
+    private fun settingsPersister(): Persister<SettingsV2> =
+        settings ?: Persister(SETTINGS_CACHE_KEY, SettingsV2(), preload = false).also { settings = it }
+
+    /**
+     * Re-reads the snapshot the main process last saved. The push process never receives
+     * [updateSettings] and can outlive a sign-out, an account switch or a toggle by hours, so it
+     * reads the file per push instead of keeping its first read.
+     */
+    @Synchronized
+    fun reloadPersistedSettings() {
+        settings = null
     }
 
     private var token: String? = null
@@ -120,12 +131,12 @@ object NotificationClient {
     fun isOsLevelNotificationEnabled(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
     @Synchronized
-    fun getSettings(): SettingsV2 = settings.get()
+    fun getSettings(): SettingsV2 = settingsPersister().get()
 
     @Synchronized
     fun updateSettings(settings: SettingsV2, isBackgrounded: Boolean) {
-        val previousToken = this.settings.get().token
-        this.settings.set(
+        val previousToken = settingsPersister().get().token
+        settingsPersister().set(
             settings,
             persist = shouldPersistNotificationSettings(isBackgrounded, previousToken, settings.token),
         )
