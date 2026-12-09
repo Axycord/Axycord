@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_double_tap_conflict_title">Double-tap gesture changed</string>
+    <string name="axycord_double_tap_react_conflict">Tap Tap was turned off. Tap Tap and Double Tap to React cannot be enabled together.</string>
+    <string name="axycord_tap_tap_conflict">Double Tap to React was turned off. Tap Tap and Double Tap to React cannot be enabled together.</string>
+</resources>

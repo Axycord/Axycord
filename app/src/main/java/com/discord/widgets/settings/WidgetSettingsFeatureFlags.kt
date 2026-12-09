@@ -54,19 +54,7 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsFeatureFlagsBinding.bind(view).also { this.binding = it }
         bindPages(binding)
-        binding.settingsFeatureDoubleTapToReact.apply {
-            isChecked = FeatureFlags.doubleTapToReactEnabled()
-            val gear = addInlineGear(this, R.string.feature_choose_double_tap_emoji) {
-                WidgetEmojiPickerSheet.showForDefaultReaction(parentFragmentManager)
-            }
-            gear.isVisible = isChecked
-            setOnCheckedListener { enabled ->
-                FeatureFlags.setDoubleTapToReactEnabled(enabled)
-                gear.isVisible = enabled
-            }
-            setLabelTagText(R.string.feature_new_43)
-            setLabelTagVisibility(true)
-        }
+        bindDoubleTapGestures(binding)
         binding.settingsFeatureLeftSwipeToReply.apply {
             isChecked = FeatureFlags.leftSwipeToReplyEnabled()
             setOnCheckedListener(FeatureFlags::setLeftSwipeToReplyEnabled)
@@ -125,11 +113,6 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         binding.settingsFeatureVoiceMessages.apply {
             isChecked = FeatureFlags.voiceMessagesEnabled()
             setOnCheckedListener(FeatureFlags::setVoiceMessagesEnabled)
-        }
-        binding.settingsFeatureTapTap.apply {
-            bindCustomizable(this, R.string.feature_tap_tap, FeatureFlags.tapTapEnabled(), FeatureFlags::setTapTapEnabled) {
-                WidgetFeatureFlagOptions.show(parentFragmentManager, WidgetFeatureFlagOptions.Option.TAP_TAP)
-            }
         }
         binding.settingsFeatureNoReplyPing.apply {
             isChecked = FeatureFlags.noReplyPingEnabled()
@@ -297,6 +280,46 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
                     .show()
             }) {
             WidgetSettingsMessageCustomization.launch(requireContext())
+        }
+    }
+
+    private fun bindDoubleTapGestures(binding: WidgetSettingsFeatureFlagsBinding) {
+        val react = binding.settingsFeatureDoubleTapToReact
+        val tapTap = binding.settingsFeatureTapTap
+        val reactGear = addInlineGear(react, R.string.feature_choose_double_tap_emoji) {
+            WidgetEmojiPickerSheet.showForDefaultReaction(parentFragmentManager)
+        }
+        val tapTapGear = addInlineGear(tapTap, R.string.feature_tap_tap) {
+            WidgetFeatureFlagOptions.show(parentFragmentManager, WidgetFeatureFlagOptions.Option.TAP_TAP)
+        }
+        fun refresh() {
+            react.isChecked = FeatureFlags.doubleTapToReactEnabled()
+            tapTap.isChecked = FeatureFlags.tapTapEnabled()
+            reactGear.isVisible = react.isChecked
+            tapTapGear.isVisible = tapTap.isChecked
+        }
+        fun showConflict(message: Int) {
+            WidgetNoticeDialog.show(
+                parentFragmentManager,
+                headerText = getString(R.string.axycord_double_tap_conflict_title),
+                bodyText = getString(message),
+                okText = getString(android.R.string.ok),
+            )
+        }
+        refresh()
+        react.setLabelTagText(R.string.feature_new_43)
+        react.setLabelTagVisibility(true)
+        react.setOnCheckedListener { enabled ->
+            val turnOffTapTap = enabled && FeatureFlags.tapTapEnabled()
+            FeatureFlags.setDoubleTapToReactEnabled(enabled)
+            refresh()
+            if (turnOffTapTap) showConflict(R.string.axycord_double_tap_react_conflict)
+        }
+        tapTap.setOnCheckedListener { enabled ->
+            val turnOffReact = enabled && FeatureFlags.doubleTapToReactEnabled()
+            FeatureFlags.setTapTapEnabled(enabled)
+            refresh()
+            if (turnOffReact) showConflict(R.string.axycord_tap_tap_conflict)
         }
     }
 

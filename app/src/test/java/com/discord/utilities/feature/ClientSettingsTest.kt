@@ -245,6 +245,24 @@ class ClientSettingsTest {
     }
 
     @Test
+    fun `double tap gestures exclude one another in both directions and after restore`() {
+        val preferences = MemoryPreferences()
+        SharedPreferencesProvider.setInstanceForTesting(preferences)
+        FeatureFlags.setTapTapEnabled(true)
+        FeatureFlags.setDoubleTapToReactEnabled(true)
+        assertTrue(FeatureFlags.doubleTapToReactEnabled())
+        assertFalse(ClientSettings.tapTap.get(preferences))
+        FeatureFlags.setTapTapEnabled(true)
+        assertTrue(FeatureFlags.tapTapEnabled())
+        assertFalse(ClientSettings.doubleTapToReact.get(preferences))
+
+        // Older backups can contain two raw true values.
+        ClientSettings.doubleTapToReact.set(preferences, true)
+        assertTrue(FeatureFlags.doubleTapToReactEnabled())
+        assertFalse(FeatureFlags.tapTapEnabled())
+    }
+
+    @Test
     fun `legacy metadata and dynamic keys preserve native defaults scopes and backup policies`() {
         assertEquals(setOf("default", "durable", "plugins", "content", "engine"), Scope.entries.map { it.id }.toSet())
         val registered = ClientSettings.registered

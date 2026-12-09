@@ -37,11 +37,12 @@ object FeatureFlags {
     fun leftSwipeToReplyEnabled() = enabled(ClientSettings.leftSwipeToReply)
     fun setLeftSwipeToReplyEnabled(enabled: Boolean) = setEnabled(ClientSettings.leftSwipeToReply, enabled)
     fun doubleTapToReactEnabled() = enabled(ClientSettings.doubleTapToReact)
-    fun setDoubleTapToReactEnabled(enabled: Boolean) = setEnabled(ClientSettings.doubleTapToReact, enabled)
+    fun setDoubleTapToReactEnabled(enabled: Boolean) = setExclusiveGesture(ClientSettings.doubleTapToReact, ClientSettings.tapTap, enabled)
     fun voiceMessagesEnabled() = enabled(ClientSettings.voiceMessages)
     fun setVoiceMessagesEnabled(enabled: Boolean) = setEnabled(ClientSettings.voiceMessages, enabled)
-    fun tapTapEnabled() = enabled(ClientSettings.tapTap)
-    fun setTapTapEnabled(enabled: Boolean) = setEnabled(ClientSettings.tapTap, enabled)
+    // Prefer reactions if an old backup has both gestures enabled.
+    fun tapTapEnabled() = enabled(ClientSettings.tapTap) && !doubleTapToReactEnabled()
+    fun setTapTapEnabled(enabled: Boolean) = setExclusiveGesture(ClientSettings.tapTap, ClientSettings.doubleTapToReact, enabled)
     fun tapTapReplyOwnEnabled() = enabled(ClientSettings.tapTapReplyOwn)
     fun setTapTapReplyOwnEnabled(enabled: Boolean) = setEnabled(ClientSettings.tapTapReplyOwn, enabled)
     fun noReplyPingEnabled() = enabled(ClientSettings.noReplyPing)
@@ -128,6 +129,17 @@ object FeatureFlags {
     fun setReadableRoleColorsEnabled(enabled: Boolean) = setEnabled(ClientSettings.readableRoleColors, enabled)
     fun cloudSettingsBackupEnabled() = enabled(ClientSettings.cloudSettingsBackup)
     fun setCloudSettingsBackupEnabled(enabled: Boolean) = setEnabled(ClientSettings.cloudSettingsBackup, enabled)
+
+    private fun setExclusiveGesture(
+        setting: ClientSettings.BooleanSetting,
+        other: ClientSettings.BooleanSetting,
+        enabled: Boolean,
+    ) {
+        val preferences = SharedPreferencesProvider.get()
+        val editor = preferences.edit().putBoolean(setting.key, enabled)
+        if (enabled && other.get(preferences)) editor.putBoolean(other.key, false)
+        editor.apply()
+    }
 
     private fun enabled(setting: ClientSettings.Setting<Boolean>) =
         SharedPreferencesProvider.getOrNull()?.let(setting::get) ?: setting.default
