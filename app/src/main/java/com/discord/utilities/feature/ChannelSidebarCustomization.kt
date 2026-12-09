@@ -44,8 +44,12 @@ object ChannelSidebarCustomization {
 
     fun buttons(surface: Surface) = if (surface == Surface.DM) dmButtons else channelButtons
 
-    fun visible(surface: Surface, button: Button): Boolean =
-        ClientSettings.sidebarButton(surface, button).get(SharedPreferencesProvider.get())
+    fun visible(surface: Surface, button: Button): Boolean {
+        val setting = ClientSettings.sidebarButton(surface, button)
+        return if (FeatureFlags.channelSidebarCustomizationsEnabled()) {
+            setting.get(SharedPreferencesProvider.get())
+        } else setting.default
+    }
 
     fun setVisible(surface: Surface, button: Button, visible: Boolean) {
         ClientSettings.sidebarButton(surface, button).set(SharedPreferencesProvider.get(), visible)

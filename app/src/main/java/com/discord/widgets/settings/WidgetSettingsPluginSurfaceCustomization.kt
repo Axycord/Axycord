@@ -52,7 +52,7 @@ class WidgetSettingsPluginSurfaceCustomization :
         _binding = WidgetSettingsPluginSurfaceCustomizationBinding.bind(view)
         setActionBarTitle(
             when (surface) {
-                Surface.BOTTOM_TABS -> R.string.bottom_tabs_customization_title
+                Surface.BOTTOM_TABS -> R.string.axycord_footer_title
                 Surface.PROFILE -> R.string.profile_popout_customization_title
                 Surface.PROFILE_TABS -> R.string.profile_tabs_customization_title
                 Surface.COMPOSER -> error("Composer customization has its own screen")

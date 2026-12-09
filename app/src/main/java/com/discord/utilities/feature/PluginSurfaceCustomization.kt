@@ -39,6 +39,13 @@ object PluginSurfaceCustomization {
     private val cache = ConcurrentHashMap<Surface, Cached>()
 
     fun get(surface: Surface, knownKeys: List<String>): List<Entry> {
+        val customizationEnabled = when (surface) {
+            Surface.BOTTOM_TABS -> FeatureFlags.footerCustomizationsEnabled()
+            Surface.PROFILE -> FeatureFlags.profilePopoutCustomizationsEnabled()
+            Surface.PROFILE_TABS -> FeatureFlags.profileTabCustomizationsEnabled()
+            else -> true
+        }
+        if (!customizationEnabled) return knownKeys.map(::Entry)
         cache[surface]?.takeIf { it.knownKeys == knownKeys }?.let { return it.entries }
         return decode(ClientSettings.pluginLayout(surface).get(SharedPreferencesProvider.get()), knownKeys).also {
             cache[surface] = Cached(knownKeys.toList(), it)

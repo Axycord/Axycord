@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_dm_list_customizations_enable">Enable DM List Customizations</string>
+    <string name="axycord_channel_sidebar_customizations_enable">Enable Channel Sidebar Customizations</string>
+    <string name="axycord_footer_customizations_enable">Enable Footer Customizations</string>
+    <string name="axycord_profile_popout_customizations_enable">Enable Profile Popout Customizations</string>
+    <string name="axycord_profile_tab_customizations_enable">Enable Profile Tabs Customizations</string>
+    <string name="axycord_footer_title">Footer</string>
+</resources>

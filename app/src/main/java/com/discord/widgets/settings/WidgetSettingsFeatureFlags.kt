@@ -20,6 +20,7 @@ import com.discord.app.AppLog
 import com.discord.app.AppToast
 import com.discord.app.ClientSettingsRestoreActivity
 import com.discord.databinding.WidgetSettingsFeatureFlagsBinding
+import com.discord.plugins.PluginUiRegistry
 import com.discord.stores.StoreStream
 import com.discord.utilities.display.setMaximumRefreshRate
 import com.discord.utilities.feature.FeatureFlags
@@ -259,19 +260,33 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             }) {
             WidgetSettingsHeaderCustomization.launch(requireContext())
         }
-        binding.settingsFeatureCustomizeDmList.setOnClickListener {
+        bindCustomizable(binding.settingsFeatureCustomizeDmList, R.string.dm_list_customization_title,
+            FeatureFlags.dmListCustomizationsEnabled(), FeatureFlags::setDmListCustomizationsEnabled) {
             WidgetSettingsDmListCustomization.launch(requireContext())
         }
-        binding.settingsFeatureCustomizeChannelSidebar.setOnClickListener {
+        bindCustomizable(binding.settingsFeatureCustomizeChannelSidebar, R.string.channel_sidebar_customization_title,
+            FeatureFlags.channelSidebarCustomizationsEnabled(), FeatureFlags::setChannelSidebarCustomizationsEnabled) {
             WidgetSettingsChannelSidebarCustomization.launch(requireContext())
         }
-        binding.settingsFeatureCustomizeBottomTabs.setOnClickListener {
+        bindCustomizable(binding.settingsFeatureCustomizeBottomTabs, R.string.axycord_footer_title,
+            FeatureFlags.footerCustomizationsEnabled(), { enabled ->
+                FeatureFlags.setFooterCustomizationsEnabled(enabled)
+                PluginUiRegistry.notifyBottomTabsChanged()
+            }) {
             WidgetSettingsPluginSurfaceCustomization.launch(requireContext(), Surface.BOTTOM_TABS)
         }
-        binding.settingsFeatureCustomizeProfilePopouts.setOnClickListener {
+        bindCustomizable(binding.settingsFeatureCustomizeProfilePopouts, R.string.profile_popout_customization_title,
+            FeatureFlags.profilePopoutCustomizationsEnabled(), { enabled ->
+                FeatureFlags.setProfilePopoutCustomizationsEnabled(enabled)
+                PluginUiRegistry.notifyProfilesChanged()
+            }) {
             WidgetSettingsPluginSurfaceCustomization.launch(requireContext(), Surface.PROFILE)
         }
-        binding.settingsFeatureCustomizeProfileTabs.setOnClickListener {
+        bindCustomizable(binding.settingsFeatureCustomizeProfileTabs, R.string.profile_tabs_customization_title,
+            FeatureFlags.profileTabCustomizationsEnabled(), { enabled ->
+                FeatureFlags.setProfileTabCustomizationsEnabled(enabled)
+                PluginUiRegistry.notifyProfileTabsChanged()
+            }) {
             WidgetSettingsPluginSurfaceCustomization.launch(requireContext(), Surface.PROFILE_TABS)
         }
         bindCustomizable(binding.settingsFeatureMessageCustomizations, R.string.message_customization_title,

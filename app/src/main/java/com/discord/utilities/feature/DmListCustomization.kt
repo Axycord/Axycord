@@ -19,8 +19,12 @@ object DmListCustomization {
         TIMESTAMP(R.string.dm_list_customization_timestamp),
     }
 
-    fun visible(component: Component): Boolean =
-        ClientSettings.dmComponent(component).get(SharedPreferencesProvider.get())
+    fun visible(component: Component): Boolean {
+        val setting = ClientSettings.dmComponent(component)
+        return if (FeatureFlags.dmListCustomizationsEnabled()) {
+            setting.get(SharedPreferencesProvider.get())
+        } else setting.default
+    }
 
     fun setVisible(component: Component, visible: Boolean) {
         ClientSettings.dmComponent(component).set(SharedPreferencesProvider.get(), visible)

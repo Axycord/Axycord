@@ -52,7 +52,9 @@ class ClientSettingsTest {
         val defaults = getters.associateWith { it.invoke(FeatureFlags) as Boolean }
         assertEquals(setOf("voiceMessagesEnabled", "avatarDecorationsEnabled", "nameplatesEnabled",
             "profileEffectsEnabled", "profileFramesEnabled", "maximumRefreshRateEnabled", "capitalizeSentencesEnabled",
-            "mediaMosaicEnabled", "favoritesServerEnabled", "friendsCallShortcutEnabled", "friendsChatShortcutEnabled"),
+            "mediaMosaicEnabled", "favoritesServerEnabled", "friendsCallShortcutEnabled", "friendsChatShortcutEnabled",
+            "dmListCustomizationsEnabled", "channelSidebarCustomizationsEnabled", "footerCustomizationsEnabled",
+            "profilePopoutCustomizationsEnabled", "profileTabCustomizationsEnabled"),
             defaults.filterValues { it }.keys.map { it.name }.toSet())
         assertFalse(FeatureFlags.disableServerProfilesEnabled())
 
@@ -181,6 +183,51 @@ class ClientSettingsTest {
             assertEquals("plugin%3Aorg.example%3Aaction%2Fwith%3Aseparator:false", preferences.values[surface.key])
         } finally {
             PluginSurfaceCustomization.save(surface, emptyList())
+        }
+    }
+
+    @Test
+    fun `disabling surface customizations uses default layouts without erasing edits`() {
+        val preferences = MemoryPreferences()
+        SharedPreferencesProvider.setInstanceForTesting(preferences)
+        val message = DmListCustomization.Component.MESSAGE
+        val channel = ChannelSidebarCustomization.Surface.CHANNEL
+        val pins = ChannelSidebarCustomization.Button.PINS
+        DmListCustomization.setVisible(message, true)
+        ChannelSidebarCustomization.setVisible(channel, pins, true)
+        FeatureFlags.setDmListCustomizationsEnabled(false)
+        FeatureFlags.setChannelSidebarCustomizationsEnabled(false)
+        assertFalse(DmListCustomization.visible(message))
+        assertFalse(ChannelSidebarCustomization.visible(channel, pins))
+        assertTrue(ClientSettings.dmComponent(message).get(preferences))
+        assertTrue(ClientSettings.sidebarButton(channel, pins).get(preferences))
+        FeatureFlags.setDmListCustomizationsEnabled(true)
+        FeatureFlags.setChannelSidebarCustomizationsEnabled(true)
+        assertTrue(DmListCustomization.visible(message))
+        assertTrue(ChannelSidebarCustomization.visible(channel, pins))
+
+        val keys = listOf("first", "second")
+        val custom = listOf(
+            PluginSurfaceCustomization.Entry("second", false),
+            PluginSurfaceCustomization.Entry("first"),
+        )
+        val surfaces = listOf(
+            PluginSurfaceCustomization.Surface.BOTTOM_TABS to FeatureFlags::setFooterCustomizationsEnabled,
+            PluginSurfaceCustomization.Surface.PROFILE to FeatureFlags::setProfilePopoutCustomizationsEnabled,
+            PluginSurfaceCustomization.Surface.PROFILE_TABS to FeatureFlags::setProfileTabCustomizationsEnabled,
+        )
+        surfaces.forEach { (surface, setEnabled) ->
+            try {
+                PluginSurfaceCustomization.save(surface, custom)
+                assertEquals(custom, PluginSurfaceCustomization.get(surface, keys))
+                setEnabled(false)
+                assertEquals(keys.map { PluginSurfaceCustomization.Entry(it) },
+                    PluginSurfaceCustomization.get(surface, keys))
+                setEnabled(true)
+                assertEquals(custom, PluginSurfaceCustomization.get(surface, keys))
+            } finally {
+                PluginSurfaceCustomization.save(surface, emptyList())
+            }
         }
     }
 
