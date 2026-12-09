@@ -19,8 +19,6 @@
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_orbs_shop" app:cs_text="@string/axycord_orbs_shop" app:cs_subtext="@string/axycord_orbs_shop_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_quests" app:cs_text="@string/axycord_quests" app:cs_subtext="@string/axycord_quests_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_voice_messages" app:cs_text="@string/feature_voice_messages" app:cs_subtext="@string/feature_voice_messages_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-                <TextView android:id="@+id/settings_open_orbs_shop" android:text="@string/axycord_open_orbs_shop" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/settings_open_quests" android:text="@string/axycord_open_quests" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/feature_page_chat" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_right_swipe_to_reply" app:cs_text="@string/feature_right_swipe_to_reply" app:cs_subtext="@string/feature_right_swipe_to_reply_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>

@@ -97,24 +97,14 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             isChecked = FeatureFlags.activeNowEnabled()
             setOnCheckedListener(FeatureFlags::setActiveNowEnabled)
         }
-        binding.settingsOpenOrbsShop.isVisible = FeatureFlags.orbsShopEnabled()
-        binding.settingsOpenQuests.isVisible = FeatureFlags.questsEnabled()
-        binding.settingsFeatureOrbsShop.apply {
-            isChecked = FeatureFlags.orbsShopEnabled()
-            setOnCheckedListener { enabled ->
-                FeatureFlags.setOrbsShopEnabled(enabled)
-                binding.settingsOpenOrbsShop.isVisible = enabled
-            }
+        bindCustomizable(binding.settingsFeatureOrbsShop, R.string.axycord_open_orbs_shop,
+            FeatureFlags.orbsShopEnabled(), FeatureFlags::setOrbsShopEnabled) {
+            WidgetAxycordFeature.open(requireContext(), NativeFeature.ORBS_SHOP)
         }
-        binding.settingsFeatureQuests.apply {
-            isChecked = FeatureFlags.questsEnabled()
-            setOnCheckedListener { enabled ->
-                FeatureFlags.setQuestsEnabled(enabled)
-                binding.settingsOpenQuests.isVisible = enabled
-            }
+        bindCustomizable(binding.settingsFeatureQuests, R.string.axycord_open_quests,
+            FeatureFlags.questsEnabled(), FeatureFlags::setQuestsEnabled) {
+            WidgetAxycordFeature.open(requireContext(), NativeFeature.QUESTS)
         }
-        binding.settingsOpenOrbsShop.setOnClickListener { WidgetAxycordFeature.open(requireContext(), NativeFeature.ORBS_SHOP) }
-        binding.settingsOpenQuests.setOnClickListener { WidgetAxycordFeature.open(requireContext(), NativeFeature.QUESTS) }
         binding.settingsFeatureCloudBackup.apply {
             isChecked = FeatureFlags.cloudSettingsBackupEnabled()
             setOnCheckedListener { enabled ->
