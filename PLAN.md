@@ -91,6 +91,21 @@ stage speaker rows are not implemented. The new UI does not establish live
 backend or device parity. Focused checks and clean release verification are in
 progress; publication must wait for successful results.
 
+### Axycord 4.3
+
+Profile badges open the selected user's collection first, and collection items use
+a shared themed detail sheet. Catalog-only and profile-only badges are supported;
+server visibility still controls catalog entries. Progress and personal statistics
+are shown only for the signed-in profile. The guild action sheet switches to four
+themed shortcuts and retains the existing Invite and Settings permission gates.
+
+Feature Flags add separate Friends Call and Chat shortcut controls, right-swipe
+to reply, and configurable double-tap reactions. Right swipe does not change the
+existing left-swipe preference. Double-tap reactions take precedence over Tap Tap
+when both are enabled; a custom reaction requires genuine premium entitlement and
+is rechecked before use. Existing customizable flags use their inline gears.
+Android build, lint and device checks were intentionally deferred by the maintainer.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated
