@@ -52,8 +52,8 @@ class PremiumUtilsTest {
     }
 
     @Test
-    fun `an unboosted guild has no sticker slots at all`() {
-        assertEquals(0, PremiumUtils.getGuildStickerMaxCount(0, hasMoreSticker = false))
+    fun `an unboosted guild has five sticker slots`() {
+        assertEquals(5, PremiumUtils.getGuildStickerMaxCount(0, hasMoreSticker = false))
         assertEquals(15, PremiumUtils.getGuildStickerMaxCount(1, hasMoreSticker = false))
         assertEquals(30, PremiumUtils.getGuildStickerMaxCount(2, hasMoreSticker = false))
         assertEquals(60, PremiumUtils.getGuildStickerMaxCount(3, hasMoreSticker = false))

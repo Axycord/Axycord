@@ -28,7 +28,7 @@ class StoreClientDataStateTest {
         Persister(StoreClientDataState.CACHE_KEY, StoreClientDataState.ClientDataState()).set(cached, persist = true)
 
         val store = StoreClientDataState()
-        store.init()
+        store.init(isCacheSignatureCurrent = { true })
         store.snapshotData()
 
         assertEquals(cached, store.getClientDataState())

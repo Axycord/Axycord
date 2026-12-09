@@ -163,11 +163,15 @@ class StoreStreamWiringTest {
 
         StoreStream.selectChannel(0, lazyGroup.id)
         awaitSelectedChannel(lazyGroup.id)
+        // Selection publication can precede the queued mention snapshot.
+        awaitStoreUpdate { !mentions.getMentionCounts().containsKey(lazyGroup.id) }
         assertFalse(mentions.getMentionCounts().containsKey(lazyGroup.id))
         stream.handleGatewayDispatch("MESSAGE_ACK", ModelReadState(lazyGroup.id, 101, 0, 2))
         StoreStream.selectChannel(1, 10)
         awaitSelectedChannel(10)
-        assertEquals(mapOf(20L to 1, 22L to 4), mentions.getMentionCounts())
+        val expectedMentions = mapOf(20L to 1, 22L to 4)
+        awaitStoreUpdate { mentions.getMentionCounts() == expectedMentions }
+        assertEquals(expectedMentions, mentions.getMentionCounts())
     }
 
     @Test
@@ -462,11 +466,15 @@ class StoreStreamWiringTest {
         assertEquals("DM selection was not restored", dm.id, StoreStream.getChannelsSelected().getId())
     }
 
-    private fun awaitSelectedChannel(channelId: Long) {
-        repeat(100) {
-            if (StoreStream.getChannelsSelected().getId() == channelId) return
+    private fun awaitSelectedChannel(channelId: Long) =
+        awaitStoreUpdate { StoreStream.getChannelsSelected().getId() == channelId }
+
+    private fun awaitStoreUpdate(condition: () -> Boolean) {
+        repeat(200) {
+            if (condition()) return
             Thread.sleep(5)
         }
+        assertTrue("Timed out waiting for store update", condition())
     }
 
     companion object {
