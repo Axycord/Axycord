@@ -116,6 +116,20 @@ The DM List, Channel Sidebar, Footer, Profile Popouts, and Profile Tabs
 each have a feature switch plus an inline settings gear. Disabling customizations
 keeps the saved layout. Orbs Shop and Quests use inline gears.
 
+### Axycord 4.5
+
+Left swipe to reply is enabled by default and respects the same switch in both
+settings screens. Double Tap to React and Tap Tap cannot both run, and switching
+over an active mode displays a notice. Existing New tags are unchanged.
+
+Badge details align the visible artwork for SVGs, bitmap assets and bundled
+drawables without stretching small icons. User Settings removes the obsolete
+Server Boosts subtitle. Guild Boost Status shows the live total and unlocked
+level and routes its action to account boost settings with the guild preselected.
+Transfer guards check slot identity and cooldown, reload on errors, and only
+report success after the destination is confirmed. Transfer checks use mocked
+responses; no live slot was transferred.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated
