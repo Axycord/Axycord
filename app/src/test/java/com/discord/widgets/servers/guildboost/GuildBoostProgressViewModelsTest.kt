@@ -105,8 +105,8 @@ class GuildBoostProgressViewModelsTest {
     }
 
     private fun transferViewModel() = GuildBoostTransferInProgressViewModel(
-        slotId = 1L,
-        boostId = 2L,
+        slotId = 2L,
+        boostId = 1_002L,
         previousGuildId = guild.id,
         targetGuildId = otherGuild.id,
         unsubscribeFromGuild = { _, _ -> Observable.empty() },
