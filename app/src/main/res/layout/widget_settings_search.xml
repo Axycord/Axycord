@@ -3,11 +3,11 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout">
             <com.discord.views.SearchInputView android:id="@+id/settings_search_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="12dp" android:layout_marginVertical="16dp" app:siv_hint="@string/axycord_settings_search_hint" app:siv_search_content_description="@string/axycord_settings_search_hint"/>
             <TextView android:id="@+id/settings_search_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" style="@style/UiKit.TextView.NoResults"/>
             <LinearLayout android:id="@+id/settings_search_results" style="@style/UiKit.ViewGroup.LinearLayout"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -4,7 +4,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView android:id="@+id/automod_rule_scroll" style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView android:id="@+id/automod_rule_scroll" style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="32dp" android:focusable="true" android:focusableInTouchMode="true" style="@style/UiKit.ViewGroup.LinearLayout">
             <ProgressBar android:id="@+id/automod_rule_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="32dp" android:indeterminateTint="?attr/colorInteractiveNormal"/>
             <TextView android:id="@+id/automod_rule_error" android:visibility="gone" android:layout_marginTop="12dp" android:textSize="15sp" android:textColor="@color/status_red" style="@style/UiKit.TextView"/>
@@ -80,5 +80,5 @@
                 </com.discord.widgets.chat.list.actions.MessageMenuGroup>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout">
         <androidx.appcompat.widget.Toolbar app:navigationContentDescription="@string/back" app:navigationIcon="?attr/ic_action_bar_back" app:subtitle="@string/user_settings" app:title="@string/auth_sessions" style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:text="@string/auth_sessions_description" style="@style/UiKit.Settings.Item.Addition"/>
             <TextView android:id="@+id/sessions_current_header" android:text="@string/auth_sessions_current" android:visibility="gone" style="@style/UiKit.Settings.Item.Header"/>
@@ -22,5 +22,5 @@
                 <TextView android:textAppearance="@style/UiKit.TextAppearance" android:textSize="@dimen/uikit_textsize_small" android:textColor="?attr/colorTextMuted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/auth_sessions_others_log_out_description"/>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

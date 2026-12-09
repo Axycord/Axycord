@@ -3,10 +3,10 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="24dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/integration_platform_recycler" android:layout_marginTop="16dp" android:nestedScrollingEnabled="false" style="@style/UiKit.ViewGroup.RecyclerView"/>
             <TextView android:id="@+id/integration_platform_help" style="@style/UiKit.Settings.Item.SubText"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

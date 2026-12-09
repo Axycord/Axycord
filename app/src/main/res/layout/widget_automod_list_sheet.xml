@@ -5,8 +5,8 @@
     <com.google.android.material.textfield.TextInputLayout android:id="@+id/automod_sheet_search" android:visibility="gone" android:layout_marginTop="12dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" style="@style/ChannelSettings.Input">
         <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/search" android:inputType="text" android:maxLines="1" style="@style/ChannelSettings.Input.EditText"/>
     </com.google.android.material.textfield.TextInputLayout>
-    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
         <LinearLayout android:id="@+id/automod_sheet_items" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
     <com.google.android.material.button.MaterialButton android:id="@+id/automod_sheet_save" android:layout_marginBottom="16dp" android:visibility="gone" android:layout_width="match_parent" android:layout_marginTop="8dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:text="@string/save" style="@style/UiKit.Material.Button"/>
 </LinearLayout>

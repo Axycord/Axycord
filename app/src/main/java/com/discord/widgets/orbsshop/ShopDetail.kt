@@ -18,7 +18,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import com.discord.utilities.view.recycler.BounceNestedScrollView
 import android.widget.TextView
 import com.discord.api.collectibles.CollectibleProduct
 import com.discord.models.user.MeUser
@@ -107,8 +107,7 @@ internal class ShopDetail(
                 addView(icons.button(ui, R.drawable.ic_axycord_shop_close, "Close preview", style.text) { dismiss() },
                     LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
             })
-            addView(ScrollView(ui).apply {
-                overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            addView(BounceNestedScrollView(ui).apply {
                 addView(content, -1, -2)
             }, LinearLayout.LayoutParams(-1, 0, 1f))
             addLine(ui.column().apply {

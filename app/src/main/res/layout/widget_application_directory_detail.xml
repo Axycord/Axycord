@@ -16,7 +16,7 @@
         app:title="@string/application_directory_title"
         style="@style/AppTheme.Toolbar" />
 
-    <androidx.core.widget.NestedScrollView
+    <com.discord.utilities.view.recycler.BounceNestedScrollView
         android:id="@+id/content"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -98,7 +98,7 @@
                     app:lb_text_color="?attr/colorInteractiveNormal" />
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 
     <com.discord.views.typing.TypingDots
         android:id="@+id/progress"

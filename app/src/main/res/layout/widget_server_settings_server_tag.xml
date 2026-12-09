@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingTop="16dp" android:focusableInTouchMode="true" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:text="@string/guild_settings_tag_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
             <com.discord.views.CheckedSetting android:id="@+id/server_tag_enable" app:cs_text="@string/guild_settings_tag_enable" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -25,6 +25,6 @@
             </LinearLayout>
             <View android:layout_width="match_parent" android:layout_height="64dp"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
     <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/server_tag_save" android:contentDescription="@string/save" style="@style/Settings.FloatingActionButton.Save"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

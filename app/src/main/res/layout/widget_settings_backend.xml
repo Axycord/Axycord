@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="@dimen/list_bottom_padding" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:id="@+id/settings_backend_signed_in" android:visibility="gone" android:textColor="?attr/colorHeaderSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="16dp" android:text="@string/backend_signed_in" style="@style/UiKit.TextView"/>
             <com.discord.views.CheckedSetting android:id="@+id/settings_backend_discord" app:cs_text="@string/backend_discord" app:cs_view_type="radio" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -31,6 +31,6 @@
             </LinearLayout>
             <TextView android:textColor="?attr/colorHeaderSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="16dp" android:text="@string/backend_description" style="@style/UiKit.TextView"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
     <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/settings_backend_save" android:contentDescription="@string/save" style="@style/Settings.FloatingActionButton.Save"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

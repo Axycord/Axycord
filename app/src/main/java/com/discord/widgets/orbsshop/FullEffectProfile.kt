@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import com.discord.utilities.view.recycler.BounceNestedScrollView
 import com.discord.api.user.UserProfile
 import com.discord.models.user.MeUser
 import com.discord.stores.StoreStream
@@ -39,9 +39,8 @@ internal class FullEffectProfile(
     private val card = FrameLayout(ui).apply {
         background = ui.shape(style.ink, 4, style.line)
         clipToOutline = true
-        place(ScrollView(ui).apply {
+        place(BounceNestedScrollView(ui).apply {
             isFillViewport = true
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
             addView(body, -1, -2)
         }, -1, -1, Gravity.FILL)
         place(stillArtwork, -1, -1, Gravity.FILL)

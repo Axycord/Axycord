@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <ScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:id="@+id/settings_themes_notice" android:visibility="gone" android:accessibilityLiveRegion="polite" style="@style/UiKit.Settings.Item.SubText"/>
             <TextView android:id="@+id/settings_themes_none_enabled" android:text="@string/axycord_themes_none_enabled" android:visibility="gone" style="@style/UiKit.Settings.Item.SubText"/>
@@ -14,5 +14,5 @@
             <TextView android:id="@+id/settings_themes_import_file" android:text="@string/axycord_themes_import_file" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/settings_themes_import_clipboard" android:text="@string/axycord_themes_import_clipboard" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         </LinearLayout>
-    </ScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="@dimen/list_bottom_padding" style="@style/UiKit.ViewGroup.LinearLayout">
             <LinearLayout android:id="@+id/feature_pages" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <TextView android:id="@+id/feature_page_built_in_link" android:text="Built-in Features" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
@@ -76,5 +76,5 @@
                 <TextView android:id="@+id/settings_cloud_status" android:visibility="gone" android:text="@string/cloud_settings_working" android:accessibilityLiveRegion="polite" android:padding="16dp" android:textColor="?attr/colorTextMuted" style="@style/UiKit.TextView"/>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

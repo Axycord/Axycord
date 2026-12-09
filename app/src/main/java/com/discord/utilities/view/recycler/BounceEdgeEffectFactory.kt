@@ -7,13 +7,13 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.EdgeEffect
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.RecyclerView
+import com.discord.R
 
 /**
  * Rubber-band overscroll, in place of the platform's glow or stretch.
@@ -58,9 +58,7 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
             private var pulled = 0f
 
             private val spring = SpringAnimation(view, property, 0f).apply {
-                spring = SpringForce(0f)
-                    .setDampingRatio(DAMPING_RATIO)
-                    .setStiffness(STIFFNESS)
+                spring = returnSpringForce()
                 addUpdateListener { _, value, _ -> remember(value) }
                 addEndListener { _, _, value, _ -> remember(value) }
             }
@@ -92,8 +90,11 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
             override fun onPull(deltaDistance: Float) = onPull(deltaDistance, 0.5f)
 
             override fun onPull(deltaDistance: Float, displacement: Float) {
+                if (!scrollable || !scrollBounceMotionEnabled()) {
+                    reset()
+                    return
+                }
                 super.onPull(deltaDistance, displacement)
-                if (!scrollable) return
                 spring.cancel()
                 // Grabbing a list mid-bounce finds it already displaced. Counting from zero would
                 // snap it back to nothing before it started following the finger again.
@@ -108,7 +109,8 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
                 releasePlatformDistance()
                 pulled = 0f
                 // The velocity is sticky, so it has to be cleared or the last fling's is reused.
-                if (property.getValue(view) != 0f) spring.setStartVelocity(0f).start()
+                if (!scrollBounceMotionEnabled()) reset()
+                else if (property.getValue(view) != 0f && !spring.isRunning) spring.setStartVelocity(0f).start()
             }
 
             /**
@@ -120,6 +122,10 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
              * the same energy twice and throws it most of a screen.
              */
             override fun onAbsorb(velocity: Int) {
+                if (!scrollable || !scrollBounceMotionEnabled()) {
+                    reset()
+                    return
+                }
                 super.onAbsorb(velocity)
                 releasePlatformDistance()
                 val outward = velocity * bandSlope(pulled, size)
@@ -137,6 +143,13 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
              * whether there is a stretch to catch, and takes the press as a grab when there is.
              */
             private fun releasePlatformDistance() = finish()
+
+            private fun reset() {
+                spring.cancel()
+                pulled = 0f
+                if (property.getValue(view) != 0f) move(0f)
+                finish()
+            }
 
             /** The translation is the whole effect; none of the platform's own drawing is wanted. */
             override fun draw(canvas: Canvas): Boolean = false
@@ -184,7 +197,11 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
          */
         private const val CREEP = 0.02f
 
-        private fun rubberBand(distance: Float, dimension: Float): Float {
+        internal fun returnSpringForce(): SpringForce = SpringForce(0f)
+            .setDampingRatio(DAMPING_RATIO)
+            .setStiffness(STIFFNESS)
+
+        internal fun rubberBand(distance: Float, dimension: Float): Float {
             val travel = dimension * TRAVEL
             return (1f - (1f / (distance * RESISTANCE / travel + 1f))) * travel + distance * CREEP
         }
@@ -195,7 +212,7 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
          * so little over the range this is asked about that carrying it would only risk the seed
          * running away as the curve flattens.
          */
-        private fun unband(offset: Float, dimension: Float): Float {
+        internal fun unband(offset: Float, dimension: Float): Float {
             val travel = dimension * TRAVEL
             val y = offset.coerceAtMost(travel * 0.95f)
             return y / (travel - y) * travel / RESISTANCE
@@ -215,6 +232,9 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
          */
         fun install(recyclerView: RecyclerView) {
             if (recyclerView.edgeEffectFactory is BounceEdgeEffectFactory) return
+            // The channel sidebar's XML suppresses the stock glow, not its established spring.
+            if (recyclerView.overScrollMode == View.OVER_SCROLL_NEVER && recyclerView.id != R.id.channels_list) return
+            if (recyclerView.layoutManager?.let { it.canScrollHorizontally() && !it.canScrollVertically() } == true) return
             recyclerView.overScrollMode = RecyclerView.OVER_SCROLL_ALWAYS
             val factory = BounceEdgeEffectFactory()
             recyclerView.edgeEffectFactory = factory
@@ -237,23 +257,21 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
         /** Whether the platform's own overscroll is the stretch rather than the glow. */
         private val stretches = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-        /**
-         * Gives every scroller under [root] the bounce, so a screen gets it by existing rather than
-         * by remembering to ask.
-         *
-         * Scroll views cannot be given an edge effect — the platform owns theirs, and it is not
-         * pluggable — so the closest thing available is to stop silencing it, which is only worth
-         * doing where it is the stretch. Below that the app's choice to show nothing at all beats
-         * bringing the glow back.
-         *
-         * Anything inflated after this runs is missed; nested fragments, sheets and dialogs are
-         * covered because each walks its own tree when its view is created.
-         */
+        /** Installs springs on screen lists; leave rails, editors and explicit opt-outs alone. */
         fun installAll(root: View) {
             when (root) {
-                is RecyclerView -> install(root)
-                is ScrollView, is NestedScrollView, is HorizontalScrollView ->
-                    if (stretches) root.overScrollMode = View.OVER_SCROLL_ALWAYS
+                is RecyclerView -> {
+                    install(root)
+                    return // Recycled rows can contain rails or gesture-sensitive previews.
+                }
+                is BounceNestedScrollView -> Unit // Its own spring already replaces the stock effect.
+                is ScrollView, is NestedScrollView -> {
+                    if ((root.javaClass == ScrollView::class.java || root.javaClass == NestedScrollView::class.java) &&
+                        root.overScrollMode != View.OVER_SCROLL_NEVER) {
+                        root.overScrollMode = if (stretches && scrollBounceMotionEnabled())
+                            View.OVER_SCROLL_IF_CONTENT_SCROLLS else View.OVER_SCROLL_NEVER
+                    }
+                }
             }
             if (root is ViewGroup) {
                 for (index in 0 until root.childCount) installAll(root.getChildAt(index))

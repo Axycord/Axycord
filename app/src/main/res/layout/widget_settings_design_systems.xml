@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/UiKit.ViewGroup.Page">
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat"><androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/></com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:orientation="vertical" android:paddingBottom="32dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:text="Components" style="@style/UiKit.Settings.Item.Header"/>
             <TextView android:id="@+id/design_system_components_v2" android:text="Bot Components V2" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
@@ -34,5 +34,5 @@
             <TextView android:text="Legacy Audit" style="@style/UiKit.Settings.Item.Header"/>
             <TextView android:id="@+id/design_system_legacy_button" android:text="Legacy Button" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

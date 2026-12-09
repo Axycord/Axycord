@@ -15,7 +15,7 @@
             <TextView android:id="@+id/header_customization_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/header_customization_preview_title" android:textColor="?attr/colorTextNormal" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" style="@style/UiKit.TextView"/>
             <LinearLayout android:id="@+id/header_customization_actions" android:gravity="center_vertical|end" android:minWidth="160dp" android:layout_width="wrap_content" android:layout_height="56dp" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal"/>
         </LinearLayout>
-        <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <com.discord.utilities.view.recycler.BounceNestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <LinearLayout android:orientation="vertical" style="@style/UiKit.ViewGroup.LinearLayout">
                 <com.discord.views.CheckedSetting android:id="@+id/header_customization_show_header" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/header_customization_show_avatar" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -30,6 +30,6 @@
                 <TextView android:id="@+id/header_customization_plugins_header" android:text="@string/plugins" android:visibility="gone" style="@style/UiKit.Settings.Item.Header"/>
                 <LinearLayout android:id="@+id/header_customization_plugins" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.discord.utilities.view.recycler.BounceNestedScrollView>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

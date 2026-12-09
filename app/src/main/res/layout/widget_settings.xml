@@ -6,7 +6,7 @@
             <androidx.appcompat.widget.Toolbar app:layout_collapseMode="pin" app:navigationContentDescription="@string/back" style="@style/AppTheme.Toolbar"/>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <androidx.appcompat.widget.LinearLayoutCompat style="@style/UiKit.ViewGroup.LinearLayout">
             <LinearLayout android:gravity="center_vertical" android:id="@+id/notification_upsell" android:background="@color/brand" android:paddingTop="10dp" android:paddingBottom="10dp" android:paddingStart="16dp" android:paddingEnd="16dp" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
                 <TextView android:textColor="@color/white" android:ellipsize="end" android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/user_setting_notification_not_enabled_prompt" android:maxLines="2" android:layout_weight="1" android:layout_marginEnd="12dp" style="@style/UiKit.TextView.Medium"/>
@@ -60,5 +60,5 @@
             <TextView android:id="@+id/acknowledgements" android:text="@string/acknowledgements" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/settings_logout" android:text="@string/logout" android:textColor="@color/status_red_500" app:drawableStartCompat="@drawable/ic_exit_to_app_light_24dp" app:drawableTint="@color/status_red_500" style="@style/UiKit.Settings.Item.Icon"/>
         </androidx.appcompat.widget.LinearLayoutCompat>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

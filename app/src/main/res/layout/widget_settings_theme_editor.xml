@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="88dp" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="88dp" app:layout_behavior="@string/appbar_scrolling_view_behavior">
         <LinearLayout android:paddingTop="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <ImageView android:id="@+id/theme_editor_preview" android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="16dp" android:importantForAccessibility="no"/>
             <com.google.android.material.textfield.TextInputLayout android:id="@+id/theme_editor_name_wrap" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:hint="@string/axycord_theme_name" style="@style/UiKit.TextInputLayout.Primary">
@@ -25,6 +25,6 @@
             <TextView android:id="@+id/theme_editor_customize_header" android:text="@string/axycord_theme_customize" style="@style/UiKit.Settings.Item.Header"/>
             <LinearLayout android:id="@+id/theme_editor_pages" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
     <com.google.android.material.button.MaterialButton android:id="@+id/theme_editor_apply" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_margin="16dp" android:text="@string/axycord_theme_apply" style="@style/UiKit.Material.Button"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

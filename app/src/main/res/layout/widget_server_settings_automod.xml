@@ -4,7 +4,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:layout_marginTop="12dp" android:text="@string/automod_intro" android:textSize="15sp" android:textColor="?attr/colorHeaderSecondary" style="@style/UiKit.TextView"/>
             <TextView android:id="@+id/automod_learn_more" android:layout_marginTop="4dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:text="@string/learn_more" android:textSize="15sp" android:textColor="?attr/colorTextLink" android:background="?attr/selectableItemBackground" style="@style/UiKit.TextView"/>
@@ -20,5 +20,5 @@
                 <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/automod_content" android:layout_width="match_parent" android:layout_height="wrap_content"/>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

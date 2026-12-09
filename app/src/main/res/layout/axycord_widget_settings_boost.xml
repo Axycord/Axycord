@@ -11,7 +11,7 @@
             <TextView android:gravity="center" android:text="@string/axycord_boosts_load_error" android:textColor="?attr/colorTextNormal" style="@style/UiKit.TextView"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/settings_boost_retry" android:layout_width="wrap_content" android:layout_marginTop="12dp" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
         </LinearLayout>
-        <androidx.core.widget.NestedScrollView android:fillViewport="true" style="@style/UiKit.ViewGroup.NestedScrollView">
+        <com.discord.utilities.view.recycler.BounceNestedScrollView android:fillViewport="true" style="@style/UiKit.ViewGroup.NestedScrollView">
             <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
                 <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content"
                     app:cardBackgroundColor="?attr/colorBackgroundSecondary" app:cardCornerRadius="20dp" app:cardElevation="0dp">
@@ -35,6 +35,6 @@
                         android:nestedScrollingEnabled="false" style="@style/UiKit.ViewGroup.RecyclerView"/>
                 </LinearLayout>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.discord.utilities.view.recycler.BounceNestedScrollView>
     </com.discord.app.AppViewFlipper>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

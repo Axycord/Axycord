@@ -12,7 +12,7 @@
             </LinearLayout>
             <LinearLayout android:id="@+id/chat_input_customization_right" android:gravity="center_vertical" android:minWidth="48dp" android:layout_width="wrap_content" android:layout_height="56dp" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal"/>
         </LinearLayout>
-        <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <com.discord.utilities.view.recycler.BounceNestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <LinearLayout android:orientation="vertical" style="@style/UiKit.ViewGroup.LinearLayout">
                 <com.discord.views.CheckedSetting android:id="@+id/chat_input_customization_profile" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/chat_input_customization_attachment" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -24,6 +24,6 @@
                 <TextView android:id="@+id/chat_input_customization_plugins_header" android:visibility="gone" android:text="@string/plugins" style="@style/UiKit.Settings.Item.Header"/>
                 <LinearLayout android:id="@+id/chat_input_customization_plugins" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.discord.utilities.view.recycler.BounceNestedScrollView>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

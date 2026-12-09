@@ -5,7 +5,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.core.widget.NestedScrollView android:id="@+id/display_name_styles_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="16dp">
+        <com.discord.utilities.view.recycler.BounceNestedScrollView android:id="@+id/display_name_styles_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="16dp">
             <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp">
 
                 <!-- The profile card, with the chat row tucked under its bottom-right corner. -->
@@ -67,7 +67,7 @@
                     <com.google.android.material.button.MaterialButton android:id="@+id/display_name_styles_remove" android:layout_marginTop="8dp" android:text="@string/display_name_styles_remove" android:minHeight="44dp" android:insetTop="0dp" android:insetBottom="0dp" app:icon="@drawable/ic_clear_24dp" app:iconSize="18dp" app:iconGravity="textStart" app:iconPadding="8dp" style="@style/UiKit.Material.Button.Tertiary"/>
                 </LinearLayout>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.discord.utilities.view.recycler.BounceNestedScrollView>
 
         <com.google.android.material.button.MaterialButton android:id="@+id/display_name_styles_apply" android:layout_gravity="bottom" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="16dp" android:text="@string/display_name_styles_apply" android:visibility="gone" style="@style/UiKit.Material.Button"/>
         <com.discord.utilities.dimmer.DimmerView android:id="@+id/display_name_styles_dimmer" style="@style/UiKit.DimmerView"/>

@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:orientation="vertical" android:padding="16dp" android:focusableInTouchMode="true" style="@style/UiKit.ViewGroup.LinearLayout">
             <requestFocus/>
             <LinearLayout android:id="@+id/design_page_text" android:visibility="gone" android:orientation="vertical" style="@style/UiKit.ViewGroup.LinearLayout">
@@ -149,5 +149,5 @@
             <LinearLayout android:id="@+id/design_page_experimental_buttons" android:visibility="gone" android:orientation="vertical" style="@style/UiKit.ViewGroup.LinearLayout"><com.google.android.material.button.MaterialButton android:text="Small" style="@style/UiKit.Material.Button.Fit"/><com.google.android.material.button.MaterialButton android:text="Medium" style="@style/UiKit.Material.Button"/><com.google.android.material.button.MaterialButton android:icon="@drawable/ic_add_24dp" android:text="With Icon" style="@style/UiKit.Material.Button.Secondary"/></LinearLayout>
             <LinearLayout android:id="@+id/design_page_legacy_button" android:visibility="gone" android:orientation="vertical" style="@style/UiKit.ViewGroup.LinearLayout"><Button android:layout_width="match_parent" android:layout_height="48dp" android:text="Legacy Primary"/><Button android:layout_width="match_parent" android:layout_height="48dp" android:text="Legacy Disabled" android:enabled="false"/></LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,7 +3,7 @@
     <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <ScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <TextView android:id="@+id/settings_accessibility_reduced_motion_header" android:text="@string/accessibility_prefers_reduced_motion" style="@style/UiKit.Settings.Item.Header"/>
             <com.discord.utilities.view.text.LinkifiedTextView android:id="@+id/settings_accessibility_reduced_motion_description" android:text="@string/accessibility_prefers_reduced_motion_description" style="@style/UiKit.Settings.Item.SubText.Attached"/>
@@ -27,6 +27,6 @@
             </LinearLayout>
             <TextView android:id="@+id/settings_accessibility_debug" android:text="@string/debug" app:drawableStartCompat="@drawable/ic_info_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
         </LinearLayout>
-    </ScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
     <View android:id="@+id/settings_appearance_holy_light" android:background="@color/white" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

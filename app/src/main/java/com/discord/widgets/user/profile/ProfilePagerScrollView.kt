@@ -4,13 +4,13 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import androidx.core.widget.NestedScrollView
+import com.discord.utilities.view.recycler.BounceNestedScrollView
 import kotlin.math.abs
 
 class ProfilePagerScrollView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-) : NestedScrollView(context, attrs) {
+) : BounceNestedScrollView(context, attrs) {
     var onHorizontalDrag: ((distance: Float) -> Unit)? = null
     var onHorizontalRelease: ((distance: Float, commit: Boolean) -> Unit)? = null
     private val threshold = ViewConfiguration.get(context).scaledTouchSlop

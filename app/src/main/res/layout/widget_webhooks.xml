@@ -7,7 +7,7 @@
         <FrameLayout style="@style/UiKit.ViewGroup">
             <ProgressBar android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:indeterminate="true"/>
         </FrameLayout>
-        <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.discord.utilities.view.recycler.BounceNestedScrollView android:layout_width="match_parent" android:layout_height="match_parent">
             <LinearLayout android:paddingBottom="24dp" style="@style/UiKit.ViewGroup.LinearLayout">
                 <TextView android:id="@+id/webhooks_description" android:paddingTop="16dp" style="@style/UiKit.Settings.Item.SubText"/>
                 <TextView android:id="@+id/webhooks_create" android:text="@string/integrations_webhooks_create" android:textColor="?attr/colorTextLink" app:drawableStartCompat="@drawable/ic_add_24dp" app:drawableTint="?attr/colorTextLink" style="@style/UiKit.Settings.Item.Chevron"/>
@@ -16,6 +16,6 @@
                     <TextView android:id="@+id/webhooks_empty_title" app:drawableTopCompat="?attr/ic_empty_integrations" style="@style/UiKit.TextView.NoResults"/>
                 </LinearLayout>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.discord.utilities.view.recycler.BounceNestedScrollView>
     </com.discord.app.AppViewFlipper>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

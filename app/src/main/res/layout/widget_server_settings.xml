@@ -12,7 +12,7 @@
             <androidx.appcompat.widget.Toolbar android:background="?attr/colorBackgroundPrimary" style="@style/AppTheme.Toolbar"/>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView style="@style/AppTheme.AppBarScrollingViewBehavior">
+    <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/AppTheme.AppBarScrollingViewBehavior">
         <LinearLayout android:paddingBottom="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
             <LinearLayout android:id="@+id/server_settings_section_general_settings" style="@style/UiKit.ViewGroup.LinearLayout">
                 <TextView android:text="@string/settings" style="@style/UiKit.Settings.Item.Header"/>
@@ -53,5 +53,5 @@
                 <TextView android:id="@+id/server_settings_bans_option" android:text="@string/bans" app:drawableStartCompat="@drawable/ic_hammer_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -30,6 +30,14 @@ that compatibility. This documentation cleanup does not change the SDK settings.
 
 ## Architecture
 
+### Scroll bounce
+
+The chat spring now also runs on eligible vertical settings, server, profile,
+badges and shop pages. Static pages animate only the motion left after nested
+parents consume scrolling, without changing their scroll position or layout.
+Short content, opted-out scrollers and horizontal rails do not get a custom
+spring; the shared effect honors reduced motion. Device feel is still unverified.
+
 ### Microcord review and replacement 4.0 release
 
 The maintainer canceled the server-management expansion. Commit `05e1ff14`
