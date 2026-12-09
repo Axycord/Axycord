@@ -52,7 +52,8 @@ class ClientSettingsTest {
         val defaults = getters.associateWith { it.invoke(FeatureFlags) as Boolean }
         assertEquals(setOf("voiceMessagesEnabled", "avatarDecorationsEnabled", "nameplatesEnabled",
             "profileEffectsEnabled", "profileFramesEnabled", "maximumRefreshRateEnabled", "capitalizeSentencesEnabled",
-            "mediaMosaicEnabled", "favoritesServerEnabled"), defaults.filterValues { it }.keys.map { it.name }.toSet())
+            "mediaMosaicEnabled", "favoritesServerEnabled", "friendsCallShortcutEnabled", "friendsChatShortcutEnabled"),
+            defaults.filterValues { it }.keys.map { it.name }.toSet())
         assertFalse(FeatureFlags.disableServerProfilesEnabled())
 
         val scopes = Scope.entries.associate { it.id to MemoryPreferences() }
