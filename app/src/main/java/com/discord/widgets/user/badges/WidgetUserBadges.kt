@@ -84,7 +84,7 @@ class WidgetUserBadges : AppFragment(R.layout.widget_user_badges) {
         })
         binding.badgeRetry.isVisible = !state.ended && state.failure != null && state.failure != BadgeDirectoryViewModel.Failure.UNAVAILABLE
         binding.badgeAction.isVisible = own && !state.ended
-        binding.badgeAction.setText(R.string.axycord_badge_customize_button)
+        binding.badgeAction.setText(getString(R.string.axycord_badge_customize_button))
         binding.badgeAction.isEnabled = own && !state.ended && !state.saving && state.canManage
         binding.badgeAction.setIsLoading(state.saving)
         binding.badgeClose.isEnabled = !state.saving
