@@ -26,6 +26,7 @@ import com.discord.views.VitoImageView
  */
 class WidgetEmojiAdapter(
     private val onEmojiSelected: OnEmojiSelectedListener,
+    private val canPick: ((Emoji) -> Boolean)? = null,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     /** One row of the flat list. */
@@ -91,6 +92,7 @@ class WidgetEmojiAdapter(
             else -> EmojiViewHolder(
                 inflater.inflate(R.layout.emoji_picker_emoji_item, parent, false),
                 onEmojiSelected,
+                canPick,
             )
         }
     }
@@ -140,10 +142,23 @@ class WidgetEmojiAdapter(
     private class EmojiViewHolder(
         itemView: View,
         private val onEmojiSelected: OnEmojiSelectedListener,
+        private val canPick: ((Emoji) -> Boolean)?,
     ) : RecyclerView.ViewHolder(itemView) {
 
         private val image: VitoImageView = itemView as VitoImageView
         private val detector = MGImages.DistinctChangeDetector()
+
+        private var lock: android.graphics.drawable.Drawable? = null
+
+        init {
+            image.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> layoutLock() }
+        }
+
+        private fun layoutLock() {
+            val size = (12 * image.resources.displayMetrics.density).toInt()
+            val left = if (image.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0 else image.width - size
+            lock?.setBounds(left, image.height - size, left + size, image.height)
+        }
 
         fun bind(item: Item.EmojiItem) {
             MGImages.setImage(
@@ -159,7 +174,19 @@ class WidgetEmojiAdapter(
             } else {
                 item.emojiName
             }
-            image.alpha = if (item.emoji.isUsable()) 1f else ModelEmojiCustom.DISABLED_ALPHA / 255f
+            val usable = canPick?.invoke(item.emoji) ?: item.emoji.isUsable()
+            image.alpha = if (usable) 1f else ModelEmojiCustom.DISABLED_ALPHA / 255f
+            lock?.let(image.overlay::remove)
+            lock = null
+            if (!usable && canPick != null) {
+                image.contentDescription = image.context.getString(R.string.feature_locked_emoji, image.contentDescription)
+                lock = androidx.appcompat.content.res.AppCompatResources.getDrawable(image.context, R.drawable.ic_lock_24dp)
+                    ?.mutate()?.also {
+                        it.setTint(com.discord.utilities.color.ColorCompat.getThemedColor(image, R.attr.colorInteractiveActive))
+                        image.overlay.add(it)
+                    }
+                layoutLock()
+            }
             image.setOnClickListener { onEmojiSelected.onEmojiSelected(item.emoji) }
             image.setOnLongClickListener {
                 onEmojiSelected.onEmojiLongPressed(item.emoji)
@@ -168,6 +195,8 @@ class WidgetEmojiAdapter(
         }
 
         fun unbind() {
+            lock?.let(image.overlay::remove)
+            lock = null
             detector.clear(image)
             MGImages.cancelImageRequests(image)
         }

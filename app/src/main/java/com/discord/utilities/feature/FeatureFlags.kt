@@ -36,6 +36,8 @@ object FeatureFlags {
     fun setFriendsChatShortcutEnabled(enabled: Boolean) = setEnabled(ClientSettings.friendsChatShortcut, enabled)
     fun rightSwipeToReplyEnabled() = enabled(ClientSettings.rightSwipeToReply)
     fun setRightSwipeToReplyEnabled(enabled: Boolean) = setEnabled(ClientSettings.rightSwipeToReply, enabled)
+    fun doubleTapToReactEnabled() = enabled(ClientSettings.doubleTapToReact)
+    fun setDoubleTapToReactEnabled(enabled: Boolean) = setEnabled(ClientSettings.doubleTapToReact, enabled)
     fun voiceMessagesEnabled() = enabled(ClientSettings.voiceMessages)
     fun setVoiceMessagesEnabled(enabled: Boolean) = setEnabled(ClientSettings.voiceMessages, enabled)
     fun tapTapEnabled() = enabled(ClientSettings.tapTap)

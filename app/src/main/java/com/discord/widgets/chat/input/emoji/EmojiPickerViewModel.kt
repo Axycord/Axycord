@@ -38,6 +38,7 @@ class EmojiPickerViewModel(
     private val guildsSource: () -> Observable<Map<Long, Guild>> = { StoreStream.getGuilds().observeGuilds() },
     private val animationsSource: () -> Observable<Boolean> =
         { StoreStream.getUserSettings().observeIsAnimatedEmojisEnabled() },
+    private val keepLockedItems: Boolean = false,
 ) : AppViewModel<EmojiPickerViewModel.ViewState>(ViewState.Loading) {
 
     sealed class ViewState {
@@ -83,7 +84,7 @@ class EmojiPickerViewModel(
                 animationsEnabled,
                 contextType,
                 // Fake-Nitro makes every emoji look usable, but a reaction cannot be a link.
-                genuineOnly = forReaction && FeatureFlags.nitroSpoofEnabled(),
+                genuineOnly = forReaction && !keepLockedItems && FeatureFlags.nitroSpoofEnabled(),
             )
         }.ui(this).subscribe({ onItemsChanged(it) }, { /* keep whatever is already on screen */ })
     }

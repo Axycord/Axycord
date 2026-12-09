@@ -25,6 +25,11 @@ import com.discord.api.application.Application
 import com.discord.api.botuikit.ComponentType
 import com.discord.api.channel.Channel
 import com.discord.api.channel.isArchivedThread
+import com.discord.api.channel.isPrivate
+import com.discord.api.channel.isSystemDM
+import com.discord.api.permission.Permission
+import com.discord.utilities.permissions.PermissionUtils
+import com.discord.widgets.chat.input.emoji.QuickReactionPreference
 import com.discord.api.guildscheduledevent.GuildScheduledEvent
 import com.discord.api.message.activity.MessageActivityType
 import com.discord.api.message.reaction.MessageReaction
@@ -199,13 +204,14 @@ class WidgetChatListAdapterEventsHandler(
 
     override fun onMessageClicked(message: Message, isThreadStarterMessage: Boolean, anchor: View?) {
         val tapTap = FeatureFlags.tapTapEnabled() && TapTapBehavior.canHandle(message)
+        val react = FeatureFlags.doubleTapToReactEnabled() && !isThreadStarterMessage && TapTapBehavior.canHandle(message)
         val quickActions = FeatureFlags.quickMessageActionsEnabled() && anchor != null &&
             QuickMessageActionsBehavior.canShow(
                 message,
                 isThreadStarterMessage,
                 StoreStream.getChannels().getChannel(message.channelId)?.isArchivedThread() == true,
             )
-        if (!tapTap && !quickActions) {
+        if (!tapTap && !react && !quickActions) {
             handleSingleTap(message, isThreadStarterMessage)
             return
         }
@@ -216,7 +222,8 @@ class WidgetChatListAdapterEventsHandler(
         if (previous?.messageId == message.id && now - previous.startedAt <= tapWindow) {
             tapHandler.removeCallbacks(previous.callback)
             pendingTap = null
-            if (tapTap) handleDoubleTap(message)
+            if (react) handleDoubleTapReaction(message)
+            else if (tapTap) handleDoubleTap(message)
             return
         }
 
@@ -425,6 +432,20 @@ class WidgetChatListAdapterEventsHandler(
 
     private fun handleSingleTap(message: Message, isThreadStarterMessage: Boolean) {
         if (isThreadStarterMessage) StoreStream.getMessagesLoader().jumpToMessage(message.channelId, message.id)
+    }
+
+    private fun handleDoubleTapReaction(message: Message) {
+        val channel = StoreStream.getChannels().getChannel(message.channelId) ?: return
+        if (channel.isArchivedThread() || channel.isSystemDM()) return
+        val latest = StoreStream.getMessages().getMessage(message.channelId, message.id) ?: return
+        val emoji = QuickReactionPreference.forChannel(channel)
+        val exists = latest.reactions.orEmpty().any { it.emoji.reactionKey == emoji.reactionKey }
+        if (!channel.isPrivate()) {
+            val perms = StoreStream.getPermissions().getPermissionsByChannel()[channel.id]
+            if (!PermissionUtils.can(Permission.VIEW_CHANNEL or Permission.READ_MESSAGE_HISTORY, perms) ||
+                (!exists && !PermissionUtils.can(Permission.ADD_REACTIONS, perms))) return
+        }
+        messageActionCoordinator.toggleReaction(latest, emoji)
     }
 
     private fun handleDoubleTap(message: Message) {

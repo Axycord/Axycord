@@ -31,13 +31,18 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val choosingDefault = argumentsOrDefault.getBoolean(ARG_DEFAULT_REACTION)
         val picker = WidgetEmojiPicker.create(
-            EmojiPickerContextType.Chat,
+            if (choosingDefault) EmojiPickerContextType.Global else EmojiPickerContextType.Chat,
             EmojiPickerMode.BOTTOM_SHEET,
-            forReaction = forReaction,
+            forReaction = choosingDefault || forReaction,
+            globalReactionPreference = choosingDefault,
         ).apply {
-            onPicked = { emoji ->
-                listener?.invoke(emoji.toReactionEmoji())
+            onPicked = picked@{ emoji ->
+                if (choosingDefault) {
+                    if (!QuickReactionPreference.canPick(emoji)) return@picked
+                    QuickReactionPreference.save(emoji.toReactionEmoji())
+                } else listener?.invoke(emoji.toReactionEmoji())
                 dismiss()
             }
             if (superReactions) onSuperReactionToggled = { burst = it }
@@ -54,6 +59,13 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
 
     companion object {
         private const val SHEET_HEIGHT_RATIO = 0.9
+        private const val ARG_DEFAULT_REACTION = "default_reaction"
+
+        fun showForDefaultReaction(manager: FragmentManager) {
+            WidgetEmojiPickerSheet().apply {
+                arguments = Bundle().apply { putBoolean(ARG_DEFAULT_REACTION, true) }
+            }.show(manager, WidgetEmojiPickerSheet::class.java.simpleName)
+        }
 
         @JvmOverloads
         fun show(

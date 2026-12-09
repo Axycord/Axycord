@@ -46,6 +46,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
 
     private var _binding: WidgetEmojiPickerBinding? = null
     private var forReaction = false
+    private var globalReactionPreference = false
     private val binding get() = requireNotNull(_binding)
     private lateinit var viewModel: EmojiPickerViewModel
     private lateinit var emojiAdapter: WidgetEmojiAdapter
@@ -68,7 +69,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
 
     private val emojiSelectedListener = object : OnEmojiSelectedListener {
         override fun onEmojiSelected(emoji: Emoji) {
-            if (!emoji.isUsable()) {
+            if (!(if (globalReactionPreference) QuickReactionPreference.canPick(emoji) else emoji.isUsable())) {
                 showNitroUpsell()
                 return
             }
@@ -111,6 +112,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
         val contextType = arguments?.getSerializable(ARG_CONTEXT_TYPE) as? EmojiPickerContextType
             ?: EmojiPickerContextType.Chat
         forReaction = arguments?.getBoolean(ARG_FOR_REACTION) == true
+        globalReactionPreference = arguments?.getBoolean(ARG_GLOBAL_REACTION_PREFERENCE) == true
 
         viewModel = ViewModelProvider(
             this,
@@ -121,11 +123,13 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
                         requireContext().applicationContext,
                         contextType,
                         forReaction,
+                        keepLockedItems = globalReactionPreference,
                     ) as T
             },
         ).get(EmojiPickerViewModel::class.java)
 
-        emojiAdapter = WidgetEmojiAdapter(emojiSelectedListener)
+        emojiAdapter = WidgetEmojiAdapter(emojiSelectedListener,
+            if (globalReactionPreference) QuickReactionPreference::canPick else null)
         categoryAdapter = EmojiCategoryAdapter(::onCategorySelected)
 
         setUpEmojiRecycler()
@@ -297,6 +301,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
         private const val FLIPPER_GRID = 0
         private const val FLIPPER_EMPTY = 1
         private const val BACKSPACE_REPEAT_MS = 50L
+        private const val ARG_GLOBAL_REACTION_PREFERENCE = "global_reaction_preference"
         private const val NITRO_UPSELL_LOCATION = "Emoji Picker Locked Item"
 
         /** Restricts the picker to [contextType]; the default is the whole of the user's emoji. */
@@ -304,12 +309,14 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
             contextType: EmojiPickerContextType,
             mode: EmojiPickerMode = EmojiPickerMode.INLINE,
             forReaction: Boolean = false,
+            globalReactionPreference: Boolean = false,
         ): WidgetEmojiPicker =
             WidgetEmojiPicker().apply {
                 arguments = Bundle().apply {
                     putSerializable(ARG_CONTEXT_TYPE, contextType)
                     putSerializable(ARG_MODE, mode)
                     putBoolean(ARG_FOR_REACTION, forReaction)
+                    putBoolean(ARG_GLOBAL_REACTION_PREFERENCE, globalReactionPreference)
                 }
             }
     }

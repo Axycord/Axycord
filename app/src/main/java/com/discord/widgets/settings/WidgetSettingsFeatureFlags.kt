@@ -4,6 +4,15 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.util.TypedValue
+import android.content.res.ColorStateList
+import androidx.appcompat.widget.AppCompatImageButton
+import com.discord.utilities.color.ColorCompat
+import com.discord.views.CheckedSetting
+import com.discord.widgets.chat.input.emoji.WidgetEmojiPickerSheet
 import androidx.core.view.isVisible
 import com.discord.R
 import com.discord.app.AppFragment
@@ -44,6 +53,19 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsFeatureFlagsBinding.bind(view).also { this.binding = it }
         bindPages(binding)
+        binding.settingsFeatureDoubleTapToReact.apply {
+            isChecked = FeatureFlags.doubleTapToReactEnabled()
+            val gear = addInlineGear(this, R.string.feature_choose_double_tap_emoji) {
+                WidgetEmojiPickerSheet.showForDefaultReaction(parentFragmentManager)
+            }
+            gear.isVisible = isChecked
+            setOnCheckedListener { enabled ->
+                FeatureFlags.setDoubleTapToReactEnabled(enabled)
+                gear.isVisible = enabled
+            }
+            setLabelTagText(R.string.feature_new_43)
+            setLabelTagVisibility(true)
+        }
         binding.settingsFeatureRightSwipeToReply.apply {
             isChecked = FeatureFlags.rightSwipeToReplyEnabled()
             setOnCheckedListener(FeatureFlags::setRightSwipeToReplyEnabled)
@@ -291,6 +313,29 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         binding.settingsFeatureCustomizeMessages.setOnClickListener {
             WidgetSettingsMessageCustomization.launch(requireContext())
         }
+    }
+
+    private fun addInlineGear(setting: CheckedSetting, title: Int, action: () -> Unit): View {
+        val parent = setting.parent as LinearLayout
+        val index = parent.indexOfChild(setting)
+        val outerParams = setting.layoutParams
+        parent.removeViewAt(index)
+        val row = LinearLayout(setting.context).apply { gravity = Gravity.CENTER_VERTICAL }
+        val size = (48 * setting.resources.displayMetrics.density).toInt()
+        val gear = AppCompatImageButton(setting.context).apply {
+            contentDescription = context.getString(title)
+            setImageResource(R.drawable.ic_settings_grey_a60_24dp)
+            imageTintList = ColorStateList.valueOf(ColorCompat.getThemedColor(this, R.attr.colorInteractiveNormal))
+            val background = TypedValue()
+            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackground, background, true)) {
+                setBackgroundResource(background.resourceId)
+            }
+            setOnClickListener { action() }
+        }
+        row.addView(setting, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(gear, LinearLayout.LayoutParams(size, size))
+        parent.addView(row, index, outerParams)
+        return gear
     }
 
     private fun bindPages(binding: WidgetSettingsFeatureFlagsBinding) {
