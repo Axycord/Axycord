@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_boosts_transfer_failed">Could not confirm the transfer. Go back to Server Boosts to check where your boost is now.</string>
+    <string name="axycord_boosts_transfer_unavailable">This boost cannot be transferred right now. Check its availability and cooldown in Server Boosts.</string>
+</resources>

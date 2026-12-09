@@ -27,6 +27,7 @@ class WidgetGuildBoostTransfer : AppFragment(R.layout.widget_guild_boost_transfe
         )
     }
 
+    private lateinit var confirm: MaterialButton
     private lateinit var dimmer: DimmerView
     private lateinit var error: TextView
     private lateinit var previousGuild: GuildBoostConfirmationView
@@ -67,7 +68,9 @@ class WidgetGuildBoostTransfer : AppFragment(R.layout.widget_guild_boost_transfe
                     1,
                 ),
             )
-        view.findViewById<MaterialButton>(R.id.guild_boost_transfer_select).apply {
+        confirm = view.findViewById<MaterialButton>(R.id.guild_boost_transfer_select)
+        confirm.isEnabled = false
+        confirm.apply {
             text = context.i18nFormat(
                 R.string.premium_guild_subscribe_transfer_confirm_confirmation,
                 "slotCount" to context.i18nPlural(
@@ -89,20 +92,31 @@ class WidgetGuildBoostTransfer : AppFragment(R.layout.widget_guild_boost_transfe
         when (state) {
             GuildBoostTransferInProgressViewModel.ViewState.ErrorLoading -> activity?.finish()
             GuildBoostTransferInProgressViewModel.ViewState.Loading -> {
+                confirm.isEnabled = false
                 dimmer.setDimmed(true)
                 error.visibility = View.INVISIBLE
             }
             GuildBoostTransferInProgressViewModel.ViewState.ErrorTransfer -> {
+                confirm.isEnabled = false
                 dimmer.setDimmed(false)
+                error.setText(R.string.axycord_boosts_transfer_failed)
+                error.visibility = View.VISIBLE
+            }
+            GuildBoostTransferInProgressViewModel.ViewState.Unavailable -> {
+                confirm.isEnabled = false
+                dimmer.setDimmed(false)
+                error.setText(R.string.axycord_boosts_transfer_unavailable)
                 error.visibility = View.VISIBLE
             }
             is GuildBoostTransferInProgressViewModel.ViewState.PreTransfer -> {
+                confirm.isEnabled = !state.isTransferInProgress
                 dimmer.setDimmed(state.isTransferInProgress)
                 error.visibility = View.INVISIBLE
                 previousGuild.configure(state.previousGuild, -1)
                 targetGuild.configure(state.targetGuild, 1)
             }
             is GuildBoostTransferInProgressViewModel.ViewState.PostTransfer -> {
+                confirm.isEnabled = false
                 GuildBoostActivatedDialog.show(
                     parentFragmentManager,
                     requireContext(),
@@ -133,8 +147,8 @@ class WidgetGuildBoostTransfer : AppFragment(R.layout.widget_guild_boost_transfe
                 Intent()
                     .putExtra(INTENT_EXTRA_PREVIOUS_GUILD_ID, previousGuildId)
                     .putExtra(INTENT_EXTRA_TARGET_GUILD_ID, targetGuildId)
-                    .putExtra(INTENT_EXTRA_SLOT_ID, slot?.id)
-                    .putExtra(INTENT_EXTRA_SUBSCRIPTION_ID, slot?.premiumGuildSubscription?.id),
+                    .putExtra(INTENT_EXTRA_SLOT_ID, slot?.id ?: -1L)
+                    .putExtra(INTENT_EXTRA_SUBSCRIPTION_ID, slot?.premiumGuildSubscription?.id ?: -1L),
             )
         }
     }

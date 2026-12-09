@@ -3,6 +3,7 @@ package com.discord.widgets.servers.guildboost
 import androidx.annotation.MainThread
 import com.discord.app.AppViewModel
 import com.discord.models.domain.ModelAppliedGuildBoost
+import com.discord.models.domain.ModelGuildBoostSlot
 import com.discord.models.guild.Guild
 import com.discord.restapi.RestAPIParams
 import com.discord.stores.StoreGuildBoost
@@ -12,6 +13,7 @@ import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.computationLatest
 import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
+import rx.Completable
 import rx.Observable
 import rx.Subscription
 
@@ -26,6 +28,8 @@ class GuildBoostTransferInProgressViewModel(
         { guildId, params -> RestAPI.api.subscribeToGuild(guildId, params) },
     val storeGuildBoost: StoreGuildBoost = StoreStream.getGuildBoost(),
     storeObservable: Observable<StoreState> = observeStores(previousGuildId, targetGuildId),
+    private val now: () -> Long = System::currentTimeMillis,
+    private val refreshSlots: () -> Unit = storeGuildBoost::fetchUserGuildBoostState,
 ) : AppViewModel<GuildBoostTransferInProgressViewModel.ViewState>(ViewState.Loading) {
     data class StoreState(
         val previousGuild: Guild?,
@@ -37,6 +41,7 @@ class GuildBoostTransferInProgressViewModel(
         object Loading : ViewState()
         object ErrorLoading : ViewState()
         object ErrorTransfer : ViewState()
+        object Unavailable : ViewState()
 
         data class PreTransfer(
             val previousGuild: Guild,
@@ -52,6 +57,7 @@ class GuildBoostTransferInProgressViewModel(
     }
 
     private var guildBoostingSubscription: Subscription? = null
+    private var loadedSlot: ModelGuildBoostSlot? = null
 
     init {
         storeObservable.computationLatest().ui(this).appSubscribe(javaClass, onNext = ::handleStoreState)
@@ -65,36 +71,61 @@ class GuildBoostTransferInProgressViewModel(
             updateViewState(ViewState.ErrorLoading)
             return
         }
-        val count = (storeState.guildBoostState as? StoreGuildBoost.State.Loaded)
-            ?.boostSlotMap
-            ?.values
-            ?.count { it.premiumGuildSubscription?.guildId == targetGuildId }
-            ?: 0
-        updateViewState(ViewState.PreTransfer(previousGuild, targetGuild, count, false))
+        val current = viewState
+        if (current == ViewState.ErrorTransfer || current is ViewState.PostTransfer ||
+            (current is ViewState.PreTransfer && current.isTransferInProgress)) return
+        when (val boosts = storeState.guildBoostState) {
+            StoreGuildBoost.State.Loading -> updateViewState(ViewState.Loading)
+            StoreGuildBoost.State.Failure -> updateViewState(ViewState.Unavailable)
+            is StoreGuildBoost.State.Loaded -> {
+                loadedSlot = boosts.boostSlotMap[slotId]
+                if (!canTransfer()) {
+                    updateViewState(ViewState.Unavailable)
+                    return
+                }
+                val count = boosts.boostSlotMap.values.count { it.premiumGuildSubscription?.guildId == targetGuildId }
+                updateViewState(ViewState.PreTransfer(previousGuild, targetGuild, count, false))
+            }
+        }
+    }
+
+    private fun canTransfer(): Boolean {
+        val slot = loadedSlot ?: return false
+        val applied = slot.premiumGuildSubscription ?: return false
+        return slotId > 0L && boostId > 0L && previousGuildId > 0L && targetGuildId > 0L &&
+            previousGuildId != targetGuildId && slot.id == slotId && applied.id == boostId &&
+            applied.guildId == previousGuildId && !slot.canceled && slot.cooldownExpiresAtTimestamp <= now()
     }
 
     @MainThread
     fun transferGuildBoost() {
-        val current = requireViewState()
-        if (current is ViewState.PreTransfer) {
-            updateViewState(current.copy(isTransferInProgress = true))
+        val current = viewState as? ViewState.PreTransfer ?: return
+        if (current.isTransferInProgress) return
+        if (!canTransfer()) {
+            updateViewState(ViewState.Unavailable)
+            return
         }
-        unsubscribeFromGuild(previousGuildId, boostId)
-            .flatMap {
-                subscribeToGuild(targetGuildId, RestAPIParams.GuildBoosting(listOf(slotId)))
-            }
+        updateViewState(current.copy(isTransferInProgress = true))
+        // Continue on successful completion even when the DELETE response has no body.
+        Completable.fromObservable(Observable.defer { unsubscribeFromGuild(previousGuildId, boostId) })
+            .andThen(Observable.defer { subscribeToGuild(targetGuildId, RestAPIParams.GuildBoosting(listOf(slotId))) })
+            .filter { boosts -> boosts.any { it.guildId == targetGuildId } }
+            .take(1)
+            .switchIfEmpty(Observable.error(IllegalStateException("Transfer result was not confirmed")))
             .restSubscribeOn(false)
             .ui(this)
             .appSubscribe(
                 javaClass,
                 subscriptionHandler = { guildBoostingSubscription = it },
-                errorHandler = { updateViewState(ViewState.ErrorTransfer) },
+                errorHandler = {
+                    updateViewState(ViewState.ErrorTransfer)
+                    // The old server may have released the slot before the second request
+                    // failed. Reload account state rather than attempting a blind rollback.
+                    refreshSlots()
+                },
             ) {
-                storeGuildBoost.fetchUserGuildBoostState()
-                val state = requireViewState()
-                if (state is ViewState.PreTransfer) {
-                    updateViewState(ViewState.PostTransfer(state.targetGuild, state.targetGuildSubscriptionCount))
-                }
+                updateViewState(ViewState.PostTransfer(current.targetGuild, current.targetGuildSubscriptionCount))
+                refreshSlots()
             }
     }
 
