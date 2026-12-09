@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.discord.app.DiscordViewInflater
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +79,27 @@ class ScrollBounceTest {
         assertFalse(horizontal.edgeEffectFactory is BounceEdgeEffectFactory)
         assertFalse(disabled.edgeEffectFactory is BounceEdgeEffectFactory)
         assertEquals(View.OVER_SCROLL_NEVER, disabled.overScrollMode)
+    }
+
+    @Test
+    fun legacySettingsScrollTypesKeepTheirBindingsAndUseTheSharedSpring() {
+        val inflater = DiscordViewInflater()
+        val attrs = org.robolectric.Robolectric.buildAttributeSet().build()
+        val nested = inflater.createView(null, "androidx.core.widget.NestedScrollView", context,
+            attrs, false, false, false, false)
+        assertTrue(nested is BounceNestedScrollView)
+        val framework = inflater.createView(null, "ScrollView", context, attrs,
+            false, false, false, false) as BounceScrollView
+        framework.addView(View(context).apply { minimumHeight = 1400 })
+        framework.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY))
+        framework.layout(0, 0, 320, 400)
+        framework.dispatchNestedScroll(0, 0, 0, -96, null)
+        assertTrue(framework.bounceOffset > 0f)
+        assertEquals(0, framework.scrollY)
+        framework.stopNestedScroll()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(0f, framework.bounceOffset, 0.05f)
     }
 
     private fun pageWithContent(contentHeight: Int) = BounceNestedScrollView(context).apply {

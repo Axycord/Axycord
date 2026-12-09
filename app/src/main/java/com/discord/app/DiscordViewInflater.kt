@@ -6,6 +6,8 @@ import android.text.style.ClickableSpan
 import android.util.AttributeSet
 import android.view.View
 import androidx.appcompat.widget.AppCompatTextView
+import com.discord.utilities.view.recycler.BounceNestedScrollView
+import com.discord.utilities.view.recycler.BounceScrollView
 import com.discord.utilities.views.CachedIdsBarrier
 import com.discord.utilities.views.CachedIdsGroup
 import com.discord.widgets.settings.SettingsStrings
@@ -40,8 +42,10 @@ class DiscordViewInflater : MaterialComponentsViewInflater() {
             if (rendered.hasLinks()) movementMethod = LinkMovementMethod.getInstance()
         }
 
-    /** Name-listed ConstraintLayout helpers resolve their ids once; see [CachedIdsBarrier]. */
+    /** Preserve recovered layout binding types while substituting first-party view helpers. */
     override fun createView(context: Context, name: String, attrs: AttributeSet): View? = when (name) {
+        "androidx.core.widget.NestedScrollView" -> BounceNestedScrollView(context, attrs)
+        "ScrollView", "android.widget.ScrollView" -> BounceScrollView(context, attrs)
         "androidx.constraintlayout.widget.Barrier" -> CachedIdsBarrier(context, attrs)
         "androidx.constraintlayout.widget.Group" -> CachedIdsGroup(context, attrs)
         else -> super.createView(context, name, attrs)

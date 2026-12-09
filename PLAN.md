@@ -33,7 +33,9 @@ that compatibility. This documentation cleanup does not change the SDK settings.
 ### Scroll bounce
 
 The chat spring now also runs on eligible vertical settings, server, profile,
-badges and shop pages. Static pages animate only the motion left after nested
+badges, Quests and shop pages. The themed inflater keeps both recovered
+ScrollView binding types while supplying the spring to account, privacy, voice,
+notifications, app access and legacy server settings layouts. Static pages animate only the motion left after nested
 parents consume scrolling, without changing their scroll position or layout.
 Short content, opted-out scrollers and horizontal rails do not get a custom
 spring; the shared effect honors reduced motion. Device feel is still unverified.
