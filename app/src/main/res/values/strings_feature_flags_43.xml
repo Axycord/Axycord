@@ -4,8 +4,8 @@
     <string name="feature_friends_call_shortcut_description">Show the Call button on friend rows.</string>
     <string name="feature_friends_chat_shortcut">Friends Chat Shortcut</string>
     <string name="feature_friends_chat_shortcut_description">Show the Chat button on friend rows.</string>
-    <string name="feature_right_swipe_to_reply">Right Swipe to Reply</string>
-    <string name="feature_right_swipe_to_reply_description">Swipe a message right to reply without opening the channel list.</string>
+    <string name="feature_left_swipe_to_reply">Left Swipe to Reply</string>
+    <string name="feature_left_swipe_to_reply_description">Swipe a message left to reply.</string>
     <string name="feature_double_tap_to_react">Double Tap to React</string>
     <string name="feature_double_tap_to_react_description">Double tap a message to react with your chosen emoji.</string>
     <string name="feature_locked_emoji">%1$s, locked</string>

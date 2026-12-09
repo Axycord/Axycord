@@ -86,7 +86,7 @@ object ClientSettings {
 
     val friendsCallShortcut = register(BooleanSetting("feature_friends_call_shortcut", true))
     val friendsChatShortcut = register(BooleanSetting("feature_friends_chat_shortcut", true))
-    val rightSwipeToReply = register(BooleanSetting("feature_right_swipe_to_reply", false))
+    val leftSwipeToReply = register(BooleanSetting("feature_left_swipe_to_reply", true))
     val doubleTapReactionEmoji = register(StringSetting("feature_double_tap_reaction_emoji"))
     val doubleTapToReact = register(BooleanSetting("feature_double_tap_to_react", false))
     val voiceMessages = register(BooleanSetting("feature_voice_messages", true))
@@ -266,7 +266,7 @@ object ClientSettings {
         registry["$scope/$key"]?.let { return it }
         if (scope != Scope.DEFAULT.id) return null
         // Accept old backups without exposing the retired combined setting as an active flag.
-        if (key == LEGACY_STATUS_INDICATORS_KEY) return BooleanSetting(key)
+        if (key == LEGACY_STATUS_INDICATORS_KEY || key == "feature_right_swipe_to_reply") return BooleanSetting(key)
         if (headerPluginPattern.matches(key) || pluginEnabled.matches(key)) return BooleanSetting(key, true)
         if (packageEnabled.matches(key)) return BooleanSetting(key)
         val forum = forumPreference.matchEntire(key) ?: return null

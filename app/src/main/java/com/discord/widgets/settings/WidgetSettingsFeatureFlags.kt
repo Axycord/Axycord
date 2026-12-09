@@ -67,9 +67,9 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             setLabelTagText(R.string.feature_new_43)
             setLabelTagVisibility(true)
         }
-        binding.settingsFeatureRightSwipeToReply.apply {
-            isChecked = FeatureFlags.rightSwipeToReplyEnabled()
-            setOnCheckedListener(FeatureFlags::setRightSwipeToReplyEnabled)
+        binding.settingsFeatureLeftSwipeToReply.apply {
+            isChecked = FeatureFlags.leftSwipeToReplyEnabled()
+            setOnCheckedListener(FeatureFlags::setLeftSwipeToReplyEnabled)
             setLabelTagText(R.string.feature_new_43)
             setLabelTagVisibility(true)
         }

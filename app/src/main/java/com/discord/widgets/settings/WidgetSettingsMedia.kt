@@ -8,6 +8,7 @@ import com.discord.databinding.WidgetSettingsMediaBinding
 import com.discord.stores.Favorites
 import com.discord.stores.StoreStream
 import com.discord.stores.UserSettings
+import com.discord.utilities.feature.FeatureFlags
 import com.discord.views.CheckedSetting
 import com.discord.views.RadioManager
 import rx.functions.Action1
@@ -76,13 +77,13 @@ class WidgetSettingsMedia : AppFragment(R.layout.widget_settings_media) {
         binding.settingsTextImagesReactionsToggle.bind(UserSettings.renderReactions.get(), UserSettings.renderReactions::set)
         binding.settingsTextImagesEmoticonsToggle.bind(UserSettings.convertEmoticons.get(), UserSettings.convertEmoticons::set)
 
-        // RN keeps this as its own "Swiping Right to Left" radio under Text & Images.
+        // Keep this Text & Images shortcut in sync with the Feature Flags switch.
         val details = binding.settingsTextImagesSwipeChannelDetails
         val reply = binding.settingsTextImagesSwipeReply
         val swipe = RadioManager(listOf(details, reply))
-        swipe.setChecked(if (UserSettings.swipeToReply.get()) reply else details)
-        details.setContainerClickListener { swipe.setChecked(details); UserSettings.swipeToReply.set(false) }
-        reply.setContainerClickListener { swipe.setChecked(reply); UserSettings.swipeToReply.set(true) }
+        swipe.setChecked(if (FeatureFlags.leftSwipeToReplyEnabled()) reply else details)
+        details.setContainerClickListener { swipe.setChecked(details); FeatureFlags.setLeftSwipeToReplyEnabled(false) }
+        reply.setContainerClickListener { swipe.setChecked(reply); FeatureFlags.setLeftSwipeToReplyEnabled(true) }
 
         listOf(
             binding.settingsTextImagesDisplayHeader,

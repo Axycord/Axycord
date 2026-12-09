@@ -54,7 +54,7 @@ class ClientSettingsTest {
             "profileEffectsEnabled", "profileFramesEnabled", "maximumRefreshRateEnabled", "capitalizeSentencesEnabled",
             "mediaMosaicEnabled", "favoritesServerEnabled", "friendsCallShortcutEnabled", "friendsChatShortcutEnabled",
             "dmListCustomizationsEnabled", "channelSidebarCustomizationsEnabled", "footerCustomizationsEnabled",
-            "profilePopoutCustomizationsEnabled", "profileTabCustomizationsEnabled"),
+            "profilePopoutCustomizationsEnabled", "profileTabCustomizationsEnabled", "leftSwipeToReplyEnabled"),
             defaults.filterValues { it }.keys.map { it.name }.toSet())
         assertFalse(FeatureFlags.disableServerProfilesEnabled())
 
@@ -229,6 +229,19 @@ class ClientSettingsTest {
                 PluginSurfaceCustomization.save(surface, emptyList())
             }
         }
+    }
+
+    @Test
+    fun `left swipe defaults to reply and can be disabled`() {
+        val preferences = MemoryPreferences()
+        SharedPreferencesProvider.setInstanceForTesting(preferences)
+        assertEquals(Type.BOOLEAN, ClientSettings.backupType("default", "feature_right_swipe_to_reply"))
+        preferences.edit().putBoolean("feature_right_swipe_to_reply", false).apply()
+        assertTrue(FeatureFlags.leftSwipeToReplyEnabled())
+        FeatureFlags.setLeftSwipeToReplyEnabled(false)
+        assertFalse(FeatureFlags.leftSwipeToReplyEnabled())
+        FeatureFlags.setLeftSwipeToReplyEnabled(true)
+        assertTrue(FeatureFlags.leftSwipeToReplyEnabled())
     }
 
     @Test

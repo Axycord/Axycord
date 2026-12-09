@@ -16,7 +16,6 @@ import com.discord.api.message.MessageTypes
 import com.discord.api.permission.Permission
 import com.discord.models.message.Message
 import com.discord.stores.StoreStream
-import com.discord.stores.UserSettings
 import com.discord.utilities.color.ColorCompat
 import com.discord.utilities.dimen.dpToPixels
 import com.discord.utilities.permissions.PermissionUtils
@@ -26,8 +25,7 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * Swipe a message to reply. Left and right are independently controlled by their existing
- * Discord text setting and the Axycord right-swipe flag respectively.
+ * Swipe a message left to reply when the left-swipe flag is enabled.
  *
  * A message spans several rows (text, attachments, embeds, stickers); they all follow the finger
  * together up to [MAX_DP] and spring back, with one reply arrow fading in beside them. Passing
@@ -38,7 +36,7 @@ internal class SwipeToReply(
     context: Context,
     private val messageAt: (RecyclerView.ViewHolder) -> Message?,
     private val onReply: (Message) -> Unit,
-) : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+) : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
     private val trigger = dpToPixels(TRIGGER_DP).toFloat()
     private val maxOffset = dpToPixels(MAX_DP).toFloat()
@@ -112,14 +110,11 @@ internal class SwipeToReply(
         private const val MAX_DP = 96
         private const val ICON_MARGIN_DP = 24
 
-        fun leftEnabled() = UserSettings.swipeToReply.get()
-        fun rightEnabled() = FeatureFlags.rightSwipeToReplyEnabled()
+        fun leftEnabled() = FeatureFlags.leftSwipeToReplyEnabled()
 
-        private fun enabledDirections() =
-            (if (leftEnabled()) ItemTouchHelper.LEFT else 0) or
-                (if (rightEnabled()) ItemTouchHelper.RIGHT else 0)
+        private fun enabledDirections() = if (leftEnabled()) ItemTouchHelper.LEFT else 0
 
-        /** Apply the same Reply rule in both directions. */
+        /** Apply the same eligibility rules as the reply action. */
         fun canReply(message: Message): Boolean {
             if (!TapTapBehavior.canHandle(message) || message.type !in MessageTypes.REPLYABLE) return false
             val channel = StoreStream.getChannels().getChannel(message.channelId) ?: return false

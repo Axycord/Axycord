@@ -123,7 +123,6 @@ class WidgetChatList : AppFragment(R.layout.widget_chat_list), WidgetChatListAct
     override fun onDestroyView() {
         if (recycler?.width == EmbedResourceUtils.chatListWidthPx) EmbedResourceUtils.chatListWidthPx = 0
         panels?.childClaimsLeftSwipe = null
-        panels?.childClaimsRightSwipe = null
         panels = null
         recycler?.layoutManager = null
         recycler?.adapter = null
@@ -160,7 +159,6 @@ class WidgetChatList : AppFragment(R.layout.widget_chat_list), WidgetChatListAct
                 ?.let(SwipeToReply::canReply) == true
         }
         panels.childClaimsLeftSwipe = { SwipeToReply.leftEnabled() && canClaim(it) }
-        panels.childClaimsRightSwipe = { SwipeToReply.rightEnabled() && canClaim(it) }
     }
 
     /** The message a chat row belongs to; null for rows that are not part of one. */
