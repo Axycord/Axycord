@@ -72,8 +72,7 @@ class WidgetBadgeDetails : AppBottomSheet() {
         if (state.ended) {
             binding.badgeDetailName.setText(R.string.axycord_badge_session_ended)
             listOf(binding.badgeDetailIcon, binding.badgeDetailContent, binding.badgeDetailCategory,
-                binding.badgeDetailSummary, binding.badgeDetailRarity, binding.badgeDetailLoading,
-                binding.badgeDetailNotice).forEach { it.isVisible = false }
+                binding.badgeDetailSummary, binding.badgeDetailRarity, binding.badgeDetailLoading).forEach { it.isVisible = false }
             return
         }
         val badge = state.badge
@@ -88,7 +87,6 @@ class WidgetBadgeDetails : AppBottomSheet() {
         binding.badgeDetailName.text = rank ?: title
         bindBadgeImage(binding.badgeDetailIcon, fallback.copy(iconUrl = artwork), imageChanges)
         binding.badgeDetailLoading.isVisible = state.loading
-        binding.badgeDetailNotice.isVisible = false
         val numbers = NumberFormat.getNumberInstance()
         val summary = buildList {
             badge?.infoLabel?.takeIf(String::isNotBlank)?.let(::add)

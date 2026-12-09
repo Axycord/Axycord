@@ -16,7 +16,7 @@ internal object BadgeVisibilityPolicy {
 
     /** Preserve profile-only badges, but never bring back a hidden/unearned catalog entry. */
     fun profileOnlyBadges(profile: List<Badge>, catalogIds: Set<Int>): List<Badge> =
-        profile.filter { directoryId(it.badgeId) !in catalogIds }
+        profile.filter { badge -> directoryId(badge.badgeId)?.let { it !in catalogIds } ?: true }
 
     /** Merge one explicit action into a fresh catalog, retaining other clients' hidden badges. */
     fun hiddenAfter(catalog: List<DirectoryBadge>, badgeId: Int, hidden: Boolean): List<Int> {

@@ -10,7 +10,6 @@
             <TextView android:id="@+id/badge_detail_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:textColor="?attr/colorTextMuted" style="@style/UiKit.TextView" />
             <TextView android:id="@+id/badge_detail_rarity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="8dp" android:background="@drawable/bg_badge_details_card" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="4dp" android:paddingBottom="4dp" style="@style/UiKit.TextView.Semibold" />
             <ProgressBar android:id="@+id/badge_detail_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:visibility="gone" />
-            <TextView android:id="@+id/badge_detail_notice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" style="@style/UiKit.TextView" />
             <LinearLayout android:id="@+id/badge_detail_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp" android:padding="14dp" android:background="@drawable/bg_badge_details_card" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
