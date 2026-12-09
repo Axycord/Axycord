@@ -1,6 +1,5 @@
 package com.discord.widgets.settings
 
-import com.discord.api.premium.PremiumTier
 import com.discord.api.utcdatetime.UtcDateTime
 import com.discord.widgets.settings.guildboost.SettingsGuildBoostViewModel
 import com.discord.widgets.settings.premium.ClaimOutboundPromoViewModel
@@ -57,7 +56,8 @@ class RemainingSettingsContractsTest {
             guildBoostItems = emptyList(),
             sampleGuildItems = emptyList(),
             pendingAction = null,
-            userPremiumTier = PremiumTier.NONE,
+            availableCount = 0,
+            appliedCount = 0,
         )
 
         assertNull(gifting.lastCopiedCode)
