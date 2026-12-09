@@ -106,6 +106,14 @@ when both are enabled; a custom reaction requires genuine premium entitlement an
 is rechecked before use. Existing customizable flags use their inline gears.
 Android build, lint and device checks were intentionally deferred by the maintainer.
 
+### Axycord 4.4
+
+User Settings opens a themed Server Boosts screen. Badge details prefer official
+achievement art over the small tier icon and retain a fallback for unavailable
+assets. The DM List, Channel Sidebar, Footer, Profile Popouts, and Profile Tabs
+each have a feature switch plus an inline settings gear. Disabling customizations
+keeps the saved layout. Orbs Shop and Quests use inline gears.
+
 ### Application and state
 
 - `App` initializes the process; `AppActivity` hosts fragments and dedicated
