@@ -34,7 +34,6 @@
             <TextView android:id="@+id/settings_billing_quests" android:visibility="gone" android:text="@string/axycord_quest_setting" app:drawableStartCompat="@drawable/ic_axycord_quests" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/settings_billing_orbs_shop" android:visibility="gone" android:text="@string/axycord_orbs_shop" app:drawableStartCompat="@drawable/ic_axycord_shop" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
             <TextView android:id="@+id/settings_billing_server_boosts" android:text="@string/axycord_server_boosts" app:drawableStartCompat="@drawable/ic_settings_boost_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>
-            <TextView android:id="@+id/settings_server_boosts_status" android:text="@string/axycord_coming_soon" style="@style/UiKit.Settings.Item.SubText.Attached"/>
             <View android:id="@+id/app_settings_divider" style="@style/UiKit.Settings.Divider"/>
             <TextView android:id="@+id/app_settings_header" android:text="@string/app_settings" style="@style/UiKit.Settings.Item.Header"/>
             <TextView android:id="@+id/voice" android:text="@string/voice_and_video" app:drawableStartCompat="@drawable/ic_voice_settings_24dp" app:drawableTint="?attr/colorInteractiveNormal" style="@style/UiKit.Settings.Item.Icon"/>

@@ -228,7 +228,6 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
             R.id.settings_billing_quests,
             R.id.settings_billing_orbs_shop,
             R.id.settings_billing_server_boosts,
-            R.id.settings_server_boosts_status,
             R.id.settings_switch_accounts,
             R.id.settings_logout,
             R.id.developer_options_divider,
