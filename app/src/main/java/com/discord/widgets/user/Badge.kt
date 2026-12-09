@@ -257,8 +257,8 @@ data class Badge(
         /**
          * Tap handler for a badge row.
          *
-         * Modern profiles open their owner's directory/details. A badge without a known profile
-         * identity retains its accessible tooltip instead.
+         * Open the profile owner's collection before showing individual badge details.
+         * A badge without a known owner can still show its own metadata.
          */
         @JvmStatic
         @JvmOverloads
@@ -266,7 +266,11 @@ data class Badge(
             userId: () -> Long? = { null }): (Badge) -> Unit =
             { badge ->
                 val target = badge.ownerId?.takeIf { it > 0 } ?: userId()?.takeIf { it > 0 }
-                com.discord.widgets.user.badges.WidgetBadgeDetails.show(fragmentManager, target, badge)
+                if (target != null) {
+                    com.discord.widgets.user.badges.WidgetUserBadges.open(context, target)
+                } else {
+                    com.discord.widgets.user.badges.WidgetBadgeDetails.show(fragmentManager, null, badge)
+                }
             }
     }
 }

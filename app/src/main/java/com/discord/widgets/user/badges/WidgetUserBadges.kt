@@ -41,9 +41,9 @@ class WidgetUserBadges : AppFragment(R.layout.widget_user_badges) {
         binding.badgeRetry.setOnClickListener { model?.refresh(force = true) }
         binding.badgeAction.setOnClickListener {
             val model = model ?: return@setOnClickListener
-            if (model.requireViewState().ended) return@setOnClickListener
-            if (model.isOwn) WidgetBadgeCustomization.show(parentFragmentManager, model.userId, true)
-            else openOwn(requireContext())
+            if (model.isOwn && model.requireViewState().canManage) {
+                WidgetBadgeCustomization.show(parentFragmentManager, model.userId, true)
+            }
         }
         if (model == null) render(BadgeDirectoryViewModel.State(loading = false, ended = true))
     }
@@ -79,8 +79,9 @@ class WidgetUserBadges : AppFragment(R.layout.widget_user_badges) {
             else -> R.string.axycord_badge_failed
         })
         binding.badgeRetry.isVisible = !state.ended && state.failure != null && state.failure != BadgeDirectoryViewModel.Failure.UNAVAILABLE
-        binding.badgeAction.setText(getString(if (own) R.string.axycord_badge_customize_button else R.string.axycord_badge_view_yours))
-        binding.badgeAction.isEnabled = !state.ended && !state.saving && (!own || state.canManage)
+        binding.badgeAction.isVisible = own && !state.ended
+        binding.badgeAction.setText(R.string.axycord_badge_customize_button)
+        binding.badgeAction.isEnabled = own && !state.ended && !state.saving && state.canManage
         binding.badgeAction.setIsLoading(state.saving)
         binding.badgeClose.isEnabled = !state.saving
     }

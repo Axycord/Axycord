@@ -156,7 +156,9 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         }
         binding.root.onInterceptTouchEvent = ::finishBioEditOutside
         binding.userSettingsProfileHeaderView.setOnAvatarRepresentativeColorUpdated { color -> avatarColorHex = colorHex(color) }
-        binding.userSettingsProfileHeaderView.setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()))
+        binding.userSettingsProfileHeaderView.setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()) {
+                StoreStream.getUsers().getMe().id
+            })
         parentFragmentManager.setFragmentResultListener(
             WidgetEditProfileBannerSheet.REQUEST_KEY,
             viewLifecycleOwner,

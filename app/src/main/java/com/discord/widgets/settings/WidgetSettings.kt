@@ -89,7 +89,9 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
         }
 
         binding.userSettingsProfileHeaderView.apply {
-            setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()))
+            setOnBadgeClick(Badge.onBadgeClick(parentFragmentManager, requireContext()) {
+                StoreStream.getUsers().getMe().id
+            })
             setOnBannerPress { viewModel.toggleAllowAnimationInReducedMotion() }
         }
 
