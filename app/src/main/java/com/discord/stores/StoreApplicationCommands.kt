@@ -121,6 +121,10 @@ class StoreApplicationCommands(
     private var currentUserId = 0L
     @Volatile private var persistedIndexCache = PersistedIndexCache()
 
+    /** Index requests made while the saved indexes are still being read; null once they are in. */
+    private var requestsAwaitingIndexCache: MutableList<() -> Unit>? = null
+    private var indexCacheLoadGeneration = 0L
+
     /**
      * Saved indexes checked against the server since the gateway last connected ("user", "guild:id", "channel:id").
      * A saved index paints the picker at once, but on its own it would serve removed commands
@@ -246,19 +250,48 @@ class StoreApplicationCommands(
 
     @StoreThread
     fun handleConnectionOpen(payload: ModelPayload) {
+        val previousUserId = currentUserId
         sessionId = payload.sessionId
         currentUserId = payload.me?.id ?: 0L
         // As the official client does on CONNECTION_OPEN: every index may have changed while the
         // socket was down, so each is checked again the next time it is used.
         revalidatedIndexes.clear()
-        val cached = indexCachePersister.get()
-        persistedIndexCache = if (currentUserId > 0L && cached.userId == currentUserId) {
-            cached
-        } else {
-            PersistedIndexCache(userId = currentUserId).also {
-                indexCachePersister.set(it, persist = true)
+        val userId = currentUserId
+        if (persistedIndexCache.userId != userId) persistedIndexCache = PersistedIndexCache(userId = userId)
+        // The saved indexes run to megabytes and take hundreds of milliseconds to decode on a slow
+        // phone. Read inside READY they held the store thread, and the open channel's first page
+        // queued behind it; read in the background, only an index request has to wait for them.
+        val generation = ++indexCacheLoadGeneration
+        if (previousUserId != userId || requestsAwaitingIndexCache == null) {
+            requestsAwaitingIndexCache = mutableListOf()
+        }
+        Observable.fromCallable { indexCachePersister.get() }
+            .subscribeOn(Schedulers.io())
+            .subscribe(
+                { cached -> dispatcher.schedule { restorePersistedIndexCache(userId, generation, cached) } },
+                { dispatcher.schedule { restorePersistedIndexCache(userId, generation, null) } },
+            )
+    }
+
+    /** Lays the saved indexes under any fetched since READY, then runs the requests that waited. */
+    @StoreThread
+    private fun restorePersistedIndexCache(userId: Long, generation: Long, cached: PersistedIndexCache?) {
+        if (generation != indexCacheLoadGeneration || currentUserId != userId) return
+        val current = persistedIndexCache
+        if (userId > 0L && current.userId == userId) {
+            if (cached?.userId == userId) {
+                persistedIndexCache = current.copy(
+                    userIndex = current.userIndex ?: cached.userIndex,
+                    guildIndexes = cached.guildIndexes + current.guildIndexes,
+                    channelIndexes = cached.channelIndexes + current.channelIndexes,
+                )
+            } else {
+                indexCachePersister.set(current, persist = true)
             }
         }
+        val waiting = requestsAwaitingIndexCache ?: return
+        requestsAwaitingIndexCache = null
+        waiting.forEach { it() }
     }
 
     /** Replays the bot DM that arrived while the socket was down. */
@@ -294,6 +327,8 @@ class StoreApplicationCommands(
         sessionId = null
         currentUserId = 0L
         persistedIndexCache = PersistedIndexCache()
+        indexCacheLoadGeneration++
+        requestsAwaitingIndexCache = null
         indexCachePersister.clear(persist = true)
         revalidatedIndexes.clear()
         markChanged(
@@ -336,7 +371,11 @@ class StoreApplicationCommands(
         guildId: Long?,
         isBotDm: Boolean,
         force: Boolean = false,
-    ) = dispatcher.schedule {
+    ): Unit = dispatcher.schedule {
+        requestsAwaitingIndexCache?.let { waiting ->
+            waiting += { requestApplicationCommandIndex(channelId, guildId, isBotDm, force) }
+            return@schedule
+        }
         val sameLocation = indexedGuildId == guildId && (guildId != null || indexedChannelId == channelId)
         if (!force && sameLocation) {
             val botContextChanged = indexedIsBotDm != isBotDm

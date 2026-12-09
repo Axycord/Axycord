@@ -391,6 +391,44 @@ class ApplicationCommandStoresTest {
     }
 
     @Test
+    fun staleIndexCacheCompletionCannotReleaseRequestsForAnotherAccount() {
+        val io = TestScheduler()
+        RxJavaHooks.setOnIOScheduler { io }
+        val guildRequests = mutableListOf<Long>()
+        val api = Proxy.newProxyInstance(
+            RestAPIInterface::class.java.classLoader,
+            arrayOf(RestAPIInterface::class.java),
+        ) { _, method, args ->
+            if (method.name == "getGuildApplicationCommandIndex") guildRequests += args!![0] as Long
+            Observable.error<Response<ApplicationCommandIndex>>(java.io.IOException("offline"))
+        } as RestAPIInterface
+        val fixture = commandsFixture(restApi = api)
+        val gson = GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .registerDiscordApiTypeAdapters().create()
+        fun ready(userId: Long) {
+            val payload = gson.fromJson(
+                """{"user":{"id":"$userId","username":"me","discriminator":"0000"},"guilds":[],"private_channels":[]}""",
+                com.discord.models.domain.ModelPayload::class.java,
+            )
+            fixture.dispatcher.schedule { fixture.store.handleConnectionOpen(payload) }
+        }
+
+        ready(7L)
+        fixture.store.requestApplicationCommandIndex(1L, GUILD_ID, isBotDm = false)
+        fixture.scheduler.triggerActions()
+
+        ready(8L)
+        fixture.store.requestApplicationCommandIndex(2L, GUILD_ID + 1, isBotDm = false)
+        io.triggerActions() // Only the first READY's read has been scheduled on IO so far.
+        fixture.scheduler.triggerActions()
+        assertTrue(guildRequests.isEmpty())
+
+        io.triggerActions()
+        fixture.scheduler.triggerActions()
+        assertEquals(listOf(GUILD_ID + 1), guildRequests)
+    }
+
+    @Test
     fun persistedAccountIndexesHydrateAtOnceAndAreRecheckedOncePerSession() {
         val cacheKey = "TEST_PERSISTED_APPLICATION_COMMAND_INDEX_CACHE"
         Persister(cacheKey, StoreApplicationCommands.PersistedIndexCache()).set(
