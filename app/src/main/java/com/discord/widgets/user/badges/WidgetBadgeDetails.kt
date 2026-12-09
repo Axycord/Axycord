@@ -39,7 +39,7 @@ class WidgetBadgeDetails : AppBottomSheet() {
     private val model: BadgeDetailsViewModel by appViewModels {
         BadgeDetailsViewModel(fallback.ownerId, BadgeVisibilityPolicy.directoryId(fallback.badgeId))
     }
-    private val imageChanges = MGImages.DistinctChangeDetector()
+    private var artwork: BadgeArtwork? = null
     private var renderedBadge: DirectoryBadge? = null
     private var renderedLoading: Boolean? = null
 
@@ -56,7 +56,7 @@ class WidgetBadgeDetails : AppBottomSheet() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding = WidgetBadgeDetailsBinding.bind(view)
+        binding = WidgetBadgeDetailsBinding.bind(view).also { artwork = BadgeArtwork(it.badgeDetailIcon) }
         valid = BadgeSession.current(argumentsOrDefault)
         render(if (valid) BadgeDetailsViewModel.State() else BadgeDetailsViewModel.State(ended = true))
     }
@@ -70,6 +70,8 @@ class WidgetBadgeDetails : AppBottomSheet() {
     private fun render(state: BadgeDetailsViewModel.State) {
         val binding = binding ?: return
         if (state.ended) {
+            artwork?.dispose()
+            artwork = null
             binding.badgeDetailName.setText(R.string.axycord_badge_session_ended)
             listOf(binding.badgeDetailIcon, binding.badgeDetailContent, binding.badgeDetailCategory,
                 binding.badgeDetailSummary, binding.badgeDetailRarity, binding.badgeDetailLoading).forEach { it.isVisible = false }
@@ -80,12 +82,10 @@ class WidgetBadgeDetails : AppBottomSheet() {
         val owner = fallback.ownerId == StoreStream.getUsers().getMe().id
         val title = badge?.name?.takeIf(String::isNotBlank) ?: badgeTitle(requireContext(), fallback)
         val rank = tier?.name?.takeIf(String::isNotBlank)
-        val artwork = sequenceOf(tier?.complexIconStaticUrl, badge?.complexIconStaticUrl, badge?.imageUrl,
-            fallback.iconUrl).firstOrNull { !it.isNullOrBlank() }
         binding.badgeDetailCategory.text = title
         binding.badgeDetailCategory.isVisible = rank != null && rank != title
         binding.badgeDetailName.text = rank ?: title
-        bindBadgeImage(binding.badgeDetailIcon, fallback.copy(iconUrl = artwork), imageChanges)
+        artwork?.bind(badgeArtworkUrls(badge, fallback.iconUrl, badge?.badgeId ?: BadgeVisibilityPolicy.directoryId(fallback.badgeId)), fallback.icon)
         binding.badgeDetailLoading.isVisible = state.loading
         val numbers = NumberFormat.getNumberInstance()
         val summary = buildList {
@@ -172,6 +172,8 @@ class WidgetBadgeDetails : AppBottomSheet() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density + .5f).toInt()
 
     override fun onDestroyView() {
+        artwork?.dispose()
+        artwork = null
         binding = null
         renderedBadge = null
         renderedLoading = null

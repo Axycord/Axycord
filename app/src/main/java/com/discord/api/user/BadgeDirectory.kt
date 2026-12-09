@@ -44,6 +44,7 @@ data class DirectoryBadgeTier(
     @SerializedName("simple_icon_url") val simpleIconUrl: String? = null,
     @SerializedName("complex_icon_static_url") val complexIconStaticUrl: String? = null,
     val requirements: List<DirectoryBadgeRequirement>? = null,
+    @SerializedName("complex_icon_animated_url") val complexIconAnimatedUrl: String? = null,
 )
 
 data class DirectoryBadgeRequirement(val threshold: Double? = null)
