@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:gravity="center_horizontal" android:orientation="vertical" android:focusable="true"
+    android:background="?attr/selectableItemBackground">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@+id/quick_action_icon"
+        android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+        android:background="@drawable/bg_guild_profile_quick_action" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/quick_action_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:gravity="center" android:textSize="12sp"
+        android:textColor="?attr/colorTextMuted" android:importantForAccessibility="no" style="@style/UiKit.TextView" />
+</LinearLayout>

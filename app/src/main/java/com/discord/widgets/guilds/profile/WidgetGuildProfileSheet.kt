@@ -1,6 +1,8 @@
 package com.discord.widgets.guilds.profile
 
 import android.os.Bundle
+import android.content.res.ColorStateList
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -16,6 +18,7 @@ import com.discord.app.AppBottomSheet
 import com.discord.app.AppToast
 import com.discord.app.appViewModels
 import com.discord.databinding.WidgetGuildProfileSheetBinding
+import com.discord.databinding.WidgetGuildProfileQuickActionBinding
 import com.discord.databinding.WidgetGuildProfileActionsBinding
 import com.discord.databinding.WidgetGuildProfileActionsModernBinding
 import com.discord.i18n.i18nFormat
@@ -36,7 +39,8 @@ import com.discord.widgets.guilds.onboarding.WidgetChannelsAndRoles
 import com.discord.widgets.guildscheduledevent.WidgetGuildScheduledEventLocationSelect
 import com.discord.widgets.media.WidgetMedia
 import com.discord.widgets.servers.WidgetServerNotifications
-import com.discord.widgets.channels.WidgetChannelContent
+import com.discord.utilities.color.ColorCompat
+import com.discord.widgets.servers.guildboost.WidgetGuildBoost
 import com.discord.widgets.servers.WidgetServerSettings
 import com.discord.widgets.servers.WidgetServerSettingsEmojis
 import com.discord.widgets.settings.WidgetMuteSettingsSheet
@@ -54,6 +58,7 @@ class WidgetGuildProfileSheet : AppBottomSheet() {
         WidgetGuildProfileSheetViewModel(viewingGuild, guildId)
     }
     private var actionsRoot: View? = null
+    private var quickActions: LinearLayout? = null
     private var profileActionsBinding: WidgetGuildProfileActionsBinding? = null
     private var modernActionsBinding: WidgetGuildProfileActionsModernBinding? = null
 
@@ -69,6 +74,7 @@ class WidgetGuildProfileSheet : AppBottomSheet() {
     }
 
     override fun onDestroyView() {
+        quickActions = null
         actionsRoot = null
         profileActionsBinding = null
         modernActionsBinding = null
@@ -195,38 +201,58 @@ class WidgetGuildProfileSheet : AppBottomSheet() {
     }
 
     private fun bindTabs(state: WidgetGuildProfileSheetViewModel.ViewState.Loaded) {
+        val row = quickActions ?: replaceQuickActions()
         val tabs = state.tabItems
-        // Both layouts keep the existing round Boost/Invite/Notifications/Settings buttons.
-        val hidden = tabs == null || state.isGuildHub
-        binding.guildProfileSheetTabItems.visibility = if (hidden) View.GONE else View.VISIBLE
-        if (tabs == null || hidden) return
-        binding.guildProfileSheetNotifications.setOnClickAndDismissListener {
-            WidgetServerNotifications.launch(requireContext(), state.guildId)
-        }
-        binding.guildProfileSheetMedia.setOnClickAndDismissListener {
-            WidgetChannelContent.launch(requireContext(), state.guildId, 0L)
-        }
-        binding.guildProfileSheetSettings.apply {
-            visibility = if (tabs.canAccessSettings) View.VISIBLE else View.GONE
-            setOnClickAndDismissListener { WidgetServerSettings.launch(requireContext(), state.guildId) }
-        }
-        binding.guildProfileSheetInvite.apply {
-            visibility = if (tabs.ableToInstantInvite) View.VISIBLE else View.GONE
-            setOnClickAndDismissListener {
-                WidgetGuildInviteShare.launch(
-                    requireContext(),
-                    parentFragmentManager,
-                    state.guildId,
-                    source = "Guild Profile",
-                )
-            }
-        }
-        binding.guildProfileSheetBoosts.text = resources.getI18nPluralString(
+        row.visibility = if (tabs == null || state.isGuildHub) View.GONE else View.VISIBLE
+        if (tabs == null || state.isGuildHub) return
+        row.removeAllViews()
+        val boosts = resources.getI18nPluralString(
             R.plurals.premium_guild_subscription_num_subscriptions_numSubscriptions,
             R.string.premium_guild_subscription,
             tabs.premiumSubscriptionCount,
             "#" to tabs.premiumSubscriptionCount,
         )
+        addQuickAction(row, boosts, R.drawable.ic_guild_profile_boost) { WidgetGuildBoost.create(requireContext(), state.guildId) }
+        if (tabs.ableToInstantInvite) addQuickAction(row, getString(R.string.axycord_guild_quick_invite), R.drawable.ic_menu_invite) {
+            WidgetGuildInviteShare.launch(requireContext(), parentFragmentManager, state.guildId, source = "Guild Profile")
+        }
+        addQuickAction(row, getString(R.string.notifications), R.drawable.ic_menu_notification_settings) {
+            WidgetServerNotifications.launch(requireContext(), state.guildId)
+        }
+        if (tabs.canAccessSettings) addQuickAction(row, getString(R.string.settings), R.drawable.ic_settings_grey_a60_24dp) {
+            WidgetServerSettings.launch(requireContext(), state.guildId)
+        }
+    }
+
+    private fun replaceQuickActions(): LinearLayout {
+        val old = binding.guildProfileSheetTabItems
+        val parent = old.parent as ViewGroup
+        val index = parent.indexOfChild(old)
+        val params = old.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+        val row = LinearLayout(old.context).apply {
+            id = old.id
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            val space = (12 * resources.displayMetrics.density).toInt()
+            setPaddingRelative(space, space, space, space)
+        }
+        parent.removeViewAt(index)
+        parent.addView(row, index, params)
+        quickActions = row
+        return row
+    }
+
+    private fun addQuickAction(row: LinearLayout, label: CharSequence, icon: Int, action: () -> Unit) {
+        val button = WidgetGuildProfileQuickActionBinding.inflate(layoutInflater, row, false)
+        button.quickActionIcon.setImageResource(icon)
+        if (icon != R.drawable.ic_guild_profile_boost) {
+            button.quickActionIcon.imageTintList =
+                ColorStateList.valueOf(ColorCompat.getThemedColor(button.root, R.attr.colorInteractiveNormal))
+        }
+        button.quickActionLabel.text = label
+        button.root.contentDescription = label
+        button.root.setOnClickAndDismissListener(action)
+        row.addView(button.root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
     private fun bindActions(state: WidgetGuildProfileSheetViewModel.ViewState.Loaded) {
