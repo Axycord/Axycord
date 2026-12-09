@@ -86,6 +86,7 @@ object ClientSettings {
 
     val friendsCallShortcut = register(BooleanSetting("feature_friends_call_shortcut", true))
     val friendsChatShortcut = register(BooleanSetting("feature_friends_chat_shortcut", true))
+    val rightSwipeToReply = register(BooleanSetting("feature_right_swipe_to_reply", false))
     val voiceMessages = register(BooleanSetting("feature_voice_messages", true))
     val tapTap = register(BooleanSetting("feature_tap_tap"))
     val tapTapReplyOwn = register(BooleanSetting("feature_tap_tap_reply_own"))

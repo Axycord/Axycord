@@ -4,4 +4,6 @@
     <string name="feature_friends_call_shortcut_description">Show the Call button on friend rows.</string>
     <string name="feature_friends_chat_shortcut">Friends Chat Shortcut</string>
     <string name="feature_friends_chat_shortcut_description">Show the Chat button on friend rows.</string>
+    <string name="feature_right_swipe_to_reply">Right Swipe to Reply</string>
+    <string name="feature_right_swipe_to_reply_description">Swipe a message right to reply without opening the channel list.</string>
 </resources>

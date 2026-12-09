@@ -123,6 +123,7 @@ class WidgetChatList : AppFragment(R.layout.widget_chat_list), WidgetChatListAct
     override fun onDestroyView() {
         if (recycler?.width == EmbedResourceUtils.chatListWidthPx) EmbedResourceUtils.chatListWidthPx = 0
         panels?.childClaimsLeftSwipe = null
+        panels?.childClaimsRightSwipe = null
         panels = null
         recycler?.layoutManager = null
         recycler?.adapter = null
@@ -145,12 +146,12 @@ class WidgetChatList : AppFragment(R.layout.widget_chat_list), WidgetChatListAct
         ItemTouchHelper(swipe).attachToRecyclerView(list)
         // The home panels would take a leftward swipe to open the member list; one that starts on a
         // message replies instead. They are only reachable once the list is attached.
-        list.doOnAttach { panels = it.ancestors.filterIsInstance<OverlappingPanelsLayout>().firstOrNull()?.also(::claimLeftSwipes) }
+        list.doOnAttach { panels = it.ancestors.filterIsInstance<OverlappingPanelsLayout>().firstOrNull()?.also(::claimReplySwipes) }
     }
 
-    private fun claimLeftSwipes(panels: OverlappingPanelsLayout) {
+    private fun claimReplySwipes(panels: OverlappingPanelsLayout) {
         val list = recycler ?: return
-        panels.childClaimsLeftSwipe = { event ->
+        val canClaim: (android.view.MotionEvent) -> Boolean = { event ->
             val location = IntArray(2)
             list.getLocationOnScreen(location)
             list.findChildViewUnder(event.rawX - location[0], event.rawY - location[1])
@@ -158,6 +159,8 @@ class WidgetChatList : AppFragment(R.layout.widget_chat_list), WidgetChatListAct
                 ?.let { holder -> messageAt(holder.bindingAdapterPosition) }
                 ?.let(SwipeToReply::canReply) == true
         }
+        panels.childClaimsLeftSwipe = { SwipeToReply.leftEnabled() && canClaim(it) }
+        panels.childClaimsRightSwipe = { SwipeToReply.rightEnabled() && canClaim(it) }
     }
 
     /** The message a chat row belongs to; null for rows that are not part of one. */

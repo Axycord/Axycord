@@ -349,7 +349,9 @@ open class OverlappingPanelsLayout @JvmOverloads constructor(
      * a child instead of opening the end panel. Swipe to reply claims swipes that start on a message.
      */
     var childClaimsLeftSwipe: ((MotionEvent) -> Boolean)? = null
+    var childClaimsRightSwipe: ((MotionEvent) -> Boolean)? = null
     private var leftSwipeClaimed = false
+    private var rightSwipeClaimed = false
     fun registerStartPanelStateListeners(vararg listeners: PanelStateListener) { startPanelStateListeners += listeners }
     fun registerEndPanelStateListeners(vararg listeners: PanelStateListener) { endPanelStateListeners += listeners }
 
@@ -363,6 +365,7 @@ open class OverlappingPanelsLayout @JvmOverloads constructor(
                 xFromInterceptActionDown = event.x
                 yFromInterceptActionDown = event.y
                 leftSwipeClaimed = selectedPanel == Panel.CENTER && childClaimsLeftSwipe?.invoke(event) == true
+                rightSwipeClaimed = selectedPanel == Panel.CENTER && childClaimsRightSwipe?.invoke(event) == true
                 isHomeSystemGesture = Build.VERSION.SDK_INT >= 29 &&
                     abs(event.y - resources.displayMetrics.heightPixels) < homeGestureFromBottomThreshold
                 velocityTracker?.recycle()
@@ -375,7 +378,7 @@ open class OverlappingPanelsLayout @JvmOverloads constructor(
                 val dy = event.y - yFromInterceptActionDown
                 // onTouchEvent refuses a home-gesture drag, so taking it here would only swallow it.
                 if (!isHomeSystemGesture && abs(dx) > scrollingSlopPx && abs(dx) > abs(dy) && !touchingChildGestureRegion(event) &&
-                    !(dx < 0 && leftSwipeClaimed)
+                    !(dx < 0 && leftSwipeClaimed) && !(dx > 0 && rightSwipeClaimed)
                 ) {
                     isScrollingHorizontally = true
                     return true
