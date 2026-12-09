@@ -251,7 +251,7 @@ class WidgetGuildProfileSheet : AppBottomSheet() {
         }
         button.quickActionLabel.text = label
         button.root.contentDescription = label
-        button.root.setOnClickAndDismissListener(action)
+        button.root.setOnClickAndDismissListener { action() }
         row.addView(button.root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
