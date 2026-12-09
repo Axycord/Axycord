@@ -19,7 +19,12 @@ class WidgetUserBadges : AppFragment(R.layout.widget_user_badges) {
     private var binding: WidgetUserBadgesBinding? = null
     private var model: BadgeDirectoryViewModel? = null
     private val adapter = BadgeGridAdapter(false, { badge ->
-        WidgetBadgeDetails.show(parentFragmentManager, model?.userId, badge)
+        val current = model?.requireViewState()
+        val id = BadgeVisibilityPolicy.directoryId(badge.badgeId)
+        val profileBadge = id?.let { current?.fallbackBadges?.firstOrNull { item -> BadgeVisibilityPolicy.directoryId(item.badgeId) == id } }
+        WidgetBadgeDetails.show(parentFragmentManager, model?.userId, badge,
+            catalog = current?.badges?.firstOrNull { it.badgeId == id },
+            ownerName = current?.userName, subscriptionSince = profileBadge?.obtainedAt)
     })
 
     override fun onViewBound(view: View) {

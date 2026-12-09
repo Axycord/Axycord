@@ -35,3 +35,29 @@ internal fun badgeRarity(value: Int?): Int? = when (value) {
     5 -> R.string.axycord_badge_mythic
     else -> null
 }
+
+/** Fill same-target metadata gaps without importing a different or no-longer-visible tier. */
+internal fun DirectoryBadge.withCatalogMetadata(catalog: DirectoryBadge?): DirectoryBadge {
+    if (catalog == null || badgeId != catalog.badgeId || owned != catalog.owned || hidden != catalog.hidden) return this
+    if (currentTier != null && catalog.currentTier != null && currentTier != catalog.currentTier) return this
+    return copy(
+        name = name?.takeIf(String::isNotBlank) ?: catalog.name,
+        description = description ?: catalog.description,
+        infoLabel = infoLabel ?: catalog.infoLabel,
+        currentTier = currentTier ?: catalog.currentTier,
+        nextTier = nextTier ?: catalog.nextTier,
+        rarity = rarity ?: catalog.rarity,
+        tiers = tiers ?: catalog.tiers,
+        obtainedAt = obtainedAt ?: catalog.obtainedAt,
+        tierObtainedAt = tierObtainedAt ?: catalog.tierObtainedAt,
+        progress = progress ?: catalog.progress,
+        stats = stats ?: catalog.stats,
+        simpleIconUrl = simpleIconUrl ?: catalog.simpleIconUrl,
+        simpleIconRasterUrl = simpleIconRasterUrl ?: catalog.simpleIconRasterUrl,
+        complexIconStaticUrl = complexIconStaticUrl ?: catalog.complexIconStaticUrl,
+        complexIconAnimatedUrl = complexIconAnimatedUrl ?: catalog.complexIconAnimatedUrl,
+    )
+}
+
+internal fun shouldExplainNitroSubscription(badgeId: Int?, own: Boolean, realViewerNitro: Boolean) =
+    badgeId == 1 && !own && !realViewerNitro

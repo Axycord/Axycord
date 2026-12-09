@@ -3,6 +3,9 @@ package com.discord.widgets.user.badges
 import com.discord.api.user.BadgeDirectoryResponse
 import com.discord.api.user.BadgeVisibilitySettings
 import com.discord.api.user.DirectoryBadge
+import com.discord.api.user.DirectoryBadgeProgress
+import com.discord.api.user.DirectoryBadgeStat
+import com.discord.api.user.DirectoryBadgeTier
 import com.discord.api.user.UserProfile
 import com.discord.restapi.RestAPIInterface
 import java.lang.reflect.Proxy
@@ -172,6 +175,50 @@ class BadgeDirectoryViewModelTest {
         assertFalse(BadgeSession.matches(1, hash, 1, null))
     }
 
+    @Test fun foreignDetailsRetainTargetNitroGoldMetadata() {
+        val f = Fixture()
+        val gold = badge(1).copy(currentTier = "gold", tiers = listOf(DirectoryBadgeTier("gold", "Gold", rarity = 3)),
+            progress = listOf(DirectoryBadgeProgress(4.0, 6.0)), stats = listOf(DirectoryBadgeStat("months", 4.0)),
+            tierObtainedAt = mapOf("gold" to "2026-09-01T00:00:00Z"), infoLabel = "Subscriber since May")
+        f.detail = badge(1).copy(currentTier = "gold")
+        val visible = f.details(2, 1, gold).requireViewState().badge!!
+        assertEquals("Gold", visible.displayTier?.name)
+        assertEquals(3, visible.displayTier?.rarity)
+        assertEquals("2026-09-01T00:00:00Z", visible.achievedAt)
+        assertEquals("Subscriber since May", visible.infoLabel)
+        assertEquals(gold.progress, visible.progress)
+        assertEquals(gold.stats, visible.stats)
+        assertEquals(listOf("2/1"), f.detailPaths)
+        assertTrue(f.paths.isEmpty())
+        assertTrue(shouldExplainNitroSubscription(1, own = false, realViewerNitro = false))
+        assertFalse(shouldExplainNitroSubscription(1, own = false, realViewerNitro = true))
+        assertFalse(shouldExplainNitroSubscription(18, own = false, realViewerNitro = false))
+    }
+
+    @Test fun foreignCatalogFallbackHandlesAnyBadgeAndHonorsHiddenData() {
+        val f = Fixture()
+        val account = badge(18).copy(currentTier = "bud", tiers = listOf(DirectoryBadgeTier("bud", "Bud")))
+        f.catalog = listOf(account, badge(21, hidden = true))
+        f.detailResponse = Observable.error(IllegalStateException("Detail unavailable"))
+        assertEquals("Bud", f.details(2, 18).requireViewState().badge!!.displayTier?.name)
+        assertTrue(f.details(2, 21).requireViewState().unavailable)
+        assertEquals(listOf("2", "2"), f.paths)
+
+        f.detailResponse = null
+        f.detail = account.copy(hidden = true)
+        val denied = f.details(2, 18, account).requireViewState()
+        assertTrue(denied.withheld)
+        assertNull(denied.badge)
+        assertEquals(listOf("2", "2"), f.paths)
+    }
+
+    @Test fun changedTierDoesNotInheritOlderProgressOrEarnedDate() {
+        val stale = badge(20).copy(currentTier = "old", obtainedAt = "old-date", progress = listOf(DirectoryBadgeProgress(1.0, 2.0)))
+        val current = badge(20).copy(currentTier = "new")
+        assertEquals(current, current.withCatalogMetadata(stale))
+        assertEquals(current, current.withCatalogMetadata(badge(21)))
+    }
+
     private class Fixture {
         val auth = BehaviorSubject.create<String?>(TOKEN)
         val profileEvents = PublishSubject.create<UserProfile>()
@@ -209,7 +256,8 @@ class BadgeDirectoryViewModelTest {
             userId = target, api = api, ownerId = owner, authorization = TOKEN, authorizationChanges = auth,
             discordBackend = true, hasNitro = nitro, profileChanges = profileEvents,
             ensureProfile = {}, profileChanged = { profiles += it }, now = { clock })
-        fun details(target: Long, id: Int) = BadgeDetailsViewModel(target, id, api, 1, TOKEN, auth, true)
+        fun details(target: Long, id: Int, catalogBadge: DirectoryBadge? = null) =
+            BadgeDetailsViewModel(target, id, api, 1, TOKEN, auth, true, catalogBadge)
     }
 
     companion object {

@@ -38,4 +38,10 @@
     <string name="axycord_badge_metadata_empty">No additional information is available for this badge.</string>
     <string name="axycord_badge_maxed">You’ve reached the highest tier for this badge.</string>
     <string name="axycord_badge_locked_milestone">🔒 %1$s</string>
+    <string name="axycord_badge_nitro_tier">Nitro %1$s</string>
+    <string name="axycord_badge_subscriber_since">Subscriber since %1$s</string>
+    <string name="axycord_badge_your_progress">Your progress</string>
+    <string name="axycord_badge_person_progress">%1$s&#8217;s progress</string>
+    <string name="axycord_badge_generic_progress">Badge progress</string>
+    <string name="axycord_badge_subscribe_explainer">Subscribe to Nitro to start earning this badge.</string>
 </resources>

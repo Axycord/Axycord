@@ -110,7 +110,9 @@ Android build, lint and device checks were intentionally deferred by the maintai
 
 User Settings opens a themed Server Boosts screen. Badge details prefer official
 achievement art over the small tier icon and retain a fallback for unavailable
-assets. The DM List, Channel Sidebar, Footer, Profile Popouts, and Profile Tabs
+assets. Badge details on other profiles preserve the target's visible stats,
+progress and tier data and keep the viewer's subscription status separate.
+The DM List, Channel Sidebar, Footer, Profile Popouts, and Profile Tabs
 each have a feature switch plus an inline settings gear. Disabling customizations
 keeps the saved layout. Orbs Shop and Quests use inline gears.
 
