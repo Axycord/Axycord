@@ -242,8 +242,8 @@ object ClientPreferenceSnapshot {
                     } else {
                         require(parts[1].toBooleanStrictOrNull() != null)
                         when (key) {
-                            "header_customization_dm_layout" -> require(name in setOf("VOICE", "VIDEO", "SEARCH", "MEMBERS", "PINS"))
-                            "header_customization_channel_layout" -> require(name in setOf("SEARCH", "MEMBERS", "PINS"))
+                            "header_customization_dm_layout" -> require(HeaderCustomization.actions(HeaderCustomization.Surface.DM).any { it.name == name })
+                            "header_customization_channel_layout" -> require(HeaderCustomization.actions(HeaderCustomization.Surface.CHANNEL).any { it.name == name })
                             "message_customization_layout" -> require(name in setOf("CORE", "MEDIA", "EMBEDS", "STICKERS", "COMPONENTS", "CARDS", "REACTIONS", "THREAD"))
                         }
                     }
