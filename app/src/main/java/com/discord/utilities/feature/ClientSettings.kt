@@ -84,6 +84,7 @@ object ClientSettings {
         check(registry.put("${it.scope.id}/${it.key}", it) == null) { "Duplicate client setting" }
     }
 
+    val friendsCallShortcut = register(BooleanSetting("feature_friends_call_shortcut", true))
     val voiceMessages = register(BooleanSetting("feature_voice_messages", true))
     val tapTap = register(BooleanSetting("feature_tap_tap"))
     val tapTapReplyOwn = register(BooleanSetting("feature_tap_tap_reply_own"))

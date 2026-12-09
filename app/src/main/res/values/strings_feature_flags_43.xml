@@ -1,0 +1,5 @@
+<resources>
+    <string name="feature_new_43">NEW</string>
+    <string name="feature_friends_call_shortcut">Friends Call Shortcut</string>
+    <string name="feature_friends_call_shortcut_description">Show the Call button on friend rows.</string>
+</resources>

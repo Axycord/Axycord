@@ -30,6 +30,8 @@ object FeatureFlags {
     fun setOrbsShopEnabled(enabled: Boolean) = setEnabled(ClientSettings.orbsShop, enabled)
     fun questsEnabled() = enabled(ClientSettings.quests)
     fun setQuestsEnabled(enabled: Boolean) = setEnabled(ClientSettings.quests, enabled)
+    fun friendsCallShortcutEnabled() = enabled(ClientSettings.friendsCallShortcut)
+    fun setFriendsCallShortcutEnabled(enabled: Boolean) = setEnabled(ClientSettings.friendsCallShortcut, enabled)
     fun voiceMessagesEnabled() = enabled(ClientSettings.voiceMessages)
     fun setVoiceMessagesEnabled(enabled: Boolean) = setEnabled(ClientSettings.voiceMessages, enabled)
     fun tapTapEnabled() = enabled(ClientSettings.tapTap)
