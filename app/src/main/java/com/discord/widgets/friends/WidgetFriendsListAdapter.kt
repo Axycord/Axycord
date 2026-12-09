@@ -14,6 +14,7 @@ import com.discord.models.domain.ModelUserRelationship
 import com.discord.models.user.User
 import com.discord.utilities.drawable.setCompoundDrawablesCompat
 import com.discord.utilities.icon.IconUtils
+import com.discord.utilities.feature.FeatureFlags
 import com.discord.utilities.images.MGImages
 import com.discord.utilities.mg_recycler.MGRecyclerAdapterSimple
 import com.discord.utilities.mg_recycler.MGRecyclerViewHolder
@@ -49,6 +50,18 @@ class WidgetFriendsListAdapter(recycler: RecyclerView) :
     var onClickRemoveSuggestion: (Long) -> Unit = {}
     var onClickContactSyncUpsell: () -> Unit = {}
     var onClickContactSyncUpsellLongClick: (View) -> Unit = {}
+
+    private var shortcutVisibility = shortcuts()
+
+    private fun shortcuts() = FeatureFlags.friendsCallShortcutEnabled() to FeatureFlags.friendsChatShortcutEnabled()
+
+    /** The tab host retains already-bound rows when Settings is opened elsewhere. */
+    fun refreshShortcuts() {
+        val next = shortcuts()
+        if (shortcutVisibility == next) return
+        shortcutVisibility = next
+        notifyItemRangeChanged(0, itemCount)
+    }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -107,9 +120,9 @@ class WidgetFriendsListAdapter(recycler: RecyclerView) :
             )
             IconUtils.setIcon(avatar, item.user, R.dimen.avatar_size_standard, changeDetector = avatarChangeDetector)
             avatarDecoration.bind(item.user.avatarDecoration)
-            callButton.visibility = if (com.discord.utilities.feature.FeatureFlags.friendsCallShortcutEnabled()) View.VISIBLE else View.GONE
+            callButton.visibility = if (adapter.shortcutVisibility.first) View.VISIBLE else View.GONE
             callButton.setOnClickListener { adapter.onClickCall(item.user) }
-            chatButton.visibility = if (com.discord.utilities.feature.FeatureFlags.friendsChatShortcutEnabled()) View.VISIBLE else View.GONE
+            chatButton.visibility = if (adapter.shortcutVisibility.second) View.VISIBLE else View.GONE
             chatButton.setOnClickListener { adapter.onClickChat(item.user) }
         }
     }

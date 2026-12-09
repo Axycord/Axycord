@@ -124,6 +124,7 @@ class WidgetFriendsList : AppFragment(R.layout.widget_friends_list) {
      * has to be re-inflated here rather than only on bind.
      */
     fun onTabSelected() {
+        if (::adapter.isInitialized) adapter.refreshShortcuts()
         configureToolbar()
         AnalyticsTracker.friendsListViewed()
         setActionBarTitleAccessibilityViewFocused()
