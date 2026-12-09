@@ -6,6 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BadgeVisibilityPolicyTest {
+    @Test fun profileOnlyBadgesDoNotRestoreHiddenCatalogEntries() {
+        val profile = listOf(
+            com.discord.widgets.user.Badge(badgeId = "premium"),
+            com.discord.widgets.user.Badge(badgeId = "legacy_username"),
+            com.discord.widgets.user.Badge(badgeId = "newly_released_badge"),
+        )
+        assertEquals(profile.drop(1), BadgeVisibilityPolicy.profileOnlyBadges(profile, setOf(1)))
+    }
+
     private fun badge(id: Int, hidden: Boolean = false) = DirectoryBadge(id, owned = true, hidden = hidden)
 
     @Test fun `new and unknown earned badges survive ownership visibility and ordering operations`() {

@@ -66,8 +66,12 @@ class WidgetUserBadges : AppFragment(R.layout.widget_user_badges) {
         }
         binding.badgeTitle.text = title
         binding.badgeSectionTitle.text = title
-        val items = if (state.ended) emptyList() else if (state.loaded)
-            state.badges.map { it.asProfileBadge(requireNotNull(model).userId) } else state.fallbackBadges
+        val items = when {
+            state.ended -> emptyList()
+            state.loaded -> state.badges.map { it.asProfileBadge(requireNotNull(model).userId) } +
+                BadgeVisibilityPolicy.profileOnlyBadges(state.fallbackBadges, state.catalogIds)
+            else -> state.fallbackBadges
+        }
         adapter.submit(items.map { BadgeGridItem(it) })
         binding.badgeLoading.isVisible = state.loading && items.isEmpty()
         binding.badgeEmpty.isVisible = !state.loading && state.failure == null && !state.ended && items.isEmpty()

@@ -49,6 +49,7 @@ internal class BadgeDirectoryViewModel(
         val ended: Boolean = false,
         val canManage: Boolean = false,
         val canReorder: Boolean = false,
+        val catalogIds: Set<Int> = emptySet(),
     )
 
     val isOwn = userId > 0 && userId == ownerId
@@ -112,6 +113,7 @@ internal class BadgeDirectoryViewModel(
                     failedAt = null
                     updateViewState(requireViewState().copy(
                         badges = BadgeVisibilityPolicy.collection(badges, isOwn), loaded = true,
+                        catalogIds = badges.mapTo(hashSetOf()) { it.badgeId },
                         loading = false, failure = null, canManage = isOwn,
                         canReorder = isOwn && hasNitro,
                     ))
@@ -152,7 +154,8 @@ internal class BadgeDirectoryViewModel(
                 if (active) {
                     fetchedAt = now()
                     failedAt = null
-                    updateViewState(requireViewState().copy(badges = BadgeVisibilityPolicy.collection(accepted, true), saving = false, failure = null))
+                    updateViewState(requireViewState().copy(badges = BadgeVisibilityPolicy.collection(accepted, true),
+                        catalogIds = accepted.mapTo(hashSetOf()) { it.badgeId }, saving = false, failure = null))
                     profileChanged(userId)
                 }
             },

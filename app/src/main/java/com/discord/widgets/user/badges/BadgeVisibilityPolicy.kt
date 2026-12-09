@@ -3,6 +3,7 @@ package com.discord.widgets.user.badges
 import com.discord.api.user.DirectoryBadge
 import com.discord.api.user.BadgeVisibilitySettings
 import java.util.Locale
+import com.discord.widgets.user.Badge
 
 internal object BadgeVisibilityPolicy {
     // The current Discord client treats Staff as fixed; Nitro can move but cannot be hidden.
@@ -12,6 +13,10 @@ internal object BadgeVisibilityPolicy {
     fun collection(catalog: List<DirectoryBadge>, own: Boolean): List<DirectoryBadge> =
         catalog.filter { it.owned && (own || !it.hidden) }.distinctBy { it.badgeId }
             .map { if (own && it.badgeId == 1 && it.hidden) it.copy(hidden = false) else it }
+
+    /** Preserve profile-only badges, but never bring back a hidden/unearned catalog entry. */
+    fun profileOnlyBadges(profile: List<Badge>, catalogIds: Set<Int>): List<Badge> =
+        profile.filter { directoryId(it.badgeId) !in catalogIds }
 
     /** Merge one explicit action into a fresh catalog, retaining other clients' hidden badges. */
     fun hiddenAfter(catalog: List<DirectoryBadge>, badgeId: Int, hidden: Boolean): List<Int> {
