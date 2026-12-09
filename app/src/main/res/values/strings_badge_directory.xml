@@ -36,4 +36,6 @@
     <string name="axycord_badge_backend_unavailable">Badge customization is unavailable on this server. Available profile badges can still be viewed.</string>
     <string name="axycord_badge_saving">Saving badges…</string>
     <string name="axycord_badge_metadata_empty">No additional information is available for this badge.</string>
+    <string name="axycord_badge_maxed">You’ve reached the highest tier for this badge.</string>
+    <string name="axycord_badge_locked_milestone">🔒 %1$s</string>
 </resources>
