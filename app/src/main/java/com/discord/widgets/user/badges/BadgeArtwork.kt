@@ -2,17 +2,26 @@ package com.discord.widgets.user.badges
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.widget.ImageView
 import com.caverock.androidsvg.SVG
 import com.discord.R
 import com.discord.api.user.DirectoryBadge
-import com.discord.utilities.images.MGImages
+import androidx.core.content.ContextCompat
 import com.discord.views.VitoImageView
-import com.facebook.drawee.controller.BaseControllerListener
+import com.facebook.cache.common.CacheKey
+import com.facebook.cache.common.SimpleCacheKey
+import com.facebook.common.references.CloseableReference
 import com.facebook.drawee.drawable.ScalingUtils
-import com.facebook.imagepipeline.image.ImageInfo
+import com.facebook.fresco.vito.listener.BaseImageListener
+import com.facebook.fresco.vito.source.ImageSourceProvider
+import com.facebook.imagepipeline.bitmaps.PlatformBitmapFactory
+import com.facebook.imagepipeline.common.ImageDecodeOptions
+import com.facebook.imagepipeline.request.BasePostprocessor
+import com.facebook.imagepipeline.request.ImageRequest
 import rx.Observable
 import rx.android.schedulers.AndroidSchedulers
 import rx.schedulers.Schedulers
@@ -83,17 +92,67 @@ internal object BadgeArtworkSvg {
         }
         validate(contents)
         val svg = SVG.getFromString(contents)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        // Explicitly render at hero resolution: the provided SVG can declare a 24px document.
+        val renderSize = (size * 2).coerceAtMost(1024)
+        val box = svg.documentViewBox
+        val intrinsicWidth = box?.width() ?: svg.documentWidth
+        val intrinsicHeight = box?.height() ?: svg.documentHeight
+        if (box == null && intrinsicWidth > 0 && intrinsicHeight > 0) {
+            svg.setDocumentViewBox(0f, 0f, intrinsicWidth, intrinsicHeight)
+        }
+        val aspect = (intrinsicWidth / intrinsicHeight).takeIf { it.isFinite() && it > 0 } ?: 1f
+        val width = if (aspect > 1f) renderSize.toFloat() else (renderSize * aspect).coerceAtLeast(1f)
+        val height = if (aspect < 1f) renderSize.toFloat() else (renderSize / aspect).coerceAtLeast(1f)
+        svg.documentWidth = width
+        svg.documentHeight = height
+        val canvas = Bitmap.createBitmap(renderSize, renderSize, Bitmap.Config.ARGB_8888)
         try {
-            svg.renderToCanvas(Canvas(bitmap), RectF(0f, 0f, size.toFloat(), size.toFloat()))
-            return bitmap
-        } catch (e: Exception) {
-            bitmap.recycle()
-            throw e
+            svg.renderToCanvas(Canvas(canvas), RectF(0f, 0f, width, height))
+            return normalizedBadgeHero(canvas, size, scalable = true)
+        } finally {
+            canvas.recycle()
         }
     }
 
     private fun uri(url: String): URI? = runCatching { URI(url) }.getOrNull()
+}
+
+private fun drawBadgeHero(source: Bitmap, output: Bitmap, scalable: Boolean) {
+    val w = source.width
+    val h = source.height
+    val bounds = if (!source.hasAlpha()) BadgeHeroBounds.Bounds(0, 0, w, h) else requireNotNull(
+        BadgeHeroBounds.visible(w, h) { y, pixels -> source.getPixels(pixels, 0, w, 0, y, w, 1) })
+    val fit = BadgeHeroBounds.fit(bounds, output.width, scalable)
+    output.eraseColor(0)
+    Canvas(output).drawBitmap(source, Rect(bounds.left, bounds.top, bounds.right, bounds.bottom),
+        RectF(fit.left, fit.top, fit.right, fit.bottom), Paint(Paint.FILTER_BITMAP_FLAG))
+}
+
+private fun normalizedBadgeHero(source: Bitmap, size: Int, scalable: Boolean): Bitmap {
+    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    try {
+        drawBadgeHero(source, output, scalable)
+        return output
+    } catch (error: Exception) {
+        output.recycle()
+        throw error
+    }
+}
+
+private class BadgeHeroPostprocessor(private val size: Int) : BasePostprocessor() {
+    override fun getName() = "BadgeHeroCentered"
+    override fun getPostprocessorCacheKey(): CacheKey = SimpleCacheKey("BadgeHeroCentered:$size")
+
+    override fun process(sourceBitmap: Bitmap, bitmapFactory: PlatformBitmapFactory): CloseableReference<Bitmap> {
+        val output = bitmapFactory.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        try {
+            drawBadgeHero(sourceBitmap, output.get(), scalable = false)
+            return output
+        } catch (error: Exception) {
+            output.close()
+            throw error
+        }
+    }
 }
 
 /** Walks the detail candidate list on load/decode errors; old requests cannot replace newer art. */
@@ -101,12 +160,12 @@ internal class BadgeArtwork(private val view: VitoImageView) {
     private var binding: Pair<List<String>, Int>? = null
     private var requestId = 0
     private val svg = SerialSubscription()
+    private val initialOptions = view.imageOptions
 
     init {
         // This is the artwork for a badge the user explicitly opened, not chat media.
         view.dataSaverExempt = true
-        // Tiny profile PNGs are not hero assets. Fresco must not magnify their pixels.
-        view.hierarchy.setActualImageScaleType(ScalingUtils.ScaleType.CENTER_INSIDE)
+        view.hierarchy.setActualImageScaleType(ScalingUtils.ScaleType.FIT_CENTER)
         view.scaleType = ImageView.ScaleType.FIT_CENTER
     }
 
@@ -123,40 +182,82 @@ internal class BadgeArtwork(private val view: VitoImageView) {
         if (id != requestId) return
         val url = urls.getOrNull(index)
         if (url == null) {
-            view.release()
-            view.setActualImageResource(if (fallback != 0) fallback else R.drawable.ic_help_24dp)
+            showLocal(fallback)
         } else if (url.startsWith("res:///")) {
             val drawable = url.substringAfterLast('/').toIntOrNull()
             if (drawable == null || drawable == 0) {
                 show(urls, index + 1, fallback, id)
                 return
             }
-            view.release()
-            view.setActualImageResource(drawable)
+            showLocal(drawable)
         } else if (BadgeArtworkSvg.hasSvgPath(url)) {
             if (!BadgeArtworkSvg.allows(url)) {
                 show(urls, index + 1, fallback, id)
                 return
             }
             // Drop the previous Fresco source before swapping in the generated drawable.
-            view.release()
-            view.setActualImageResource(if (fallback != 0) fallback else R.drawable.ic_help_24dp)
-            val size = view.layoutParams.width.coerceIn(128, 768)
+            showLocal(fallback)
+            val size = heroSize()
             svg.set(Observable.fromCallable { BadgeArtworkSvg.load(url, size) }
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ bitmap ->
-                    if (id == requestId) view.setImageDrawable(BitmapDrawable(view.resources, bitmap))
-                    else bitmap.recycle()
+                    if (id == requestId) {
+                        view.scaleType = ImageView.ScaleType.FIT_CENTER
+                        view.setImageDrawable(BitmapDrawable(view.resources, bitmap))
+                    } else bitmap.recycle()
                 }, { show(urls, index + 1, fallback, id) }))
         } else {
-            MGImages.setImage(view, listOf(url), useSmallCache = true, autoPlayAnimations = false,
-                controllerListener = object : BaseControllerListener<ImageInfo>() {
-                    override fun onFailure(request: String?, throwable: Throwable?) {
-                        // Avoid reentering Fresco while it is dispatching a failed request.
-                        view.post { show(urls, index + 1, fallback, id) }
-                    }
-                })
+            view.scaleType = ImageView.ScaleType.FIT_CENTER
+            val options = initialOptions.extend()
+                .cacheChoice(ImageRequest.CacheChoice.SMALL)
+                .imageDecodeOptions(ImageDecodeOptions.newBuilder().setForceStaticImage(true)
+                    .setBitmapConfig(Bitmap.Config.ARGB_8888).setMaxDimensionPx(1536).build())
+                .postprocess(BadgeHeroPostprocessor(heroSize()))
+                .autoPlay(false)
+                .build()
+            view.show(ImageSourceProvider.forUri(url), options, object : BaseImageListener() {
+                override fun onFailure(request: Long, error: android.graphics.drawable.Drawable?, throwable: Throwable?) {
+                    // Avoid reentering Fresco while it is dispatching a failed request.
+                    view.post { show(urls, index + 1, fallback, id) }
+                }
+            })
+        }
+    }
+
+    private fun heroSize() = view.layoutParams.width.coerceIn(128, 768)
+
+    private fun showLocal(resource: Int) {
+        view.release()
+        if (resource == 0 || resource == R.drawable.ic_help_24dp) {
+            view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            view.setActualImageResource(R.drawable.ic_help_24dp)
+            return
+        }
+        view.scaleType = ImageView.ScaleType.FIT_CENTER
+        val size = heroSize()
+        val image = ContextCompat.getDrawable(view.context, resource) ?: return
+        if (image is BitmapDrawable) {
+            try {
+                view.setImageDrawable(BitmapDrawable(view.resources, normalizedBadgeHero(image.bitmap, size, scalable = false)))
+            } catch (_: Exception) {
+                view.setActualImageResource(resource)
+            }
+            return
+        }
+        val width = image.intrinsicWidth.coerceAtLeast(1)
+        val height = image.intrinsicHeight.coerceAtLeast(1)
+        val scale = (size * 2).coerceAtMost(1024).toFloat() / maxOf(width, height)
+        val source = Bitmap.createBitmap((width * scale).toInt().coerceAtLeast(1),
+            (height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        try {
+            image.setBounds(0, 0, source.width, source.height)
+            image.draw(Canvas(source))
+            view.setImageDrawable(BitmapDrawable(view.resources, normalizedBadgeHero(source, size, scalable = true)))
+        } catch (_: Exception) {
+            view.setActualImageResource(resource)
+        } finally {
+            source.recycle()
         }
     }
 
