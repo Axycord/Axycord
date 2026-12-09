@@ -44,6 +44,12 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsFeatureFlagsBinding.bind(view).also { this.binding = it }
         bindPages(binding)
+        binding.settingsFeatureFriendsChatShortcut.apply {
+            isChecked = FeatureFlags.friendsChatShortcutEnabled()
+            setOnCheckedListener(FeatureFlags::setFriendsChatShortcutEnabled)
+            setLabelTagText(R.string.feature_new_43)
+            setLabelTagVisibility(true)
+        }
         binding.settingsFeatureFriendsCallShortcut.apply {
             isChecked = FeatureFlags.friendsCallShortcutEnabled()
             setOnCheckedListener(FeatureFlags::setFriendsCallShortcutEnabled)

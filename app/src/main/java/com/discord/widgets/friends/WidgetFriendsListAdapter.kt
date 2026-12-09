@@ -109,6 +109,7 @@ class WidgetFriendsListAdapter(recycler: RecyclerView) :
             avatarDecoration.bind(item.user.avatarDecoration)
             callButton.visibility = if (com.discord.utilities.feature.FeatureFlags.friendsCallShortcutEnabled()) View.VISIBLE else View.GONE
             callButton.setOnClickListener { adapter.onClickCall(item.user) }
+            chatButton.visibility = if (com.discord.utilities.feature.FeatureFlags.friendsChatShortcutEnabled()) View.VISIBLE else View.GONE
             chatButton.setOnClickListener { adapter.onClickChat(item.user) }
         }
     }

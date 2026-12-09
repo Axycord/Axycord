@@ -32,6 +32,8 @@ object FeatureFlags {
     fun setQuestsEnabled(enabled: Boolean) = setEnabled(ClientSettings.quests, enabled)
     fun friendsCallShortcutEnabled() = enabled(ClientSettings.friendsCallShortcut)
     fun setFriendsCallShortcutEnabled(enabled: Boolean) = setEnabled(ClientSettings.friendsCallShortcut, enabled)
+    fun friendsChatShortcutEnabled() = enabled(ClientSettings.friendsChatShortcut)
+    fun setFriendsChatShortcutEnabled(enabled: Boolean) = setEnabled(ClientSettings.friendsChatShortcut, enabled)
     fun voiceMessagesEnabled() = enabled(ClientSettings.voiceMessages)
     fun setVoiceMessagesEnabled(enabled: Boolean) = setEnabled(ClientSettings.voiceMessages, enabled)
     fun tapTapEnabled() = enabled(ClientSettings.tapTap)
