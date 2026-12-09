@@ -105,32 +105,41 @@ class AxycordSettingsBackup(
         /** Only the isolated restore activity calls this, before creating any store owners. */
         fun restorePending(context: Context): Boolean {
             val original = AtomicFile(File(context.filesDir, ORIGINAL))
+            val pending = AtomicFile(File(context.filesDir, PENDING))
             if (original.baseFile.exists()) {
                 applySnapshot(context, readStaged(original))
-                original.delete()
-                check(!original.baseFile.exists()) { "Could not finish settings recovery" }
+                finishRestore(pending, original)
                 return false
             }
-            val file = AtomicFile(File(context.filesDir, PENDING))
-            val payload = readStaged(file)
+            val payload = readStaged(pending)
             check(FeatureFlags.cloudSettingsBackupEnabled()) { "Cloud backup is disabled" }
-            validate(payload)
-            val preferences = ClientPreferenceSnapshot.capture(context)
-            val local = LocalSettingsSnapshot.capture(preferences)
-            val rollback = Payload(preferences.booleans + local.booleans, preferences.strings + local.strings)
-            val encoded = AxycordSettingsBackupCodec.encodeForUpload("", rollback).settings
+            val (rollback, encoded) = try {
+                val preferences = ClientPreferenceSnapshot.capture(context)
+                val local = LocalSettingsSnapshot.capture(preferences)
+                val rollback = Payload(preferences.booleans + local.booleans, preferences.strings + local.strings)
+                rollback to AxycordSettingsBackupCodec.encodeForUpload("", rollback).settings
+            } catch (_: IllegalArgumentException) {
+                // No settings have been changed. Leave the cloud copy alone and let the app
+                // start instead of trapping the user on an unapplied restore.
+                finishRestore(pending, original)
+                return false
+            }
             writeVerified(original, "${authFingerprint()}\n$encoded".toByteArray(Charsets.UTF_8))
             val restored = restoreOrRollback(
                 restore = { applySnapshot(context, payload) },
                 rollback = { applySnapshot(context, rollback) },
             )
+            finishRestore(pending, original)
+            return restored
+        }
+
+        internal fun finishRestore(pending: AtomicFile, original: AtomicFile) {
+            // Consume the request even after rollback, so a manual retry fetches a fresh copy.
+            // Keep the rollback journal until clearing the request has succeeded.
+            pending.delete()
+            check(!pending.baseFile.exists()) { "Could not clear staged settings restore" }
             original.delete()
             check(!original.baseFile.exists()) { "Could not finish settings recovery" }
-            if (restored) {
-                file.delete()
-                check(!file.baseFile.exists()) { "Could not finish settings restore" }
-            }
-            return restored
         }
 
         private fun readStaged(file: AtomicFile): Payload {

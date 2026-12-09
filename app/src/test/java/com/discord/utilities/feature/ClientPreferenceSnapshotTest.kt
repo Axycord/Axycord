@@ -3,6 +3,8 @@ package com.discord.utilities.feature
 import android.content.SharedPreferences
 import com.discord.utilities.cache.SharedPreferencesProvider
 import com.discord.utilities.feature.AxycordSettingsBackupCodec.Payload
+import com.discord.api.message.reaction.MessageReactionEmoji
+import com.discord.widgets.chat.input.emoji.QuickReactionPreference
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -113,6 +115,51 @@ class ClientPreferenceSnapshotTest {
         ClientPreferenceSnapshot.restore(destination, payload)
         assertEquals(defaults.values, destination.getValue("default").values)
         assertEquals(payload, ClientPreferenceSnapshot.capture(destination))
+    }
+
+    @Test
+    fun `recent feature flags and quick reactions survive the encoded backup round trip`() {
+        val source = preferences()
+        val defaults = source.getValue("default")
+        SharedPreferencesProvider.setInstanceForTesting(defaults)
+        FeatureFlags.setFriendsChatShortcutEnabled(false)
+        FeatureFlags.setFriendsCallShortcutEnabled(false)
+        FeatureFlags.setLeftSwipeToReplyEnabled(false)
+        FeatureFlags.setDoubleTapToReactEnabled(true)
+        FeatureFlags.setDmListCustomizationsEnabled(false)
+        FeatureFlags.setChannelSidebarCustomizationsEnabled(false)
+        FeatureFlags.setFooterCustomizationsEnabled(false)
+        FeatureFlags.setProfilePopoutCustomizationsEnabled(false)
+        FeatureFlags.setProfileTabCustomizationsEnabled(false)
+        FeatureFlags.setCloudSettingsBackupEnabled(true)
+        for (emoji in listOf(
+            MessageReactionEmoji(null, "👩🏽‍💻", false),
+            MessageReactionEmoji("123456789012345678", "fixture", true),
+        )) {
+            QuickReactionPreference.save(emoji)
+            val captured = ClientPreferenceSnapshot.capture(source)
+            val encoded = AxycordSettingsBackupCodec.encodeForUpload("", captured).settings
+            val destination = preferences()
+            ClientPreferenceSnapshot.restore(destination, checkNotNull(AxycordSettingsBackupCodec.decode(encoded)))
+            assertEquals(defaults.values - ClientSettings.cloudSettingsBackup.key, destination.getValue("default").values)
+        }
+    }
+
+    @Test
+    fun `role colors and configured or cleared proxy survive normal backup capture`() {
+        val source = preferences()
+        val defaults = source.getValue("default")
+        SharedPreferencesProvider.setInstanceForTesting(defaults)
+        for (port in listOf(0, 8080, 65535)) {
+            ClientSettings.roleColorMode.set(defaults, "DOT")
+            ClientSettings.proxyType.set(defaults, if (port == 0) null else "socks")
+            ClientSettings.proxyHost.set(defaults, if (port == 0) null else "proxy.example")
+            ClientSettings.proxyPort.set(defaults, port)
+            val payload = ClientPreferenceSnapshot.capture(source)
+            val destination = preferences()
+            ClientPreferenceSnapshot.restore(destination, payload)
+            assertEquals(defaults.values, destination.getValue("default").values)
+        }
     }
 
     @Test
@@ -312,6 +359,11 @@ class ClientPreferenceSnapshotTest {
             "default/CACHE_KEY_LOCALE" to listOf("", "en_US", "en/US", "en--US", "en\nUS"),
             "durable/CACHE_KEY_THEME" to listOf("sepia", "../../theme"),
             "default/feature_gif_provider" to listOf("giphy", "OTHER"),
+            "default/feature_double_tap_reaction_emoji" to listOf("", "👍", "custom:0", "custom:01", "custom:1:2", "unicode:", "unicode:foo bar"),
+            "default/role_color_mode" to listOf("OTHER", "DOT:true"),
+            "default/client_proxy_type" to listOf("https", "HTTP:true"),
+            "default/client_proxy_host" to listOf("", "proxy.example\nHeader: injected"),
+            "default/client_proxy_port" to listOf("-1", "65536"),
             "default/feature_chatbox_customizations_layout" to listOf("SEND:UNKNOWN", "UNKNOWN:LEFT", "SEND:LEFT,SEND:RIGHT"),
             "default/header_customization_channel_layout" to listOf("VOICE:true", "PINS:1"),
             "default/message_customization_layout" to listOf("CORE:TRUE", "OTHER:true"),

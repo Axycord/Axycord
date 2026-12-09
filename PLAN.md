@@ -481,6 +481,12 @@ Feature Flags now has separate pages for built-in features, chat, media, profile
 channels, appearance/layout and cloud backup. Each page uses existing flag storage
 and Axycord's existing feature catalogue.
 
+Cloud Backup validates the saved quick-reaction emoji, role-color mode and proxy
+preferences in their native formats. A restore that cannot prepare a rollback
+snapshot exits without applying settings. Completed recovery consumes the staged
+request before clearing the rollback journal; live account and device verification
+remain open.
+
 Pinned channel hoisting includes voice/stage rows and their participant/audience
 children. Background lifecycle events publish idle only for an online preference,
 then restore the saved status in the foreground. DND, manually idle and invisible

@@ -36,7 +36,11 @@ class AxycordSettingsBackupTest {
     }
 
     @Test fun saveAndLoadUseDefaultMetadataAndVerifyPersistence() {
-        val payload = fixture()
+        val base = fixture()
+        val payload = base.copy(
+            booleans = base.booleans + ("prefs:default/feature_double_tap_to_react" to true),
+            strings = base.strings + ("prefs:default/feature_double_tap_reaction_emoji" to "unicode:👩🏽‍💻"),
+        )
         val initial = wire(null, 5)
         val saved = wire(payload, 6)
         response(initial)
@@ -208,6 +212,28 @@ class AxycordSettingsBackupTest {
             }
             assertThrows(IllegalStateException::class.java) { AxycordSettingsBackup.writeVerified(failedPublication, next) }
             assertArrayEquals(first, file.openRead().use { it.readBytes() })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test fun finishingRecoveryClearsFailedRequestBeforeDroppingTheOriginal() {
+        val directory = Files.createTempDirectory("settings-recovery-test").toFile()
+        try {
+            val pending = androidx.core.util.AtomicFile(directory.resolve("pending"))
+            val original = androidx.core.util.AtomicFile(directory.resolve("original"))
+            AxycordSettingsBackup.writeVerified(original, byteArrayOf(1))
+            // Simulate a request that cannot be removed. The journal must remain recoverable.
+            assertTrue(pending.baseFile.mkdir())
+            val blocker = pending.baseFile.resolve("blocker").apply { writeText("fixture") }
+            assertThrows(IllegalStateException::class.java) {
+                AxycordSettingsBackup.finishRestore(pending, original)
+            }
+            assertArrayEquals(byteArrayOf(1), original.openRead().use { it.readBytes() })
+            assertTrue(blocker.delete())
+            AxycordSettingsBackup.finishRestore(pending, original)
+            assertFalse(pending.baseFile.exists())
+            assertFalse(original.baseFile.exists())
         } finally {
             directory.deleteRecursively()
         }

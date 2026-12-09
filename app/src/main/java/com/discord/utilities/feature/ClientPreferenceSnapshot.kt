@@ -8,6 +8,7 @@ import com.discord.utilities.feature.ClientSettings.Scope
 import com.discord.utilities.feature.ClientSettings.Type
 import com.discord.utilities.feature.ClientSettings.backupType
 import com.discord.utilities.feature.AxycordSettingsBackupCodec.Payload
+import com.discord.utilities.rest.ClientProxy
 import com.google.gson.JsonArray
 import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
@@ -192,6 +193,7 @@ object ClientPreferenceSnapshot {
         require(value.toString() == text)
         require(when {
             key == "CACHE_KEY_FONT_SCALE" -> value == -1 || value in 80..150
+            key == ClientSettings.proxyPort.key -> value in 0..ClientProxy.MAX_PORT
             key == "developer_premium_tier_override" -> value in -1..4
             key == "CACHE_KEY_VOICE_SETTINGS_INPUT_MODE" -> value in 1..2
             key == "CACHE_KEY_VOICE_SETTINGS_NOISE_PROCESSING" -> value in 0..3
@@ -222,6 +224,19 @@ object ClientPreferenceSnapshot {
             }
             "CACHE_KEY_THEME" -> require(value in setOf("light", "dark", "darker", "midnight", "pureEvil", "materialYou"))
             "feature_gif_provider" -> require(value in setOf("KLIPY", "TENOR", "GIPHY"))
+            ClientSettings.doubleTapReactionEmoji.key -> {
+                if (value.startsWith("custom:")) {
+                    id(value.removePrefix("custom:"))
+                } else {
+                    require(value.startsWith("unicode:"))
+                    val emoji = value.removePrefix("unicode:")
+                    require(emoji.isNotEmpty() && emoji.length <= 128 && emoji.none { it.isWhitespace() || it.isISOControl() })
+                }
+            }
+            ClientSettings.roleColorMode.key -> require(RoleColorMode.entries.any { it.name == value })
+            ClientSettings.proxyType.key -> require(ClientProxy.Type.entries.any { it.id == value })
+            ClientSettings.proxyHost.key -> require(value.isNotBlank() && value == value.trim() &&
+                value.none { it.isISOControl() })
             else -> {
                 if (value.isEmpty()) return // Every customization decoder accepts the default/empty layout.
                 val seen = hashSetOf<String>()
