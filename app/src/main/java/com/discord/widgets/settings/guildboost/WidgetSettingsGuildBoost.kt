@@ -1,6 +1,7 @@
 package com.discord.widgets.settings.guildboost
 
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.widget.TextView
 import androidx.lifecycle.ViewModelProvider
@@ -18,6 +19,10 @@ import com.discord.widgets.servers.guildboost.WidgetGuildBoostConfirmation
 import com.discord.widgets.servers.guildboost.WidgetGuildBoostTransfer
 
 class WidgetSettingsGuildBoost : AppFragment(R.layout.axycord_widget_settings_boost) {
+    private val preferredGuildId: Long?
+        get() = mostRecentIntent.getLongExtra(INTENT_EXTRA_BOOST_TARGET, -1L)
+            .takeIf { it > 0L && StoreStream.getGuilds().getGuild(it) != null }
+
     private lateinit var viewModel: SettingsGuildBoostViewModel
     private lateinit var flipper: AppViewFlipper
     private lateinit var subscriptions: WidgetSettingsGuildBoostSubscriptionAdapter
@@ -29,7 +34,9 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.axycord_widget_settings_bo
     override fun onViewBound(view: View) {
         super.onViewBound(view)
         setActionBarTitle(R.string.axycord_server_boosts)
-        setActionBarSubtitle(R.string.user_settings)
+        val preferredGuild = preferredGuildId?.let { StoreStream.getGuilds().getGuild(it) }
+        if (preferredGuild != null) setActionBarSubtitle(getString(R.string.axycord_boosts_target, preferredGuild.name))
+        else setActionBarSubtitle(R.string.user_settings)
         viewModel = ViewModelProvider(this)[SettingsGuildBoostViewModel::class.java]
         flipper = view.findViewById(R.id.settings_boost_flipper)
         summary = view.findViewById(R.id.settings_boost_summary)
@@ -60,12 +67,14 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.axycord_widget_settings_bo
                 subscriptions.configure(
                     state.guildBoostItems,
                     { slotId ->
-                        viewModel.subscribeClicked(slotId)
-                        WidgetGuildSelector.launch(this)
+                        val target = preferredGuildId
+                        viewModel.subscribeClicked(slotId, target)
+                        if (target == null) WidgetGuildSelector.launch(this)
                     },
                     { slot, guildId ->
-                        viewModel.transferClicked(slot, guildId)
-                        WidgetGuildSelector.launch(this, filterFunction = WidgetGuildSelector.GuildFilterFunction(StoreStream.getGuilds().getGuilds().keys - guildId))
+                        val target = preferredGuildId?.takeUnless { it == guildId }
+                        viewModel.transferClicked(slot, guildId, target)
+                        if (target == null) WidgetGuildSelector.launch(this, filterFunction = WidgetGuildSelector.GuildFilterFunction(StoreStream.getGuilds().getGuilds().keys - guildId))
                     },
                     viewModel::cancelClicked,
                     state.canCancelBoosts,
@@ -102,6 +111,12 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.axycord_widget_settings_bo
         private const val VIEW_LOADING = 0
         private const val VIEW_FAILURE = 1
         private const val VIEW_LOADED = 2
-        fun launch(context: Context) = AppScreenRouter.launch(context, WidgetSettingsGuildBoost::class.java)
+        private const val INTENT_EXTRA_BOOST_TARGET = "BOOST_TARGET_GUILD_ID"
+
+        fun launch(context: Context, preferredGuildId: Long? = null) = AppScreenRouter.launch(
+            context,
+            WidgetSettingsGuildBoost::class.java,
+            preferredGuildId?.let { Intent().putExtra(INTENT_EXTRA_BOOST_TARGET, it) },
+        )
     }
 }

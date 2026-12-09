@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_boosts_status_title">Server Boost Status</string>
+    <string name="axycord_boosts_status_level">Level %1$d of %2$d</string>
+    <string name="axycord_boosts_cta">Boost This Server</string>
+    <string name="axycord_boosts_perks_title">Level perks</string>
+    <string name="axycord_boosts_target">Selected server: %1$s</string>
+    <string name="axycord_boosts_perk_soundboard">Up to %1$d soundboard slots</string>
+    <string name="axycord_boosts_perk_stage_video">Up to %1$d Stage viewers with video</string>
+    <plurals name="axycord_boosts_total">
+        <item quantity="one">%d server boost</item>
+        <item quantity="other">%d server boosts</item>
+    </plurals>
+</resources>

@@ -3,19 +3,14 @@ package com.discord.widgets.servers.guildboost
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
-import com.discord.api.guild.GuildFeature
 import com.discord.i18n.i18nFormat
 import com.discord.i18n.i18nPlural
-import com.discord.models.guild.Guild
-import com.discord.stores.StoreStream
-import com.discord.utilities.color.ColorCompat
 import com.discord.utilities.drawable.setCompoundDrawablesCompat
 import com.discord.utilities.premium.PremiumUtils
 
@@ -24,7 +19,6 @@ class GuildBoostPerkView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : RelativeLayout(context, attrs, defStyleAttr) {
-    private val container: View
     private val headerText: TextView
     private val boostCount: TextView
     private val unlocked: CardView
@@ -32,8 +26,7 @@ class GuildBoostPerkView @JvmOverloads constructor(
     private val adapter: GuildBoostPerkViewAdapter
 
     init {
-        LayoutInflater.from(context).inflate(R.layout.view_nitro_boost_perks, this, true)
-        container = findViewById(R.id.container)
+        LayoutInflater.from(context).inflate(R.layout.axycord_view_guild_boost_perks, this, true)
         headerText = findViewById(R.id.perks_level_header_text)
         boostCount = findViewById(R.id.perks_level_header_boosts)
         unlocked = findViewById(R.id.perks_level_header_unlocked)
@@ -41,23 +34,10 @@ class GuildBoostPerkView @JvmOverloads constructor(
         val recycler = findViewById<RecyclerView>(R.id.perks_level_contents_recycler)
         adapter = GuildBoostPerkViewAdapter(recycler)
         recycler.adapter = adapter
-        recycler.addOnItemTouchListener(object : RecyclerView.OnItemTouchListener {
-            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent) =
-                event.action == MotionEvent.ACTION_MOVE
-
-            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) = Unit
-            override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) = Unit
-        })
     }
 
-    fun configure(premiumTier: Int, currentPremiumTier: Int, guildId: Long) {
-        val guild = StoreStream.getGuilds().getGuild(guildId)
+    fun configure(premiumTier: Int, currentPremiumTier: Int, @Suppress("UNUSED_PARAMETER") guildId: Long) {
         val isUnlocked = currentPremiumTier >= premiumTier
-        container.setBackgroundResource(
-            if (isUnlocked) R.drawable.drawable_bg_premium_guild_gradient else 0,
-        )
-        if (!isUnlocked) container.setBackgroundColor(ColorCompat.getThemedColor(this, R.attr.primary_700))
-
         headerText.setText(
             when (premiumTier) {
                 1 -> R.string.guild_settings_guild_premium_perks_title_tier_1
@@ -67,11 +47,6 @@ class GuildBoostPerkView @JvmOverloads constructor(
             },
         )
         headerText.setCompoundDrawablesCompat(start = tierIcon(premiumTier, isUnlocked))
-        headerText.setTextColor(
-            if (isUnlocked) ColorCompat.getColor(context, R.color.white)
-            else ColorCompat.getThemedColor(context, R.attr.primary_300),
-        )
-
         val required = boostsRequired(premiumTier)
         boostCount.text = context.i18nPlural(
             R.plurals.guild_settings_premium_guild_tier_requirement_required,
@@ -84,13 +59,12 @@ class GuildBoostPerkView @JvmOverloads constructor(
             if (premiumTier == 1) R.string.guild_settings_guild_premium_perks_base_perks
             else R.string.guild_settings_guild_premium_perks_previous_perks,
         )
-        adapter.configure(perks(premiumTier, isUnlocked, guild?.hasFeature(GuildFeature.THREADS_ENABLED) == true))
+        adapter.configure(perks(premiumTier, isUnlocked))
     }
 
     private fun perks(
         tier: Int,
         unlocked: Boolean,
-        threadsEnabled: Boolean,
     ): List<GuildBoostPerkViewAdapter.GuildBoostPerkViewListItem> {
         fun item(icon: Int, text: CharSequence) = GuildBoostPerkViewAdapter.GuildBoostPerkViewListItem(
             if (unlocked) R.drawable.ic_check_green_24dp else icon,
@@ -123,26 +97,28 @@ class GuildBoostPerkView @JvmOverloads constructor(
             R.drawable.ic_upload_24dp,
             i18nFormat(
                 R.string.guild_settings_guild_premium_perk_title_tier_any_upload_limit,
-                "fileSize" to i18nFormat(R.string.file_size_mb, "size" to PremiumUtils.getMarketingMaxFileSizeMB(tier)),
+                "fileSize" to i18nFormat(R.string.file_size_mb, "size" to if (tier == 2) 50 else 100),
             ),
         )
 
+        fun soundboard(slots: Int) = item(R.drawable.ic_headset_blue_24dp, getString(R.string.axycord_boosts_perk_soundboard, slots))
+        fun stageViewers(viewers: Int) = item(R.drawable.ic_guild_nitro_perk_stream_24dp, getString(R.string.axycord_boosts_perk_stage_video, viewers))
+
         return when (tier) {
             1 -> listOf(
-                emoji(50), sticker(15), audio(),
+                emoji(50), sticker(10), soundboard(24), audio(),
                 item(R.drawable.ic_nitro_gifs_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_1_animated_guild_icon)),
                 item(R.drawable.ic_image_library_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_1_splash)),
                 item(R.drawable.ic_guild_nitro_perk_stream_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_1_streaming)),
             )
-            2 -> listOfNotNull(
-                emoji(50), sticker(15), audio(), upload(),
+            2 -> listOf(
+                emoji(50), sticker(15), soundboard(36), audio(), upload(), stageViewers(150),
                 item(R.drawable.ic_image_library_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_2_banner)),
                 item(R.drawable.ic_guild_nitro_perk_stream_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_2_streaming)),
-                item(R.drawable.ic_thread_locked, getString(R.string.guild_settings_guild_premium_perk_title_tier_2_thread_private)).takeIf { threadsEnabled },
                 item(R.drawable.ic_person_shield_purple_24dp, getString(R.string.premium_guild_guild_role_icons)),
             )
             3 -> listOf(
-                emoji(100), sticker(30), audio(), upload(),
+                emoji(100), sticker(30), soundboard(48), audio(), upload(), stageViewers(300),
                 item(R.drawable.ic_star_24dp, getString(R.string.guild_settings_guild_premium_perk_title_tier_3_vanity_url)),
                 item(R.drawable.ic_nitro_gifs_24dp, getString(R.string.guild_settings_guild_premium_perk_description_tier_3_animated_guild_banner)),
             )
@@ -160,7 +136,7 @@ class GuildBoostPerkView @JvmOverloads constructor(
     }
 
     private fun boostsRequired(tier: Int): Int {
-        val thresholds = intArrayOf(2, 7, 14)
+        val thresholds = WidgetGuildBoost.BOOST_THRESHOLDS
         return thresholds.getOrElse(tier - 1) { 0 }
     }
 }

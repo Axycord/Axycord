@@ -102,8 +102,8 @@ class SettingsGuildBoostViewModel(
         }
     }
 
-    @MainThread fun subscribeClicked(slotId: Long) = updatePending(PendingAction.Subscribe(slotId))
-    @MainThread fun transferClicked(slot: ModelGuildBoostSlot, previousGuildId: Long) = updatePending(PendingAction.Transfer(slot, previousGuildId))
+    @MainThread fun subscribeClicked(slotId: Long, targetGuildId: Long? = null) = updatePending(PendingAction.Subscribe(slotId, targetGuildId))
+    @MainThread fun transferClicked(slot: ModelGuildBoostSlot, previousGuildId: Long, targetGuildId: Long? = null) = updatePending(PendingAction.Transfer(slot, previousGuildId, targetGuildId))
     @MainThread fun cancelClicked(slotId: Long, cancel: Boolean) = updatePending(if (cancel) PendingAction.Cancel(slotId) else PendingAction.Uncancel(slotId))
     @MainThread fun consumePendingAction() = updatePending(null)
     @MainThread fun retryClicked() = fetchData()
