@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="8dp" android:layout_marginBottom="8dp" app:cardBackgroundColor="?attr/colorBackgroundFloating"
+    app:cardCornerRadius="14dp" app:cardElevation="0dp">
+    <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
+        <LinearLayout android:gravity="center_vertical" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
+            <com.discord.views.VitoImageView android:id="@+id/boosted_sample_guild_icon"
+                android:layout_marginEnd="12dp" android:importantForAccessibility="no" style="@style/UiKit.GuildsListIcon"/>
+            <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout">
+                <TextView android:id="@+id/boosted_sample_guild_name" android:textColor="?attr/colorHeaderPrimary"
+                    android:maxLines="2" android:ellipsize="end" android:textSize="17sp" style="@style/UiKit.TextView.Bold"/>
+                <TextView android:id="@+id/boosted_sample_guild_count" android:textColor="?attr/colorTextNormal"
+                    android:layout_marginTop="4dp" style="@style/UiKit.TextView"/>
+            </LinearLayout>
+        </LinearLayout>
+        <com.discord.views.guildboost.GuildBoostProgressView android:id="@+id/boosted_guild_progress_view"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"/>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

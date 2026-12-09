@@ -2,7 +2,7 @@ package com.discord.widgets.settings.guildboost
 
 import android.content.Context
 import android.view.View
-import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
@@ -12,33 +12,29 @@ import com.discord.app.AppViewFlipper
 import com.discord.stores.StoreStream
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.ui
-import com.discord.views.guildboost.GuildBoostMarketingView
-import com.discord.views.guildboost.GuildBoostSubscriptionUpsellView
 import com.discord.widgets.guilds.WidgetGuildSelector
+import com.discord.widgets.servers.guildboost.WidgetGuildBoost
 import com.discord.widgets.servers.guildboost.WidgetGuildBoostConfirmation
 import com.discord.widgets.servers.guildboost.WidgetGuildBoostTransfer
-import com.discord.widgets.settings.premium.WidgetSettingsPremium
 
-class WidgetSettingsGuildBoost : AppFragment(R.layout.widget_settings_boost) {
+class WidgetSettingsGuildBoost : AppFragment(R.layout.axycord_widget_settings_boost) {
     private lateinit var viewModel: SettingsGuildBoostViewModel
     private lateinit var flipper: AppViewFlipper
     private lateinit var subscriptions: WidgetSettingsGuildBoostSubscriptionAdapter
     private lateinit var samples: SettingsGuildBoostSampleGuildAdapter
-    private lateinit var subtext: LinearLayout
-    private lateinit var noGuilds: View
-    private lateinit var upsell: GuildBoostSubscriptionUpsellView
-    private lateinit var marketing: GuildBoostMarketingView
+    private lateinit var summary: TextView
+    private lateinit var noSlots: View
+    private lateinit var suggestedServers: View
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
-        setActionBarTitle(R.string.premium_guild_subscription_title)
+        setActionBarTitle(R.string.axycord_server_boosts)
         setActionBarSubtitle(R.string.user_settings)
         viewModel = ViewModelProvider(this)[SettingsGuildBoostViewModel::class.java]
         flipper = view.findViewById(R.id.settings_boost_flipper)
-        subtext = view.findViewById(R.id.settings_boost_subtext_container)
-        noGuilds = view.findViewById(R.id.no_guilds)
-        upsell = view.findViewById(R.id.settings_boost_upsell_view)
-        marketing = view.findViewById(R.id.settings_boost_marketing_view)
+        summary = view.findViewById(R.id.settings_boost_summary)
+        noSlots = view.findViewById(R.id.settings_boost_empty)
+        suggestedServers = view.findViewById(R.id.settings_boost_suggested_servers)
         subscriptions = WidgetSettingsGuildBoostSubscriptionAdapter(view.findViewById(R.id.settings_boost_recycler))
         samples = SettingsGuildBoostSampleGuildAdapter()
         view.findViewById<RecyclerView>(R.id.settings_boost_recycler).adapter = subscriptions
@@ -58,8 +54,9 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.widget_settings_boost) {
             SettingsGuildBoostViewModel.ViewState.Failure -> flipper.displayedChild = VIEW_FAILURE
             is SettingsGuildBoostViewModel.ViewState.Loaded -> {
                 flipper.displayedChild = VIEW_LOADED
-                subtext.visibility = if (state.guildBoostItems.isEmpty()) View.GONE else View.VISIBLE
-                noGuilds.visibility = if (state.sampleGuildItems.isEmpty()) View.VISIBLE else View.GONE
+                summary.text = getString(R.string.axycord_boosts_summary, state.availableCount, state.appliedCount)
+                noSlots.visibility = if (state.guildBoostItems.isEmpty()) View.VISIBLE else View.GONE
+                suggestedServers.visibility = if (state.sampleGuildItems.isEmpty()) View.GONE else View.VISIBLE
                 subscriptions.configure(
                     state.guildBoostItems,
                     { slotId ->
@@ -75,11 +72,7 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.widget_settings_boost) {
                     state.canUncancelBoosts,
                 )
                 samples.configure(state.sampleGuildItems) { guildId ->
-                    StoreStream.getGuildSelected().dispatchSampleGuildIdSelected(guildId)
-                }
-                upsell.configure(state.userPremiumTier, state.sampleGuildItems.isNotEmpty())
-                marketing.configure(state.userPremiumTier) {
-                    WidgetSettingsPremium.launch(requireContext())
+                    WidgetGuildBoost.create(requireContext(), guildId)
                 }
                 handlePendingAction(state.pendingAction)
             }
@@ -88,10 +81,12 @@ class WidgetSettingsGuildBoost : AppFragment(R.layout.widget_settings_boost) {
 
     private fun handlePendingAction(action: SettingsGuildBoostViewModel.PendingAction?) {
         when (action) {
-            is SettingsGuildBoostViewModel.PendingAction.Subscribe -> action.targetGuildId?.let { guildId ->
+            is SettingsGuildBoostViewModel.PendingAction.Subscribe -> {
+                val guildId = action.targetGuildId ?: return
                 WidgetGuildBoostConfirmation.create(requireContext(), guildId, action.slotId)
             }
-            is SettingsGuildBoostViewModel.PendingAction.Transfer -> action.targetGuildId?.let { guildId ->
+            is SettingsGuildBoostViewModel.PendingAction.Transfer -> {
+                val guildId = action.targetGuildId ?: return
                 WidgetGuildBoostTransfer.create(requireContext(), action.previousGuildId, guildId, action.slot)
             }
             is SettingsGuildBoostViewModel.PendingAction.Cancel ->

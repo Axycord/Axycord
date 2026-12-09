@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/UiKit.ViewGroup.CoordinatorLayout.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <com.discord.app.AppViewFlipper android:id="@+id/settings_boost_flipper" style="@style/UiKit.ViewGroup.AppViewFlipper.InCoordinatorLayout">
+        <ProgressBar android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <LinearLayout android:gravity="center" android:layout_height="match_parent" android:padding="24dp" style="@style/UiKit.ViewGroup.LinearLayout">
+            <TextView android:gravity="center" android:text="@string/axycord_boosts_load_error" android:textColor="?attr/colorTextNormal" style="@style/UiKit.TextView"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/settings_boost_retry" android:layout_width="wrap_content" android:layout_marginTop="12dp" android:text="@string/retry" style="@style/UiKit.Material.Button.Secondary"/>
+        </LinearLayout>
+        <androidx.core.widget.NestedScrollView android:fillViewport="true" style="@style/UiKit.ViewGroup.NestedScrollView">
+            <LinearLayout android:padding="16dp" style="@style/UiKit.ViewGroup.LinearLayout">
+                <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    app:cardBackgroundColor="?attr/colorBackgroundSecondary" app:cardCornerRadius="20dp" app:cardElevation="0dp">
+                    <LinearLayout android:padding="20dp" style="@style/UiKit.ViewGroup.LinearLayout">
+                        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:importantForAccessibility="no"
+                            android:src="@drawable/ic_settings_boost_24dp" app:tint="?attr/colorInteractiveNormal"/>
+                        <TextView android:layout_marginTop="12dp" android:text="@string/axycord_boosts_overview"
+                            android:textSize="24sp" android:textColor="?attr/colorHeaderPrimary" style="@style/UiKit.TextView.Bold"/>
+                        <TextView android:id="@+id/settings_boost_summary" android:layout_marginTop="6dp" android:textColor="?attr/colorTextNormal"
+                            android:textSize="16sp" style="@style/UiKit.TextView"/>
+                        <TextView android:id="@+id/settings_boost_empty" android:layout_marginTop="12dp" android:textColor="?attr/colorTextNormal"
+                            android:text="@string/axycord_boosts_empty" style="@style/UiKit.TextView"/>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/settings_boost_recycler" android:layout_marginTop="12dp"
+                    android:nestedScrollingEnabled="false" style="@style/UiKit.ViewGroup.RecyclerView"/>
+                <LinearLayout android:id="@+id/settings_boost_suggested_servers" android:layout_marginTop="20dp" style="@style/UiKit.ViewGroup.LinearLayout">
+                    <TextView android:text="@string/axycord_boosts_suggested" android:textColor="?attr/colorHeaderPrimary"
+                        android:layout_marginBottom="12dp" android:textSize="18sp" style="@style/UiKit.TextView.Bold"/>
+                    <androidx.recyclerview.widget.RecyclerView android:id="@+id/settings_boost_sample_guilds"
+                        android:nestedScrollingEnabled="false" style="@style/UiKit.ViewGroup.RecyclerView"/>
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.discord.app.AppViewFlipper>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_boosts_overview">Your boosts</string>
+    <string name="axycord_boosts_summary">%1$d available · %2$d applied</string>
+    <string name="axycord_boosts_empty">You don’t have any boost slots to manage.</string>
+    <string name="axycord_boosts_suggested">Explore your servers</string>
+    <string name="axycord_boosts_unknown_server">Server unavailable</string>
+    <string name="axycord_boosts_load_error">Couldn’t load your boost slots.</string>
+</resources>

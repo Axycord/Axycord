@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
+import com.discord.i18n.I18nHooks
 import com.discord.models.guild.Guild
 import com.discord.utilities.icon.IconUtils
 import com.discord.views.guildboost.GuildBoostProgressView
@@ -27,7 +28,7 @@ class SettingsGuildBoostSampleGuildAdapter :
     override fun getItemCount() = items.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = GuildListItem(
-        LayoutInflater.from(parent.context).inflate(R.layout.view_settings_boosted_sample_guild, parent, false),
+        LayoutInflater.from(parent.context).inflate(R.layout.axycord_view_boost_sample_guild, parent, false),
         onGuildClicked = { onGuildClickedListener?.invoke(it) },
     )
 
@@ -47,9 +48,11 @@ class SettingsGuildBoostSampleGuildAdapter :
             val boosts = guild.premiumSubscriptionCount
             IconUtils.setIcon(icon, guild)
             name.text = guild.name
-            count.text = itemView.resources
-                .getQuantityString(R.plurals.guild_settings_premium_guild_tier_requirement_required, boosts)
-                .replace("{#}", boosts.toString())
+            count.text = I18nHooks.plural(
+                itemView.context,
+                R.plurals.guild_settings_premium_guild_tier_requirement_required,
+                boosts,
+            )
             progress.configure(guild.id, guild.premiumTier, boosts)
             itemView.setOnClickListener { onGuildClicked(guild.id) }
         }

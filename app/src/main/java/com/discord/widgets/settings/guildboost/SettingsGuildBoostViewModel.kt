@@ -2,7 +2,6 @@ package com.discord.widgets.settings.guildboost
 
 import androidx.annotation.MainThread
 import com.discord.R
-import com.discord.api.premium.PremiumTier
 import com.discord.app.AppViewModel
 import com.discord.models.domain.ModelGuildBoostSlot
 import com.discord.models.domain.ModelSubscription
@@ -22,7 +21,6 @@ class SettingsGuildBoostViewModel(
         val guildBoostState: StoreGuildBoost.State,
         val subscriptionState: StoreSubscriptions.SubscriptionsState,
         val guilds: Map<Long, Guild>,
-        val userPremiumTier: PremiumTier,
     )
 
     sealed class PendingAction {
@@ -41,7 +39,8 @@ class SettingsGuildBoostViewModel(
             val guildBoostItems: List<WidgetSettingsGuildBoostSubscriptionAdapter.Item>,
             val sampleGuildItems: List<SettingsGuildBoostSampleGuildAdapter.Item>,
             val pendingAction: PendingAction?,
-            val userPremiumTier: PremiumTier,
+            val availableCount: Int,
+            val appliedCount: Int,
         ) : ViewState()
     }
 
@@ -59,22 +58,33 @@ class SettingsGuildBoostViewModel(
     internal fun handleStoreState(state: StoreState) {
         val boostState = state.guildBoostState
         val subscriptionState = state.subscriptionState
-        if (boostState is StoreGuildBoost.State.Failure || subscriptionState is StoreSubscriptions.SubscriptionsState.Failure) {
+        if (boostState is StoreGuildBoost.State.Failure) {
             updateViewState(ViewState.Failure)
             return
         }
-        if (boostState !is StoreGuildBoost.State.Loaded || subscriptionState !is StoreSubscriptions.SubscriptionsState.Loaded) {
+        if (boostState !is StoreGuildBoost.State.Loaded) {
             updateViewState(ViewState.Loading)
             return
         }
-        val premiumSubscription = subscriptionState.premiumSubscription
+        val premiumSubscription = (subscriptionState as? StoreSubscriptions.SubscriptionsState.Loaded)?.premiumSubscription
         val currentPending = (viewState as? ViewState.Loaded)?.pendingAction
         val items = createGuildBoostItems(boostState, state.guilds, premiumSubscription)
         val boostedGuildIds = boostState.boostSlotMap.values.mapNotNull { it.premiumGuildSubscription?.guildId }.toSet()
         val samples = state.guilds.values.filterNot { it.id in boostedGuildIds }.take(NUM_SAMPLE_GUILDS)
             .map(SettingsGuildBoostSampleGuildAdapter::Item)
         val active = premiumSubscription?.status == ModelSubscription.Status.ACTIVE
-        updateViewState(ViewState.Loaded(active, !active, items, samples, currentPending, state.userPremiumTier))
+        val slots = boostState.boostSlotMap.values
+        val availableCount = slots.count { it.premiumGuildSubscription == null && !it.canceled && it.cooldownExpiresAtTimestamp <= System.currentTimeMillis() }
+        val appliedCount = slots.count { it.premiumGuildSubscription != null }
+        updateViewState(ViewState.Loaded(
+            active,
+            premiumSubscription != null && !active,
+            items,
+            samples,
+            currentPending,
+            availableCount,
+            appliedCount,
+        ))
     }
 
     internal fun createGuildBoostItems(
@@ -87,10 +97,8 @@ class SettingsGuildBoostViewModel(
         val active = byGuild.filterKeys { it != null }
         if (active.isNotEmpty()) add(WidgetSettingsGuildBoostSubscriptionAdapter.Item.HeaderItem(R.string.premium_guild_subscription_active_title))
         active.forEach { (guildId, slots) ->
-            guilds[guildId]?.let { guild ->
-                add(WidgetSettingsGuildBoostSubscriptionAdapter.Item.GuildItem(guild, slots.size))
-                slots.forEach { add(WidgetSettingsGuildBoostSubscriptionAdapter.Item.GuildBoostItem(it, subscription?.currentPeriodEnd)) }
-            }
+            if (guildId != null) add(WidgetSettingsGuildBoostSubscriptionAdapter.Item.GuildItem(guilds[guildId], guildId, slots.size))
+            slots.forEach { add(WidgetSettingsGuildBoostSubscriptionAdapter.Item.GuildBoostItem(it, subscription?.currentPeriodEnd)) }
         }
     }
 
@@ -123,7 +131,6 @@ class SettingsGuildBoostViewModel(
             StoreStream.getGuildBoost().observeGuildBoostState(),
             StoreStream.getSubscriptions().observeSubscriptions(),
             StoreStream.getGuildsSorted().observeOrderedGuilds(),
-            StoreStream.getUsers().observeMe().map { it.premiumTier }.distinctUntilChanged(),
-        ) { boost, subscriptions, guilds, premiumTier -> StoreState(boost, subscriptions, guilds, premiumTier) }
+        ) { boost, subscriptions, guilds -> StoreState(boost, subscriptions, guilds) }
     }
 }

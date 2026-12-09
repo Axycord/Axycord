@@ -25,6 +25,7 @@ import com.discord.widgets.media.WidgetQRScanner
 import com.discord.widgets.multiaccount.WidgetSwitchAccounts
 import com.discord.widgets.settings.account.WidgetSettingsAccount
 import com.discord.widgets.settings.developer.WidgetSettingsDeveloper
+import com.discord.widgets.settings.guildboost.WidgetSettingsGuildBoost
 import com.discord.widgets.notice.WidgetNoticeDialog
 import com.discord.widgets.user.Badge
 import com.discord.widgets.user.WidgetUserStatusSheet
@@ -72,13 +73,7 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
         binding.settingsLogout.setOnClickListener { showLogoutDialog(requireContext()) }
         binding.settingsBillingQuests.setOnClickListener { WidgetAxycordFeature.open(requireContext(), NativeFeature.QUESTS) }
         binding.settingsBillingOrbsShop.setOnClickListener { WidgetAxycordFeature.open(requireContext(), NativeFeature.ORBS_SHOP) }
-        binding.settingsBillingServerBoosts.setOnClickListener {
-            WidgetNoticeDialog.Builder(requireContext())
-                .setTitle(R.string.axycord_server_boosts)
-                .setMessage(R.string.axycord_server_boosts_coming_soon)
-                .setPositiveButton(R.string.okay)
-                .show(parentFragmentManager)
-        }
+        binding.settingsBillingServerBoosts.setOnClickListener { WidgetSettingsGuildBoost.launch(it.context) }
 
         binding.setStatusContainer.apply {
             contentDescription = getString(R.string.set_status)
