@@ -136,20 +136,13 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             setOnCheckedListener(FeatureFlags::setVoiceMessagesEnabled)
         }
         binding.settingsFeatureTapTap.apply {
-            isChecked = FeatureFlags.tapTapEnabled()
-            setOnCheckedListener { enabled ->
-                FeatureFlags.setTapTapEnabled(enabled)
-                binding.settingsFeatureTapTapReplyOwn.visibility = if (enabled) View.VISIBLE else View.GONE
+            bindCustomizable(this, R.string.feature_tap_tap, FeatureFlags.tapTapEnabled(), FeatureFlags::setTapTapEnabled) {
+                WidgetFeatureFlagOptions.show(parentFragmentManager, WidgetFeatureFlagOptions.Option.TAP_TAP)
             }
         }
         binding.settingsFeatureNoReplyPing.apply {
             isChecked = FeatureFlags.noReplyPingEnabled()
             setOnCheckedListener(FeatureFlags::setNoReplyPingEnabled)
-        }
-        binding.settingsFeatureTapTapReplyOwn.apply {
-            visibility = if (FeatureFlags.tapTapEnabled()) View.VISIBLE else View.GONE
-            isChecked = FeatureFlags.tapTapReplyOwnEnabled()
-            setOnCheckedListener(FeatureFlags::setTapTapReplyOwnEnabled)
         }
         binding.settingsFeatureFetchUncachedUsers.apply {
             isChecked = FeatureFlags.fetchUncachedUsersEnabled()
@@ -215,13 +208,9 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             isChecked = FeatureFlags.mediaMosaicEnabled()
             setOnCheckedListener(FeatureFlags::setMediaMosaicEnabled)
         }
-        binding.settingsFeatureDataSaver.apply {
-            isChecked = FeatureFlags.dataSaverEnabled()
-            setOnCheckedListener(FeatureFlags::setDataSaverEnabled)
-        }
-        binding.settingsFeatureDataSaverMeteredOnly.apply {
-            isChecked = FeatureFlags.dataSaverMeteredOnly()
-            setOnCheckedListener(FeatureFlags::setDataSaverMeteredOnly)
+        bindCustomizable(binding.settingsFeatureDataSaver, R.string.feature_data_saver,
+            FeatureFlags.dataSaverEnabled(), FeatureFlags::setDataSaverEnabled) {
+            WidgetFeatureFlagOptions.show(parentFragmentManager, WidgetFeatureFlagOptions.Option.DATA_SAVER)
         }
         binding.settingsFeatureSkipDeleteConfirmation.apply {
             isChecked = FeatureFlags.skipDeleteConfirmationEnabled()
@@ -262,28 +251,22 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
                 requireActivity().window.setMaximumRefreshRate(enabled)
             }
         }
-        binding.settingsFeatureChatboxCustomizations.apply {
-            isChecked = FeatureFlags.chatboxCustomizationsEnabled()
-            setOnCheckedListener { enabled ->
+        bindCustomizable(binding.settingsFeatureChatboxCustomizations, R.string.chat_input_customization_title,
+            FeatureFlags.chatboxCustomizationsEnabled(), { enabled ->
                 FeatureFlags.setChatboxCustomizationsEnabled(enabled)
                 Snackbar.make(binding.root, R.string.user_settings_restart_app_mobile, Snackbar.LENGTH_INDEFINITE)
                     .setAction(R.string.bundle_ready_restart) { restartApp(requireContext()) }
                     .show()
-            }
-        }
-        binding.settingsFeatureCustomizeChatInput.setOnClickListener {
+            }) {
             WidgetSettingsChatInputCustomization.launch(requireContext())
         }
-        binding.settingsFeatureHeaderCustomizations.apply {
-            isChecked = FeatureFlags.headerCustomizationsEnabled()
-            setOnCheckedListener { enabled ->
+        bindCustomizable(binding.settingsFeatureHeaderCustomizations, R.string.header_customization_title,
+            FeatureFlags.headerCustomizationsEnabled(), { enabled ->
                 FeatureFlags.setHeaderCustomizationsEnabled(enabled)
                 Snackbar.make(binding.root, R.string.user_settings_restart_app_mobile, Snackbar.LENGTH_INDEFINITE)
                     .setAction(R.string.bundle_ready_restart) { restartApp(requireContext()) }
                     .show()
-            }
-        }
-        binding.settingsFeatureCustomizeHeader.setOnClickListener {
+            }) {
             WidgetSettingsHeaderCustomization.launch(requireContext())
         }
         binding.settingsFeatureCustomizeDmList.setOnClickListener {
@@ -301,17 +284,26 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         binding.settingsFeatureCustomizeProfileTabs.setOnClickListener {
             WidgetSettingsPluginSurfaceCustomization.launch(requireContext(), Surface.PROFILE_TABS)
         }
-        binding.settingsFeatureMessageCustomizations.apply {
-            isChecked = FeatureFlags.messageCustomizationsEnabled()
-            setOnCheckedListener { enabled ->
+        bindCustomizable(binding.settingsFeatureMessageCustomizations, R.string.message_customization_title,
+            FeatureFlags.messageCustomizationsEnabled(), { enabled ->
                 FeatureFlags.setMessageCustomizationsEnabled(enabled)
                 Snackbar.make(binding.root, R.string.user_settings_restart_app_mobile, Snackbar.LENGTH_INDEFINITE)
                     .setAction(R.string.bundle_ready_restart) { restartApp(requireContext()) }
                     .show()
-            }
-        }
-        binding.settingsFeatureCustomizeMessages.setOnClickListener {
+            }) {
             WidgetSettingsMessageCustomization.launch(requireContext())
+        }
+    }
+
+    private fun bindCustomizable(
+        setting: CheckedSetting, title: Int, enabled: Boolean, update: (Boolean) -> Unit, open: () -> Unit,
+    ) {
+        setting.isChecked = enabled
+        val gear = addInlineGear(setting, title, open)
+        gear.isVisible = enabled
+        setting.setOnCheckedListener {
+            update(it)
+            gear.isVisible = it
         }
     }
 
