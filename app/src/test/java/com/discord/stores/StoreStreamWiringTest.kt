@@ -445,6 +445,9 @@ class StoreStreamWiringTest {
     @Test
     fun switchingGuildSurfacesRestoresTheirLastChannel() {
         stream.handleConnectionOpen(gson.fromJson(READY_JSON, ModelPayload::class.java))
+        // This suite shares a store instance: set the last server channel instead of assuming it.
+        StoreStream.selectChannel(1L, 10L)
+        awaitSelectedChannel(10L)
         val dm = gson.fromJson(
             """{"id":20,"type":1,"guild_id":0,"recipients":[{"id":8,"username":"dm"}]}""",
             Channel::class.java,
