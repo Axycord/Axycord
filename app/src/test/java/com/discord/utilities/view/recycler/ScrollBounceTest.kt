@@ -5,9 +5,11 @@ import android.content.Context
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.util.Xml
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.discord.R
 import com.discord.app.DiscordViewInflater
 import java.time.Duration
 import org.junit.Assert.assertEquals
@@ -19,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class)
@@ -102,7 +105,43 @@ class ScrollBounceTest {
         assertEquals(0f, framework.bounceOffset, 0.05f)
     }
 
-    private fun pageWithContent(contentHeight: Int) = BounceNestedScrollView(context).apply {
+    @Test
+    fun styledSettingsKeepTheirSpringEvenThoughTheStyleTurnsOffNativeOverscroll() {
+        context.resources.getLayout(R.layout.widget_settings_feature_flags).use { xml ->
+            while (xml.next() != XmlPullParser.END_DOCUMENT) {
+                if (xml.eventType == XmlPullParser.START_TAG && xml.name == BounceNestedScrollView::class.java.name) {
+                    val attrs = Xml.asAttributeSet(xml)
+                    val page = BounceNestedScrollView(context, attrs).withContent(1400)
+                    assertEquals(View.OVER_SCROLL_NEVER, page.overScrollMode)
+                    page.dispatchNestedScroll(0, 0, 0, -96, null, ViewCompat.TYPE_TOUCH, IntArray(2))
+                    assertTrue(page.bounceOffset > 0f)
+                    val framework = BounceScrollView(context, attrs).withContent(1400)
+                    framework.dispatchNestedScroll(0, 0, 0, -96, null)
+                    assertTrue(framework.bounceOffset > 0f)
+                    return
+                }
+            }
+        }
+        error("Feature Flags has no bounce scroll container")
+    }
+
+    @Test
+    fun explicitXmlOverscrollOptOutStillDisablesBothSprings() {
+        context.resources.getLayout(R.layout.widget_channel_settings_archive_modern).use { xml ->
+            while (xml.next() != XmlPullParser.START_TAG) check(xml.eventType != XmlPullParser.END_DOCUMENT)
+            val attrs = Xml.asAttributeSet(xml)
+            val page = BounceNestedScrollView(context, attrs).withContent(1400)
+            page.dispatchNestedScroll(0, 0, 0, -96, null, ViewCompat.TYPE_TOUCH, IntArray(2))
+            assertEquals(0f, page.bounceOffset, 0f)
+            val framework = BounceScrollView(context, attrs).withContent(1400)
+            framework.dispatchNestedScroll(0, 0, 0, -96, null)
+            assertEquals(0f, framework.bounceOffset, 0f)
+        }
+    }
+
+    private fun pageWithContent(contentHeight: Int) = BounceNestedScrollView(context).withContent(contentHeight)
+
+    private fun <T : ViewGroup> T.withContent(contentHeight: Int): T = apply {
         addView(View(context).apply { minimumHeight = contentHeight }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, contentHeight))
         measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY))

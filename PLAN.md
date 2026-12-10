@@ -37,7 +37,8 @@ badges, Quests and shop pages. The themed inflater keeps both recovered
 ScrollView binding types while supplying the spring to account, privacy, voice,
 notifications, app access and legacy server settings layouts. Static pages animate only the motion left after nested
 parents consume scrolling, without changing their scroll position or layout.
-Short content, opted-out scrollers and horizontal rails do not get a custom
+Shared scroll styles hide Android native overscroll without disabling the custom spring.
+Short content, explicit XML opt-outs and horizontal rails do not get a custom
 spring; the shared effect honors reduced motion. Device feel is still unverified.
 
 ### Microcord review and replacement 4.0 release

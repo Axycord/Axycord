@@ -19,6 +19,11 @@ internal fun scrollBounceMotionEnabled(): Boolean =
     (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()) &&
         !runCatching { AccessibilityUtils.isReducedMotionEnabled() }.getOrDefault(false)
 
+// Shared styles disable the native glow; only a layout's explicit opt-out disables the custom spring.
+private fun AttributeSet?.disablesPageBounce(): Boolean =
+    this?.getAttributeIntValue("http://schemas.android.com/apk/res/android", "overScrollMode", -1) ==
+        View.OVER_SCROLL_NEVER
+
 /** Rubber band for page content; the draw transform leaves layout and scroll state alone. */
 private class PageScrollSpring(private val view: View) {
     private var pulled = 0f
@@ -89,7 +94,7 @@ open class BounceNestedScrollView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : NestedScrollView(context, attrs, defStyleAttr) {
-    private val effect = if (overScrollMode == View.OVER_SCROLL_NEVER) null else PageScrollSpring(this)
+    private val effect = if (attrs.disablesPageBounce()) null else PageScrollSpring(this)
     private var userFling = false
     internal val bounceOffset: Float get() = effect?.offset ?: 0f
 
@@ -136,7 +141,7 @@ open class BounceNestedScrollView @JvmOverloads constructor(
 
 /** Keep the framework ScrollView type for recovered view bindings (e.g. Notifications). */
 class BounceScrollView(context: Context, attrs: AttributeSet?) : ScrollView(context, attrs) {
-    private val effect = if (overScrollMode == View.OVER_SCROLL_NEVER) null else PageScrollSpring(this)
+    private val effect = if (attrs.disablesPageBounce()) null else PageScrollSpring(this)
     private var userFling = false
     internal val bounceOffset: Float get() = effect?.offset ?: 0f
 
