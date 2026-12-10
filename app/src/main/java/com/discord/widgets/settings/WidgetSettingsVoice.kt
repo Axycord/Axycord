@@ -2,6 +2,7 @@ package com.discord.widgets.settings
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -138,7 +139,12 @@ class WidgetSettingsVoice : AppFragment(R.layout.widget_settings_voice) {
         if (targetResId != 0) {
             val target = view.findViewById<View>(targetResId)
             target.post {
-                (target.parent?.parent as? NestedScrollView)?.smoothScrollTo(0, target.top)
+                view.findViewById<NestedScrollView>(R.id.settings_voice_scroll)?.let { scroll ->
+                    val bounds = Rect()
+                    target.getDrawingRect(bounds)
+                    scroll.offsetDescendantRectToMyCoords(target, bounds)
+                    scroll.smoothScrollTo(0, bounds.top)
+                }
                 if (target === overlayToggle &&
                     mostRecentIntent.getBooleanExtra(ARG_TARGET_AUTO_TOGGLE, false) &&
                     !overlayToggle.isChecked
