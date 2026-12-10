@@ -19,11 +19,11 @@
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">?attr/colorHeaderSecondary</item>
     </style>
-    <style name="AxycordSettingsModern.CardHeading" parent="AxycordSettingsModern.Description">
-        <item name="android:accessibilityHeading">true</item>
+    <style name="AxycordSettingsModern.CardHeadingBase" parent="AxycordSettingsModern.Description">
         <item name="android:paddingBottom">0dp</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">?attr/colorHeaderPrimary</item>
         <item name="android:fontFamily">?attr/font_primary_semibold</item>
     </style>
+    <style name="AxycordSettingsModern.CardHeading" parent="AxycordSettingsModern.CardHeadingBase" />
 </resources>
