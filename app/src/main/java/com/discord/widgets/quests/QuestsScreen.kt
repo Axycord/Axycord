@@ -7,6 +7,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.widget.ImageView
+import com.google.android.material.button.MaterialButton
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -43,20 +46,41 @@ internal class QuestsScreen(
     private val refresh = palette.button(context, "Refresh")
     private val banner = TextView(context).apply {
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        setTextColor(palette.pageInk)
+        setTextColor(palette.ink)
         typeface = palette.regular
+        textSize = 14f
+        background = surface(14)
     }
     private val orbsBalance = TextView(context).apply {
         typeface = palette.bold
-        textSize = 14f
+        textSize = 16f
         gravity = Gravity.START
-        setTextColor(palette.pageInk)
-        setPadding(0, dp(8), 0, dp(12))
+        setTextColor(palette.ink)
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
-    private val balanceRow = LinearLayout(context).apply {
-        gravity = Gravity.START
-        addView(orbsBalance)
+    private val overview = LinearLayout(context).apply {
+        orientation = VERTICAL
+        background = surface(20)
+        setPadding(dp(18), dp(16), dp(18), dp(16))
+        addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_axycord_quests)
+                imageTintList = ColorStateList.valueOf(palette.progress)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LayoutParams(dp(28), dp(28)))
+            addView(TextView(context).apply {
+                text = context.getString(R.string.axycord_quests)
+                setTextColor(palette.ink)
+                typeface = palette.bold
+                textSize = 24f
+                if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+            }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+        })
+        label("Find quests and track rewards you've earned.", muted = true, top = 8)
+        addView(orbsBalance, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        })
     }
     private val cards = LinearLayout(context).apply { orientation = VERTICAL }
     private var list: QuestList? = null
@@ -67,7 +91,7 @@ internal class QuestsScreen(
 
     init {
         orientation = VERTICAL
-        addView(balanceRow)
+        addView(overview)
         renderBalance()
         addView(LinearLayout(context).apply {
             listOf(active, claimed, refresh).forEachIndexed { index, button ->
@@ -75,8 +99,8 @@ internal class QuestsScreen(
                     if (index > 0) marginStart = dp(8)
                 })
             }
-        })
-        addView(banner)
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        addView(banner, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
         addView(cards)
         active.setOnClickListener { selectHistory(false) }
         claimed.setOnClickListener { selectHistory(true) }
@@ -193,8 +217,13 @@ internal class QuestsScreen(
     private fun updateButtons() {
         active.isSelected = !history
         claimed.isSelected = history
-        active.setTextColor(if (active.isSelected) palette.progress else palette.ink)
-        claimed.setTextColor(if (claimed.isSelected) palette.progress else palette.ink)
+        listOf(active, claimed).forEach { button ->
+            button.setTextColor(if (button.isSelected) palette.progress else palette.ink)
+            (button as MaterialButton).apply {
+                backgroundTintList = ColorStateList.valueOf(if (isSelected) blend(palette.surface, palette.progress, 0.12) else palette.surface)
+                strokeColor = ColorStateList.valueOf(if (isSelected) palette.progress else palette.border)
+            }
+        }
         active.isEnabled = !request.busy && history
         claimed.isEnabled = !request.busy && !history
         refresh.isEnabled = !request.busy
@@ -203,7 +232,7 @@ internal class QuestsScreen(
     private fun showMessage(message: String?) {
         banner.text = message
         banner.visibility = if (message == null) View.GONE else View.VISIBLE
-        banner.setPadding(0, dp(8), 0, dp(8))
+        banner.setPadding(dp(14), dp(10), dp(14), dp(10))
     }
 
     private fun render() {
@@ -225,12 +254,8 @@ internal class QuestsScreen(
     private fun addQuestCard(quest: Quest, now: Long, enrollmentBlocked: Boolean) {
         val card = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(4).toFloat()
-                setColor(palette.surface)
-                setStroke(dp(1), palette.border)
-            }
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = surface(18)
         }
         cards.addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(12)
@@ -240,12 +265,12 @@ internal class QuestsScreen(
             val icon = context.getDrawable(R.drawable.ic_axycord_quests)?.mutate()?.apply {
                 setTint(palette.progress)
             }
-            addView(QuestArtwork.thumbnail(context, quest.artwork, icon, palette.border, dp(48), dp(12)))
+            addView(QuestArtwork.thumbnail(context, quest.artwork, icon, palette.border, dp(56), dp(14)))
             addView(LinearLayout(context).apply {
                 orientation = VERTICAL
                 label(quest.name, 20f, bold = true, top = 0)
                 quest.game?.takeIf { it != quest.name }?.let { label(it, muted = true, top = 2) }
-            }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
         })
         val state = when {
             quest.claimed -> "Reward claimed"
@@ -256,7 +281,14 @@ internal class QuestsScreen(
             quest.enrolled -> "In progress"
             else -> "Available"
         }
-        card.label(state, bold = true)
+        card.addView(TextView(context).apply {
+            text = state
+            textSize = 13f
+            typeface = palette.bold
+            setTextColor(palette.ink)
+            background = surface(12, blend(palette.surface, palette.ink, 0.065))
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+        }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
         val deadline = if (quest.completed) quest.rewardEndsAt else quest.endsAt
         if (!quest.claimed) {
             deadline?.let { card.label(if (quest.completed) "Claim by ${formatDate(it)}" else "Ends ${formatDate(it)}", muted = true) }
@@ -424,6 +456,12 @@ internal class QuestsScreen(
             okText = action ?: context.getString(R.string.okay),
             cancelText = action?.let { context.getString(R.string.cancel) }, tag = noticeTag,
             listenerMap = mapOf(R.id.notice_ok to { if (session.isActive) confirmed() }))
+    }
+
+    private fun surface(radius: Int, fill: Int = palette.surface) = GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat()
+        setColor(fill)
+        setStroke(dp(1), palette.border)
     }
 
     private fun LinearLayout.label(
