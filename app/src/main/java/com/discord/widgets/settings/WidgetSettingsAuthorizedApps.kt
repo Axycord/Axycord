@@ -18,7 +18,7 @@ import com.discord.utilities.rx.ui
 import com.discord.utilities.views.SimpleRecyclerAdapter
 
 /** Applications the user has authorized through OAuth2. Each row opens its own detail screen. */
-class WidgetSettingsAuthorizedApps : AppFragment(R.layout.widget_settings_authorized_apps) {
+class WidgetSettingsAuthorizedApps : AppFragment(R.layout.axycord_widget_settings_authorized_apps) {
 
     private lateinit var groupHeader: TextView
     private lateinit var empty: TextView
@@ -64,7 +64,7 @@ class WidgetSettingsAuthorizedApps : AppFragment(R.layout.widget_settings_author
         parent: ViewGroup,
         private val onClick: (ModelOAuth2Token) -> Unit,
     ) : SimpleRecyclerAdapter.ViewHolder<ModelOAuth2Token>(
-        inflater.inflate(R.layout.widget_settings_authorized_apps_list_item, parent, false),
+        inflater.inflate(R.layout.axycord_settings_authorized_app_row, parent, false),
     ) {
         private val icon: ImageView = itemView.findViewById(R.id.oauth_application_icon_iv)
         private val name: TextView = itemView.findViewById(R.id.oauth_application_name_tv)
