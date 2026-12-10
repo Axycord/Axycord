@@ -4,23 +4,23 @@
         <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
     </com.google.android.material.appbar.AppBarLayout>
     <com.discord.utilities.view.recycler.BounceNestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
-        <LinearLayout android:paddingBottom="@dimen/list_bottom_padding" style="@style/UiKit.ViewGroup.LinearLayout">
-            <LinearLayout android:id="@+id/feature_pages" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
-                <TextView android:id="@+id/feature_page_built_in_link" android:text="Built-in Features" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/feature_page_chat_link" android:text="Chat and Messages" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/feature_page_media_link" android:text="Media" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/feature_page_profiles_link" android:text="Profiles and Channels" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/feature_page_appearance_link" android:text="Appearance and Layout" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-                <TextView android:id="@+id/feature_page_backup_link" android:text="Cloud Backup" android:drawableEnd="@drawable/ic_chevron_right_grey_12dp" style="@style/UiKit.Settings.Item.Icon"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_built_in" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout style="@style/AxycordSettingsModern.FeatureContent">
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_pages" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/feature_page_built_in_link" android:text="Built-in Features" app:drawableStartCompat="@drawable/ic_menu_apps" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+                <TextView android:id="@+id/feature_page_chat_link" android:text="Chat and Messages" app:drawableStartCompat="@drawable/ic_menu_chat" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+                <TextView android:id="@+id/feature_page_media_link" android:text="Media" app:drawableStartCompat="@drawable/ic_sticker_24dp" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+                <TextView android:id="@+id/feature_page_profiles_link" android:text="Profiles and Channels" app:drawableStartCompat="@drawable/ic_menu_profile" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+                <TextView android:id="@+id/feature_page_appearance_link" android:text="Appearance and Layout" app:drawableStartCompat="@drawable/ic_menu_edit" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+                <TextView android:id="@+id/feature_page_backup_link" android:text="Cloud Backup" app:drawableStartCompat="@drawable/ic_menu_sync" app:drawableEndCompat="@drawable/ic_menu_chevron" app:drawableTint="?attr/colorInteractiveNormal" style="@style/MessageMenu.Row"/>
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_built_in" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_components_v2_fix" app:cs_text="@string/axycord_components_v2_fix" app:cs_subtext="@string/axycord_components_v2_fix_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_active_now" app:cs_text="@string/axycord_active_now" app:cs_subtext="@string/axycord_active_now_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_orbs_shop" app:cs_text="@string/axycord_orbs_shop" app:cs_subtext="@string/axycord_orbs_shop_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_quests" app:cs_text="@string/axycord_quests" app:cs_subtext="@string/axycord_quests_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_voice_messages" app:cs_text="@string/feature_voice_messages" app:cs_subtext="@string/feature_voice_messages_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_chat" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_chat" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_left_swipe_to_reply" app:cs_text="@string/feature_left_swipe_to_reply" app:cs_subtext="@string/feature_left_swipe_to_reply_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_double_tap_to_react" app:cs_text="@string/feature_double_tap_to_react" app:cs_subtext="@string/feature_double_tap_to_react_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_tap_tap" app:cs_text="@string/feature_tap_tap" app:cs_subtext="@string/feature_tap_tap_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -34,14 +34,14 @@
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_capitalize_sentences" app:cs_text="@string/feature_capitalize_sentences" app:cs_subtext="@string/feature_capitalize_sentences_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_silent_typing" app:cs_text="@string/feature_silent_typing" app:cs_subtext="@string/feature_silent_typing_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_chat_status_indicators" app:cs_text="@string/feature_chat_status_indicators" app:cs_subtext="@string/feature_chat_status_indicators_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_media" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_media" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_data_saver" app:cs_text="@string/feature_data_saver" app:cs_subtext="@string/feature_data_saver_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_more_gif_providers" app:cs_text="@string/feature_more_gif_providers" app:cs_subtext="@string/feature_more_gif_providers_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_gif_url_to_input" app:cs_text="@string/feature_gif_url_to_input" app:cs_subtext="@string/feature_gif_url_to_input_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_media_mosaic" app:cs_text="@string/feature_media_mosaic" app:cs_subtext="@string/feature_media_mosaic_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_profiles" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_profiles" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_friends_call_shortcut" app:cs_text="@string/feature_friends_call_shortcut" app:cs_subtext="@string/feature_friends_call_shortcut_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_friends_chat_shortcut" app:cs_text="@string/feature_friends_chat_shortcut" app:cs_subtext="@string/feature_friends_chat_shortcut_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_favorites_server" app:cs_text="@string/favorites_guild_name" app:cs_subtext="@string/favorites_show_server_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -54,8 +54,8 @@
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_readable_role_colors" app:cs_text="@string/feature_readable_role_colors" app:cs_subtext="@string/feature_readable_role_colors_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_header_status_indicators" app:cs_text="@string/feature_header_status_indicators" app:cs_subtext="@string/feature_header_status_indicators_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_nitro_spoof" app:cs_text="@string/feature_nitro_spoof" app:cs_subtext="@string/feature_nitro_spoof_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_appearance" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_appearance" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_smooth_keyboard" app:cs_text="@string/feature_smooth_keyboard" app:cs_subtext="@string/feature_smooth_keyboard_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_folder_icon_only" app:cs_text="@string/feature_folder_icon_only" app:cs_subtext="@string/feature_folder_icon_only_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_maximum_refresh_rate" app:cs_text="@string/feature_maximum_refresh_rate" app:cs_subtext="@string/feature_maximum_refresh_rate_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
@@ -67,14 +67,14 @@
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_customize_profile_popouts" app:cs_text="@string/axycord_profile_popout_customizations_enable" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_customize_profile_tabs" app:cs_text="@string/axycord_profile_tab_customizations_enable" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_message_customizations" app:cs_text="@string/feature_message_customizations_enable" app:cs_subtext="@string/feature_message_customizations_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/feature_page_backup" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
+            <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_backup" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_cloud_backup" app:cs_text="@string/cloud_settings_title" app:cs_subtext="@string/cloud_settings_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
                 <TextView android:id="@+id/settings_cloud_save" android:visibility="gone" android:text="@string/cloud_settings_save" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/settings_cloud_restore" android:visibility="gone" android:text="@string/cloud_settings_restore" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/settings_cloud_clear" android:visibility="gone" android:text="@string/cloud_settings_clear" android:textColor="?attr/colorError" style="@style/UiKit.Settings.Item.Icon"/>
                 <TextView android:id="@+id/settings_cloud_status" android:visibility="gone" android:text="@string/cloud_settings_working" android:accessibilityLiveRegion="polite" android:padding="16dp" android:textColor="?attr/colorTextMuted" style="@style/UiKit.TextView"/>
-            </LinearLayout>
+            </com.discord.widgets.chat.list.actions.MessageMenuGroup>
         </LinearLayout>
     </com.discord.utilities.view.recycler.BounceNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
