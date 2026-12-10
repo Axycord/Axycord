@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AxycordSettingsModern.Content" parent="UiKit.ViewGroup.LinearLayout">
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingBottom">24dp</item>
+    </style>
+    <style name="AxycordSettingsModern.FeatureContent" parent="AxycordSettingsModern.Content">
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">@dimen/list_bottom_padding</item>
+    </style>
+    <style name="AxycordSettingsModern.Description" parent="UiKit.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/colorHeaderSecondary</item>
+    </style>
+    <style name="AxycordSettingsModern.CardHeading" parent="AxycordSettingsModern.Description">
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?attr/colorHeaderPrimary</item>
+        <item name="android:fontFamily">?attr/font_primary_semibold</item>
+    </style>
+</resources>

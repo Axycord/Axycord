@@ -10,6 +10,7 @@ import com.discord.app.AppBottomSheet
 import com.discord.app.appViewModels
 import com.discord.R
 import com.discord.api.presence.ClientStatus
+import com.discord.stores.UserSettings
 import com.discord.widgets.user.profile.UserStatusPresenceCustomView
 import rx.Observable
 import rx.subscriptions.CompositeSubscription
@@ -21,7 +22,7 @@ class WidgetUserStatusSheet : AppBottomSheet() {
         WidgetUserStatusSheetViewModel()
     }
 
-    override fun getContentViewResId() = R.layout.widget_user_status_update
+    override fun getContentViewResId() = R.layout.axycord_widget_user_status_update
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -49,6 +50,9 @@ class WidgetUserStatusSheet : AppBottomSheet() {
 
     private fun bindStatus(root: View, id: Int, icon: Int, title: Int, subtitle: Int?, status: ClientStatus) {
         root.findViewById<View>(id).apply {
+            isSelected = status == (UserSettings.status.get() ?: ClientStatus.ONLINE)
+            findViewById<ImageView>(R.id.axycord_status_choice_selected).visibility =
+                if (isSelected) View.VISIBLE else View.INVISIBLE
             findViewById<ImageView>(R.id.user_status_presence_dot).setImageResource(icon)
             findViewById<TextView>(R.id.user_status_presence_title).setText(title)
             findViewById<TextView>(R.id.user_status_presence_subtitle).apply {
