@@ -43,7 +43,7 @@ import com.discord.utilities.dimmer.DimmerView
 import rx.Observable
 import rx.functions.Action1
 
-class WidgetSettingsAccount : AppFragment(R.layout.widget_settings_account) {
+class WidgetSettingsAccount : AppFragment(R.layout.axycord_widget_settings_account) {
 
     private lateinit var dimmer: DimmerView
     private lateinit var scroll: NestedScrollView
