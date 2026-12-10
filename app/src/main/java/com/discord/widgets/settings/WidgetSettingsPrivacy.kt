@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import discord_protos.discord_users.v1.PreloadedUserSettingsOuterClass.PreloadedUserSettings.ProfileVisibility
 import com.discord.R
 import com.discord.api.connectedaccounts.ConnectedAccount
 import com.discord.app.AppFragment
@@ -66,7 +68,7 @@ import rx.functions.Action1
  * lets several be checked at once and derives `all` from the combination. Using a radio manager here
  * would break the feature. The explicit-content rows *are* a radio group and do use one.
  */
-class WidgetSettingsPrivacy : AppFragment(R.layout.widget_settings_privacy) {
+class WidgetSettingsPrivacy : AppFragment(R.layout.axycord_widget_settings_privacy) {
 
     private val viewModel: SettingsPrivacyViewModel by appViewModels { SettingsPrivacyViewModel() }
 
@@ -181,6 +183,95 @@ class WidgetSettingsPrivacy : AppFragment(R.layout.widget_settings_privacy) {
         ).forEach(AccessibilityUtils::setViewIsHeading)
     }
 
+    private fun bindAdditionalPrivacy(view: View) {
+        fun bind(id: Int, state: Observable<Boolean>, save: (Boolean) -> Unit) {
+            val toggle = view.findViewById<CheckedSetting>(id)
+            toggle.isEnabled = false
+            state.ui(this).subscribe { enabled ->
+                toggle.setChecked(enabled, false)
+                toggle.isEnabled = true
+            }
+            toggle.setOnCheckedListener(Action1 { save(it) })
+        }
+
+        bind(R.id.privacy_requests, UserSettings.defaultMessageRequestsRestricted.observe().map { !it }) { UserSettings.defaultMessageRequestsRestricted.set(!it) }
+        bind(R.id.privacy_notes, UserSettings.hideFriendRequestNotes.observe()) { UserSettings.hideFriendRequestNotes.set(it) }
+        bind(R.id.privacy_activity, UserSettings.showCurrentGame.observe()) { UserSettings.showCurrentGame.set(it) }
+        bind(R.id.privacy_join_friends, UserSettings.allowActivityPartyPrivacyFriends.observe()) { UserSettings.allowActivityPartyPrivacyFriends.set(it) }
+        bind(R.id.privacy_join_voice, UserSettings.allowActivityPartyPrivacyVoiceChannel.observe()) { UserSettings.allowActivityPartyPrivacyVoiceChannel.set(it) }
+        bind(R.id.privacy_time, UserSettings.showLocalTime.observe()) { UserSettings.showLocalTime.set(it) }
+        val options = listOf(
+            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_ALL_GUILDS to "Friends & All Servers",
+            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_SMALL_GUILDS to "Friends & Small Servers Only",
+            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_ONLY to "Friends Only",
+        )
+        val row = view.findViewById<TextView>(R.id.privacy_profile)
+        row.isEnabled = false
+        UserSettings.profileVisibility.observe().ui(this).subscribe { value ->
+            val selected = options.indexOfFirst { it.first == value }
+            row.isEnabled = true
+            row.text = "Profile Privacy: ${options.getOrNull(selected)?.second ?: "Discord default"}"
+            row.setOnClickListener {
+                AlertDialog.Builder(requireContext()).setTitle("Profile Privacy")
+                    .setSingleChoiceItems(options.map { it.second }.toTypedArray(), selected) { dialog, index ->
+                        UserSettings.profileVisibility.set(options[index].first)
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(R.string.cancel, null).show()
+            }
+        }
+        val servers = view.findViewById<View>(R.id.privacy_servers)
+        servers.isEnabled = false
+        StoreStream.getGuilds().observeGuilds().ui(this).subscribe { data ->
+            val guilds = data.values.sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
+            servers.isEnabled = guilds.isNotEmpty()
+            servers.setOnClickListener {
+                AlertDialog.Builder(requireContext()).setTitle("Server Privacy")
+                    .setItems(guilds.map { it.name }.toTypedArray()) { _, index ->
+                        val guild = guilds[index]
+                        showServerPrivacy(guild.id, guild.name)
+                    }
+                    .setNegativeButton(R.string.cancel, null).show()
+            }
+        }
+        view.findViewById<View>(R.id.privacy_blocked).setOnClickListener {
+            com.discord.widgets.settings.account.WidgetSettingsBlockedUsers.launch(it.context)
+        }
+        view.findViewById<View>(R.id.privacy_ignored).setOnClickListener {
+            com.discord.widgets.settings.account.WidgetSettingsBlockedUsers.launch(it.context, ignored = true)
+        }
+        view.findViewById<View>(R.id.privacy_account_standing).setOnClickListener {
+            SettingsNavigation.launch(it.context, com.discord.widgets.safetyhub.WidgetSafetyHub::class.java)
+        }
+        view.findViewById<View>(R.id.privacy_sponsored).setOnClickListener {
+            UriHandler.handle(it.context, "https://support.discord.com/hc/en-us/articles/22225542459415")
+        }
+
+        view.findViewById<View>(R.id.privacy_more).setOnClickListener {
+            UriHandler.handle(it.context, "https://discord.com/channels/@me")
+        }
+    }
+
+    private fun showServerPrivacy(guildId: Long, name: String) {
+        val original = booleanArrayOf(
+            guildId !in UserSettings.restrictedGuildIds.get(),
+            guildId !in UserSettings.messageRequestRestrictedGuildIds.get(),
+        )
+        val choices = original.copyOf()
+        AlertDialog.Builder(requireContext()).setTitle(name)
+            .setMultiChoiceItems(arrayOf("Allow direct messages", "Allow message requests"), choices) { _, index, enabled ->
+                choices[index] = enabled
+            }
+            .setPositiveButton("Save") { _, _ ->
+                UserSettings.setGuildMessagingPrivacy(
+                    guildId,
+                    choices[0].takeIf { it != original[0] },
+                    choices[1].takeIf { it != original[1] },
+                )
+            }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
     private fun configureStaticSubtexts(context: Context) {
         personalization.setSubtext(
             SettingsStrings.render(
@@ -232,6 +323,7 @@ class WidgetSettingsPrivacy : AppFragment(R.layout.widget_settings_privacy) {
 
     override fun onViewBoundOrOnResume() {
         super.onViewBoundOrOnResume()
+        view?.let(::bindAdditionalPrivacy)
         viewModel.observeViewState().ui(this).subscribe(::configureUI)
         // The screen-reader consent lives outside the REST-backed model because it is a plain user
         // setting, and it is written optimistically by its own observable.

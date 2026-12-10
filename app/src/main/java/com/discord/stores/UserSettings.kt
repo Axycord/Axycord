@@ -367,6 +367,38 @@ object UserSettings {
             privacyBuilder.clearMessageRequestRestrictedGuildIds().addAllMessageRequestRestrictedGuildIds(ids)
         }
 
+    val profileVisibility = setting({ it.privacy.profileVisibility }) { privacyBuilder.profileVisibility = it }
+
+    val defaultMessageRequestsRestricted = bool(false, { it.privacy.run { hasDefaultMessageRequestRestricted() to defaultMessageRequestRestricted.value } }) {
+        privacyBuilder.defaultMessageRequestRestricted = it
+    }
+
+    val hideFriendRequestNotes = bool(false, { it.privacy.run { hasHideFriendRequestNotes() to hideFriendRequestNotes.value } }) {
+        privacyBuilder.hideFriendRequestNotes = it
+    }
+
+    val showLocalTime = bool(false, { it.privacy.run { hasShowLocalTime() to showLocalTime.value } }) {
+        privacyBuilder.showLocalTime = it
+    }
+
+    fun setGuildMessagingPrivacy(guildId: Long, allowDM: Boolean?, allowRequests: Boolean?) {
+        if (allowDM == null && allowRequests == null) return
+        writer.write(UserSettingsDelay.INFREQUENT_USER_ACTION) {
+            privacyBuilder.apply {
+                if (allowDM != null) {
+                    val ids = restrictedGuildIdsList.toMutableSet()
+                    if (allowDM) ids.remove(guildId) else ids.add(guildId)
+                    clearRestrictedGuildIds().addAllRestrictedGuildIds(ids)
+                }
+                if (allowRequests != null) {
+                    val ids = messageRequestRestrictedGuildIdsList.toMutableSet()
+                    if (allowRequests) ids.remove(guildId) else ids.add(guildId)
+                    clearMessageRequestRestrictedGuildIds().addAllMessageRequestRestrictedGuildIds(ids)
+                }
+            }
+        }
+    }
+
     val guildFolders = setting(
         fromProto = { proto ->
             proto.guildFolders.foldersList.map { it.toModel() }
