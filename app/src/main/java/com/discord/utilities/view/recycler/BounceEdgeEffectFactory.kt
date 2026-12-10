@@ -232,8 +232,9 @@ class BounceEdgeEffectFactory : RecyclerView.EdgeEffectFactory() {
          */
         fun install(recyclerView: RecyclerView) {
             if (recyclerView.edgeEffectFactory is BounceEdgeEffectFactory) return
-            // The channel sidebar's XML suppresses the stock glow, not its established spring.
-            if (recyclerView.overScrollMode == View.OVER_SCROLL_NEVER && recyclerView.id != R.id.channels_list) return
+            // Sidebar styles suppress the stock glow, not the established spring.
+            val isSidebar = recyclerView.id == R.id.channels_list || recyclerView.id == R.id.guild_list
+            if (recyclerView.overScrollMode == View.OVER_SCROLL_NEVER && !isSidebar) return
             if (recyclerView.layoutManager?.let { it.canScrollHorizontally() && !it.canScrollVertically() } == true) return
             recyclerView.overScrollMode = RecyclerView.OVER_SCROLL_ALWAYS
             val factory = BounceEdgeEffectFactory()

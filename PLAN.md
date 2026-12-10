@@ -37,7 +37,7 @@ badges, Quests and shop pages. The themed inflater keeps both recovered
 ScrollView binding types while supplying the spring to account, privacy, voice,
 notifications, app access and legacy server settings layouts. Static pages animate only the motion left after nested
 parents consume scrolling, without changing their scroll position or layout.
-Shared scroll styles hide Android native overscroll without disabling the custom spring.
+Shared scroll styles hide Android native overscroll without disabling the custom spring. Both server and channel sidebars keep their spring even though their styles opt out of the platform effect.
 Short content, explicit XML opt-outs and horizontal rails do not get a custom
 spring; the shared effect honors reduced motion. Device feel is still unverified.
 

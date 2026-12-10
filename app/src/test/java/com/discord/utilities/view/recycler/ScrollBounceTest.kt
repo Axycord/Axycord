@@ -85,6 +85,17 @@ class ScrollBounceTest {
     }
 
     @Test
+    fun guildSidebarStyleHidesNativeGlowButKeepsItsSpring() {
+        val themed = android.view.ContextThemeWrapper(context, R.style.AppTheme_Dark)
+        val root = android.view.LayoutInflater.from(themed).inflate(R.layout.widget_guilds_list, null)
+        val guilds = root.findViewById<RecyclerView>(R.id.guild_list)
+        guilds.layoutManager = LinearLayoutManager(context)
+        assertEquals(View.OVER_SCROLL_NEVER, guilds.overScrollMode)
+        BounceEdgeEffectFactory.installAll(root)
+        assertTrue(guilds.edgeEffectFactory is BounceEdgeEffectFactory)
+    }
+
+    @Test
     fun legacySettingsScrollTypesKeepTheirBindingsAndUseTheSharedSpring() {
         val inflater = DiscordViewInflater()
         val attrs = org.robolectric.Robolectric.buildAttributeSet().build()
