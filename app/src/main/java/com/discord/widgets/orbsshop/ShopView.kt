@@ -26,19 +26,27 @@ internal class ShopView(
 ) : LinearLayout(context) {
     private val ui = context
     private val style = ShopStyle(ui)
-    private val fallbackWallet = ui.row().apply {
-        gravity = Gravity.START or Gravity.CENTER_VERTICAL
-    }
-    private val wallet = ui.label("Orbs —", 14, style.text, true).apply {
+    private val wallet = ui.label("Orbs balance unavailable", 16, style.text, true).apply {
         gravity = Gravity.START
-        pad(0, 8)
-        maxLines = 1
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        orbIcon(icons, style.accent, 18)
+    }
+    private fun overview() = ui.column().apply {
+        background = ui.shape(style.panel, 20, style.line)
+        pad(18, 16)
+        addLine(ui.label(ui.getString(R.string.axycord_orbs_shop), 24, style.text, true).apply {
+            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        })
+        addLine(ui.label("Preview cosmetics and redeem them with Orbs.", 14, style.muted), 8)
+        addLine(wallet, 12)
     }
     private val refresh = icons.button(ui, R.drawable.ic_axycord_shop_refresh, "Refresh the shop", style.muted) {
         session.load(userId(), force = true)
     }
     private val status = ui.label("", 13, style.muted).apply {
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        background = ui.shape(style.panel, 14, style.line)
+        pad(14, 10)
     }
     private val filters = linkedMapOf<CosmeticKind?, MaterialButton>()
     private val gallery = ui.column()
@@ -51,9 +59,8 @@ internal class ShopView(
 
     init {
         orientation = VERTICAL
-        fallbackWallet.addView(wallet)
-        addLine(fallbackWallet)
-        addLine(searchRow())
+        addLine(overview())
+        addLine(searchRow(), 14)
         addLine(filterRail(), 10)
         addLine(status, 10)
         addLine(gallery)
@@ -208,8 +215,8 @@ internal class ShopView(
         val offer = family.variants.first()
         return ui.row().apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = ui.pressable(style.panel, 4, style.line)
-            pad(14, 12)
+            background = ui.pressable(style.panel, 18, style.line)
+            pad(16, 14)
             val details = ui.column().apply {
                 addLine(ui.label(offer.kind.singular, 12, style.muted, true))
                 addLine(ui.label(family.name, 23, style.text, true), 6)
@@ -226,12 +233,12 @@ internal class ShopView(
 
     private fun tile(family: ProductFamily): View = ui.column().apply {
         val first = family.variants.first()
-        background = ui.pressable(style.panel, 4, style.line)
+        background = ui.pressable(style.panel, 18, style.line)
         clipToOutline = true
         isFocusable = true
-        addLine(productArt(ui, style, first), height = 104)
+        addLine(productArt(ui, style, first), height = 118)
         val copy = ui.column().apply {
-            pad(11, 10)
+            pad(13, 12)
             addLine(ui.label(family.kind.singular, 11, style.muted, true))
             addLine(ui.label(family.name, 15, style.text, true).apply {
                 minLines = 2

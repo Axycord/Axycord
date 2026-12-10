@@ -94,7 +94,7 @@ internal class ShopDetail(
             setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(12))
         }
         dialog.setContentView(ui.column().apply {
-            background = ui.shape(style.ink, 4, style.line)
+            background = ui.shape(style.ink, 22, style.line)
             clipToOutline = true
             addLine(ui.row().apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -112,7 +112,7 @@ internal class ShopDetail(
             }, LinearLayout.LayoutParams(-1, 0, 1f))
             addLine(ui.column().apply {
                 pad(16, 12)
-                background = ui.shape(style.panel, 4)
+                background = ui.shape(style.panel, 16)
                 addLine(confirm)
                 addLine(feedback, 8)
             })
