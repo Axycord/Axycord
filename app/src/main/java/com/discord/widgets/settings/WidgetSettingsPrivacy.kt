@@ -1,13 +1,15 @@
 package com.discord.widgets.settings
 
 import android.content.Context
+import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import discord_protos.discord_users.v1.PreloadedUserSettingsOuterClass.PreloadedUserSettings.ProfileVisibility
 import com.discord.R
 import com.discord.api.connectedaccounts.ConnectedAccount
+import com.discord.app.AppBottomSheet
 import com.discord.app.AppFragment
 import com.discord.app.AppToast
 import com.discord.app.AppViewModel
@@ -38,6 +40,7 @@ import com.discord.utilities.uri.UriHandler
 import com.discord.utilities.user.UserUtils.isStaff
 import com.discord.views.CheckedSetting
 import com.discord.views.RadioManager
+import com.discord.widgets.chat.list.actions.MessageMenuGroup
 import com.discord.widgets.contact_sync.ContactSyncFlowAnalytics
 import com.discord.widgets.contact_sync.WidgetContactSync
 import com.discord.widgets.notice.WidgetNoticeDialog
@@ -200,39 +203,18 @@ class WidgetSettingsPrivacy : AppFragment(R.layout.axycord_widget_settings_priva
         bind(R.id.privacy_join_friends, UserSettings.allowActivityPartyPrivacyFriends.observe()) { UserSettings.allowActivityPartyPrivacyFriends.set(it) }
         bind(R.id.privacy_join_voice, UserSettings.allowActivityPartyPrivacyVoiceChannel.observe()) { UserSettings.allowActivityPartyPrivacyVoiceChannel.set(it) }
         bind(R.id.privacy_time, UserSettings.showLocalTime.observe()) { UserSettings.showLocalTime.set(it) }
-        val options = listOf(
-            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_ALL_GUILDS to "Friends & All Servers",
-            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_SMALL_GUILDS to "Friends & Small Servers Only",
-            ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_ONLY to "Friends Only",
-        )
         val row = view.findViewById<TextView>(R.id.privacy_profile)
         row.isEnabled = false
         UserSettings.profileVisibility.observe().ui(this).subscribe { value ->
-            val selected = options.indexOfFirst { it.first == value }
             row.isEnabled = true
-            row.text = "Profile Privacy: ${options.getOrNull(selected)?.second ?: "Discord default"}"
-            row.setOnClickListener {
-                AlertDialog.Builder(requireContext()).setTitle("Profile Privacy")
-                    .setSingleChoiceItems(options.map { it.second }.toTypedArray(), selected) { dialog, index ->
-                        UserSettings.profileVisibility.set(options[index].first)
-                        dialog.dismiss()
-                    }
-                    .setNegativeButton(R.string.cancel, null).show()
-            }
+            row.text = "Profile Privacy: ${profilePrivacyOptions.firstOrNull { it.first == value }?.second ?: "Discord default"}"
+            row.setOnClickListener { PrivacyChoicesSheet.show(childFragmentManager, "profile") }
         }
         val servers = view.findViewById<View>(R.id.privacy_servers)
         servers.isEnabled = false
+        servers.setOnClickListener { PrivacyChoicesSheet.show(childFragmentManager, "servers") }
         StoreStream.getGuilds().observeGuilds().ui(this).subscribe { data ->
-            val guilds = data.values.sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
-            servers.isEnabled = guilds.isNotEmpty()
-            servers.setOnClickListener {
-                AlertDialog.Builder(requireContext()).setTitle("Server Privacy")
-                    .setItems(guilds.map { it.name }.toTypedArray()) { _, index ->
-                        val guild = guilds[index]
-                        showServerPrivacy(guild.id, guild.name)
-                    }
-                    .setNegativeButton(R.string.cancel, null).show()
-            }
+            servers.isEnabled = data.isNotEmpty()
         }
         view.findViewById<View>(R.id.privacy_blocked).setOnClickListener {
             com.discord.widgets.settings.account.WidgetSettingsBlockedUsers.launch(it.context)
@@ -252,24 +234,106 @@ class WidgetSettingsPrivacy : AppFragment(R.layout.axycord_widget_settings_priva
         }
     }
 
-    private fun showServerPrivacy(guildId: Long, name: String) {
-        val original = booleanArrayOf(
-            guildId !in UserSettings.restrictedGuildIds.get(),
-            guildId !in UserSettings.messageRequestRestrictedGuildIds.get(),
-        )
-        val choices = original.copyOf()
-        AlertDialog.Builder(requireContext()).setTitle(name)
-            .setMultiChoiceItems(arrayOf("Allow direct messages", "Allow message requests"), choices) { _, index, enabled ->
-                choices[index] = enabled
+    class PrivacyChoicesSheet : AppBottomSheet() {
+        override fun getContentViewResId() = R.layout.axycord_settings_privacy_choices
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            setBottomSheetCollapsedStateDisabled()
+            val title = view.findViewById<TextView>(R.id.axycord_privacy_choices_title)
+            val rows = view.findViewById<MessageMenuGroup>(R.id.axycord_privacy_choices_rows)
+            val save = view.findViewById<View>(R.id.axycord_privacy_choices_save)
+            val inflater = LayoutInflater.from(view.context)
+
+            when (requireArguments().getString("mode")) {
+                "profile" -> {
+                    title.text = "Profile Privacy"
+                    val selected = UserSettings.profileVisibility.get()
+                    profilePrivacyOptions.forEach { (value, label) ->
+                        val row = inflater.inflate(R.layout.axycord_settings_privacy_radio, rows, false) as CheckedSetting
+                        row.setText(label)
+                        row.isChecked = value == selected
+                        row.setContainerClickListener {
+                            if (value != selected) UserSettings.profileVisibility.set(value)
+                            dismiss()
+                        }
+                        rows.addView(row)
+                    }
+                }
+                "servers" -> {
+                    title.text = "Server Privacy"
+                    StoreStream.getGuilds().getGuilds().values
+                        .sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
+                        .forEach { guild ->
+                            val row = inflater.inflate(R.layout.axycord_settings_privacy_server_row, rows, false) as TextView
+                            row.text = guild.name
+                            row.setOnClickListener {
+                                show(parentFragmentManager, "server", guild.id)
+                                dismiss()
+                            }
+                            rows.addView(row)
+                        }
+                }
+                "server" -> {
+                    val id = requireArguments().getLong("guildId")
+                    val guild = StoreStream.getGuilds().getGuilds()[id]
+                    if (guild == null) {
+                        dismiss()
+                        return
+                    }
+                    title.text = guild.name
+                    val dmEnabled = id !in UserSettings.restrictedGuildIds.get()
+                    val requestsEnabled = id !in UserSettings.messageRequestRestrictedGuildIds.get()
+                    fun addSwitch(label: String, enabled: Boolean, stateKey: String): CheckedSetting {
+                        val row = inflater.inflate(R.layout.axycord_settings_privacy_switchview, rows, false) as CheckedSetting
+                        row.setText(label)
+                        row.isChecked = savedInstanceState?.getBoolean(stateKey, enabled) ?: enabled
+                        rows.addView(row)
+                        return row
+                    }
+                    val dm = addSwitch("Allow direct messages", dmEnabled, "dm")
+                    val requests = addSwitch("Allow message requests", requestsEnabled, "requests")
+                    save.visibility = View.VISIBLE
+                    save.setOnClickListener {
+                        UserSettings.setGuildMessagingPrivacy(
+                            id,
+                            dm.isChecked.takeIf { it != dmEnabled },
+                            requests.isChecked.takeIf { it != requestsEnabled },
+                        )
+                        dismiss()
+                    }
+                    dmRow = dm
+                    requestsRow = requests
+                }
             }
-            .setPositiveButton("Save") { _, _ ->
-                UserSettings.setGuildMessagingPrivacy(
-                    guildId,
-                    choices[0].takeIf { it != original[0] },
-                    choices[1].takeIf { it != original[1] },
-                )
+            rows.refresh()
+        }
+
+        private var dmRow: CheckedSetting? = null
+        private var requestsRow: CheckedSetting? = null
+
+        override fun onSaveInstanceState(outState: Bundle) {
+            super.onSaveInstanceState(outState)
+            dmRow?.let { outState.putBoolean("dm", it.isChecked) }
+            requestsRow?.let { outState.putBoolean("requests", it.isChecked) }
+        }
+
+        override fun onDestroyView() {
+            dmRow = null
+            requestsRow = null
+            super.onDestroyView()
+        }
+
+        companion object {
+            fun show(manager: androidx.fragment.app.FragmentManager, mode: String, guildId: Long = 0L) {
+                PrivacyChoicesSheet().apply {
+                    arguments = Bundle().apply {
+                        putString("mode", mode)
+                        putLong("guildId", guildId)
+                    }
+                }.show(manager, "privacy_choices_$mode")
             }
-            .setNegativeButton(R.string.cancel, null).show()
+        }
     }
 
     private fun configureStaticSubtexts(context: Context) {
@@ -900,3 +964,9 @@ class SettingsPrivacyViewModel(
         )
     }
 }
+
+private val profilePrivacyOptions = listOf(
+    ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_ALL_GUILDS to "Friends & All Servers",
+    ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_AND_SMALL_GUILDS to "Friends & Small Servers Only",
+    ProfileVisibility.PROFILE_VISIBILITY_FRIENDS_ONLY to "Friends Only",
+)

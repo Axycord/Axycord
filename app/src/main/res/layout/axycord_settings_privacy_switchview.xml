@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.discord.views.CheckedSetting xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/UiKit.CheckedSetting.Themed"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cs_text_color="?attr/colorHeaderPrimary"
+    app:cs_view_type="switchview" />
