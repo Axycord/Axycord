@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" style="@style/UiKit.ViewGroup.NestedScrollView">
     <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+        <TextView android:id="@+id/guild_actions_overview_header_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="14dp" android:paddingEnd="14dp" android:layout_marginTop="12dp" android:layout_marginBottom="12dp" android:text="@string/set_status" android:accessibilityHeading="true" style="@style/UiKit.Sheet.Header.Title" />
         <com.discord.widgets.chat.list.actions.MessageMenuGroup android:layout_width="match_parent" android:layout_height="wrap_content">
-            <TextView android:id="@+id/guild_actions_overview_header_tv" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" android:text="@string/set_status" style="@style/UiKit.Sheet.Header.Title" android:accessibilityHeading="true" layout="@layout/axycord_view_status_choice" />
             <include android:id="@+id/user_status_update_online" layout="@layout/axycord_view_status_choice" />
             <include android:id="@+id/user_status_update_idle" layout="@layout/axycord_view_status_choice" />
             <include android:id="@+id/user_status_update_dnd" layout="@layout/axycord_view_status_choice" />

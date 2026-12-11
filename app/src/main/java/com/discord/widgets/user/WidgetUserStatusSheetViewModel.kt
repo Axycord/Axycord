@@ -1,15 +1,13 @@
 package com.discord.widgets.user
 
-import com.discord.api.activity.Activity
 import com.discord.api.presence.ClientStatus
 import com.discord.app.AppViewModel
+import com.discord.models.domain.ModelCustomStatusSetting
 import com.discord.models.domain.emoji.ModelEmojiUnicode
 import com.discord.restapi.RestAPIInterface
 import com.discord.stores.StoreStream
-import com.discord.stores.StoreUserPresence
 import com.discord.stores.StoreUserSettings
 import com.discord.stores.UserSettings
-import com.discord.utilities.presence.PresenceUtils
 import com.discord.utilities.rest.RestAPI
 import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.computationLatest
@@ -20,9 +18,8 @@ import rx.Observable
 
 class WidgetUserStatusSheetViewModel(
     val storeUserSettings: StoreUserSettings = StoreStream.getUserSettings(),
-    val storePresences: StoreUserPresence = StoreStream.getPresences(),
     val restAPI: RestAPIInterface = RestAPI.api,
-    storeObservable: Observable<StoreState> = observeStoreState(storePresences),
+    storeObservable: Observable<ModelCustomStatusSetting> = storeUserSettings.observeCustomStatus(),
     private val placeholderEmoji: () -> ModelEmojiUnicode = ::getPlaceholderEmoji,
 ) : AppViewModel<WidgetUserStatusSheetViewModel.ViewState>(ViewState.Uninitialized) {
 
@@ -41,22 +38,21 @@ class WidgetUserStatusSheetViewModel(
 
     fun setStatus(status: ClientStatus) = UserSettings.status.set(status)
 
-    private fun handleStoreState(storeState: StoreState) {
-        val activity = storeState.customStatusActivity
-        val customStatus = if (activity == null) {
+    private fun handleStoreState(status: ModelCustomStatusSetting) {
+        val customStatus = if (status == ModelCustomStatusSetting.CLEAR) {
             UserStatusPresenceCustomView.ViewState.WithPlaceholder(placeholderEmoji())
         } else {
-            UserStatusPresenceCustomView.ViewState.WithStatus(
-                activity.emoji?.let {
-                    UserStatusPresenceCustomView.Emoji(it.id, it.name, it.animated)
-                },
-                activity.state,
-            )
+            val emoji = if (status.emojiId != null || !status.emojiName.isNullOrEmpty()) {
+                UserStatusPresenceCustomView.Emoji(
+                    status.emojiId?.toString(),
+                    status.emojiName,
+                    status.emojiId?.let { StoreStream.getEmojis().getCustomEmojiInternal(it)?.isAnimated } == true,
+                )
+            } else null
+            UserStatusPresenceCustomView.ViewState.WithStatus(emoji, status.text)
         }
         updateViewState(ViewState.Loaded(customStatus))
     }
-
-    data class StoreState(val customStatusActivity: Activity?)
 
     sealed class ViewState {
         object Uninitialized : ViewState()
@@ -77,11 +73,6 @@ class WidgetUserStatusSheetViewModel(
             "flushed",
             "eggplant",
         )
-
-        internal fun observeStoreState(storePresences: StoreUserPresence): Observable<StoreState> =
-            storePresences.observeLocalPresence().map { presence ->
-                StoreState(with(PresenceUtils) { presence.customStatusActivity })
-            }
 
         private fun getPlaceholderEmoji(): ModelEmojiUnicode {
             val emojis = StoreStream.getEmojis().unicodeEmojisNamesMap

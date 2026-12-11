@@ -39,11 +39,24 @@ class UserStatusPresenceCustomView(context: Context, attrs: AttributeSet) : Line
 
     fun updateViewState(viewState: ViewState) = when (viewState) {
         is ViewState.WithStatus -> {
-            configureStatusEmoji(viewState.emoji)
-            text.text = viewState.statusText
+            val emojiLoaded = configureStatusEmoji(viewState.emoji)
+            val statusText = viewState.statusText.orEmpty()
+            val unicodeFallback = viewState.emoji?.takeIf { it.id == null && !emojiLoaded }?.name.orEmpty()
+            text.text = listOf(unicodeFallback, statusText).filter(String::isNotBlank)
+                .joinToString(" ").ifBlank { context.getString(R.string.custom_status_set_custom_status) }
+                .takeUnless { emojiLoaded && statusText.isBlank() }
+            val emojiOnly = emojiLoaded && statusText.isBlank()
+            emoji.contentDescription = if (emojiOnly) {
+                viewState.emoji?.name?.takeIf(String::isNotBlank)
+                    ?: context.getString(R.string.custom_status_set_custom_status)
+            } else null
+            emoji.importantForAccessibility = if (emojiOnly) View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            else View.IMPORTANT_FOR_ACCESSIBILITY_NO
             clear.visibility = View.VISIBLE
         }
         is ViewState.WithPlaceholder -> {
+            emoji.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            emoji.contentDescription = null
             emoji.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
             emoji.setImageURI(Uri.parse(ModelEmojiUnicode.getImageUri(viewState.placeholderEmoji.codePoints, context)))
             emoji.visibility = View.VISIBLE
@@ -52,7 +65,7 @@ class UserStatusPresenceCustomView(context: Context, attrs: AttributeSet) : Line
         }
     }
 
-    private fun configureStatusEmoji(value: Emoji?) {
+    private fun configureStatusEmoji(value: Emoji?): Boolean {
         emoji.clearColorFilter()
         val url = when {
             value?.id != null -> {
@@ -62,10 +75,11 @@ class UserStatusPresenceCustomView(context: Context, attrs: AttributeSet) : Line
             value?.name != null -> ModelEmojiUnicode.getImageUri(
                 value.name.toCodePoints(),
                 context,
-            )
+            ).takeUnless { it == "res:///0" }
             else -> null
         }
         emoji.setImageURI(url)
         emoji.visibility = if (url == null) View.GONE else View.VISIBLE
+        return url != null
     }
 }
