@@ -29,11 +29,10 @@
                 </LinearLayout>
                 <TextView android:textColor="?attr/colorHeaderPrimary" android:id="@+id/settings_account_change_password" android:text="@string/change_password" app:drawableEndCompat="?attr/ic_navigate_next" style="@style/MessageMenu.Row" />
             </com.discord.widgets.chat.list.actions.MessageMenuGroup>
-            <View style="@style/UiKit.Divider" />
             <LinearLayout android:id="@+id/settings_account_mfa_container" style="@style/UiKit.ViewGroup.LinearLayout">
-                <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
-                    <TextView android:id="@+id/settings_account_2fa_header" android:layout_width="0dp" android:text="@string/two_fa" android:layout_weight="1" style="@style/ChannelSettings.Label" android:accessibilityHeading="true" />
-                    <TextView android:textColor="@color/status_green_600" android:id="@+id/settings_account_mfa_enabled_header" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/user_settings_mfa_enabled" android:textAllCaps="true" android:layout_marginEnd="16dp" app:drawableStartCompat="@drawable/ic_small_lock_green_24dp" style="@style/UiKit.TextView.Semibold" />
+                <LinearLayout android:gravity="center_vertical" android:layout_marginTop="16dp" android:layout_marginBottom="8dp" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
+                    <TextView android:id="@+id/settings_account_2fa_header" android:layout_width="0dp" android:layout_marginTop="0dp" android:layout_marginBottom="0dp" android:layout_marginEnd="8dp" android:text="@string/two_fa" android:layout_weight="1" style="@style/ChannelSettings.Label" android:accessibilityHeading="true" />
+                    <TextView android:textColor="@color/status_green_600" android:id="@+id/settings_account_mfa_enabled_header" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/user_settings_mfa_enabled" android:textAllCaps="true" android:gravity="center_vertical" android:drawablePadding="4dp" android:layout_marginEnd="16dp" app:drawableStartCompat="@drawable/ic_small_lock_green_24dp" style="@style/UiKit.TextView.Semibold" />
                 </LinearLayout>
                 <com.discord.app.AppViewFlipper android:id="@+id/settings_account_mfa_flipper" android:layout_width="match_parent" android:layout_height="wrap_content">
                     <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/settings_account_mfa_enabled_container" style="@style/UiKit.ViewGroup.LinearLayout" android:layout_width="match_parent" android:layout_height="wrap_content">

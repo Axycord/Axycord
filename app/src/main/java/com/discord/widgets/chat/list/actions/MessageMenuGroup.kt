@@ -6,17 +6,15 @@ import android.graphics.Outline
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.children
 import com.discord.R
 import com.discord.views.ThemedColor
 
 /**
  * One rounded card of the modern menus and settings: its visible rows stacked, a hairline between
- * them that starts under the label, and gone entirely when every row is hidden. Rows show and hide
+ * them with equal start and end insets, and gone entirely when every row is hidden. Rows show and hide
  * themselves, so call [refresh] once they have settled.
  */
 class MessageMenuGroup @JvmOverloads constructor(
@@ -25,6 +23,7 @@ class MessageMenuGroup @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
     private val density = resources.displayMetrics.density
     private val radius = RADIUS_DP * density
+    private val dividerInset = DIVIDER_INSET_DP * density
     private val divider = Paint().apply {
         color = ThemedColor.resolve(context, R.attr.colorBackgroundModifierAccent)
         strokeWidth = maxOf(1f, density * 0.5f)
@@ -53,19 +52,14 @@ class MessageMenuGroup @JvmOverloads constructor(
         val visible = children.filter { it.visibility == VISIBLE }.toList()
         for (row in visible.dropLast(1)) {
             val y = row.bottom - divider.strokeWidth / 2
-            canvas.drawLine(row.left + labelStart(row), y, width.toFloat(), y, divider)
+            if (width > 2 * dividerInset) {
+                canvas.drawLine(dividerInset, y, width - dividerInset, y, divider)
+            }
         }
-    }
-
-    /** Where [view]'s text begins, past any leading icon, following its first visible child down. */
-    private fun labelStart(view: View): Float = when (view) {
-        is TextView -> view.compoundPaddingStart.toFloat()
-        is ViewGroup -> view.children.firstOrNull { it.visibility == VISIBLE }
-            ?.let { it.left + labelStart(it) } ?: view.paddingStart.toFloat()
-        else -> view.paddingStart.toFloat()
     }
 
     private companion object {
         const val RADIUS_DP = 16
+        const val DIVIDER_INSET_DP = 16
     }
 }
