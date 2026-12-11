@@ -56,6 +56,7 @@ class ClientSettingsTest {
             "dmListCustomizationsEnabled", "channelSidebarCustomizationsEnabled", "footerCustomizationsEnabled",
             "profilePopoutCustomizationsEnabled", "profileTabCustomizationsEnabled", "leftSwipeToReplyEnabled"),
             defaults.filterValues { it }.keys.map { it.name }.toSet())
+        assertFalse(FeatureFlags.copyInlineCodeEnabled())
         assertFalse(FeatureFlags.disableServerProfilesEnabled())
 
         val scopes = Scope.entries.associate { it.id to MemoryPreferences() }

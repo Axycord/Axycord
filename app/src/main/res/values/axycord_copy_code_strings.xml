@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_copy_inline_code">Tap to copy code</string>
+    <string name="feature_copy_inline_code_description">Tap inline code or a code block in chat to copy it.</string>
+</resources>
