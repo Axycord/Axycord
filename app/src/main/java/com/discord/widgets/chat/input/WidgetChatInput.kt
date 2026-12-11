@@ -938,7 +938,7 @@ class WidgetChatInput : AppFragment(R.layout.widget_chat_input), WidgetEmojiPick
             updateSendButtonVisibility()
             saveChannelAttachments()
         }
-        expressionTray = attachments?.configureFlexInputFragment(this)
+        expressionTray = attachments?.configureFlexInputFragment(this, flexBinding)
         hasAttachments = flex.selectionAggregator.size > 0
         updateSendButtonVisibility()
 
