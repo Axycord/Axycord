@@ -783,7 +783,7 @@ data class WidgetChannelListModel(
                 )
                 val hasGuide = models.hasFeature(GuildFeature.GUILD_SERVER_GUIDE)
                 if (hasGuide) {
-                    items.add(ChannelListItemGuildGuide(models.hasFeature(GuildFeature.COMMUNITY)))
+                    items.add(ChannelListItemGuildGuide)
                 }
                 // RN offers channel browsing on every community server, and calls it Channels &
                 // Roles only when onboarding has prompts to customize.
@@ -791,7 +791,6 @@ data class WidgetChannelListModel(
                     items.add(
                         ChannelListItemGuildOnboarding(
                             browseOnly = !models.hasFeature(GuildFeature.GUILD_ONBOARDING_HAS_PROMPTS),
-                            followsGuide = hasGuide,
                         ),
                     )
                 }

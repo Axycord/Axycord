@@ -97,7 +97,6 @@ import com.discord.widgets.channels.list.items.ChannelListItemDirectory
 import com.discord.widgets.channels.list.items.ChannelListItemGuildJoinRequest
 import com.discord.widgets.servers.member_verification.MemberVerificationPendingViewModel
 import com.discord.widgets.channels.list.items.ChannelListItemGuildActions
-import com.discord.widgets.channels.list.items.ChannelListItemGuildGuide
 import com.discord.widgets.channels.list.items.ChannelListItemGuildOnboarding
 import com.discord.widgets.channels.list.items.ChannelListItemEventsSeparator
 import com.discord.widgets.channels.list.items.ChannelListItemHeader
@@ -1555,7 +1554,6 @@ class WidgetChannelsListAdapter(
             super.onConfigure(position, data)
             val item = data as ChannelListItemGuildOnboarding
             val browseOnly = item.browseOnly
-            binding.guildShortcutsDividerTop.visibility = if (item.followsGuide) View.GONE else View.VISIBLE
             binding.guildOnboardingChannelName.setText(
                 if (browseOnly) R.string.guild_onboarding_browse_channels else R.string.guild_onboarding_channels_and_roles,
             )
@@ -1593,8 +1591,6 @@ class WidgetChannelsListAdapter(
         override fun onConfigure(position: Int, data: ChannelListItem) {
             super.onConfigure(position, data)
             binding.guildShortcut.isSelected = false
-            binding.guildShortcutsDividerBottom.visibility =
-                if ((data as ChannelListItemGuildGuide).hasChannelsAndRoles) View.GONE else View.VISIBLE
         }
     }
 
