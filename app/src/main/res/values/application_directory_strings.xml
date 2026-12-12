@@ -27,6 +27,9 @@
     <string name="application_install_no_bot_permissions">No extra server permissions requested</string>
     <string name="application_install_server_target">Add to server: %1$s</string>
     <string name="application_install_user_target">Add to My Apps</string>
+    <string name="application_install_server_notice">Choose a server where you have Manage Server permission.</string>
+    <string name="application_install_continue">Continue</string>
+    <string name="application_install_change_server">Change server</string>
     <string name="application_directory_choose_guild">Choose a server</string>
     <string name="application_directory_no_eligible_guilds">You need Manage Server permission to add this app.</string>
     <string name="application_directory_verified">Verified app</string>

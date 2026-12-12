@@ -157,7 +157,10 @@ class ApplicationDirectoryFlowTest {
         listOf("AlertDialog", "MaterialAlertDialogBuilder", "ArrayAdapter", "Spinner", "ProgressBar").forEach {
             assertFalse("install runtime must not use $it", coordinator.contains(it))
         }
-        assertTrue(coordinator.contains("SelectorDialog.show"))
+        val authorize = source("java/com/discord/widgets/auth/WidgetOauth2Authorize.kt")
+        assertTrue(coordinator.contains("WidgetOauth2Authorize.launch"))
+        assertFalse(coordinator.contains("SelectorDialog.show"))
+        assertTrue(authorize.contains("SelectorDialog.show"))
         assertTrue(coordinator.contains("WidgetNoticeDialog.Builder"))
 
         listOf("widget_application_directory.xml", "widget_application_directory_detail.xml").forEach { name ->
@@ -186,8 +189,72 @@ class ApplicationDirectoryFlowTest {
         assertEquals(0, request.integrationType)
         assertEquals(99L, request.guildId)
         assertTrue(request.disableGuildSelect)
-        assertTrue(WidgetOauth2Authorize.parse(mapOf("client_id" to "42", "scope" to "bot")).isUnsupported)
+        val unselected = WidgetOauth2Authorize.parse(mapOf("client_id" to "42", "scope" to "bot"))
+        assertFalse(unselected.isUnsupported)
+        assertEquals(null, unselected.forSelectedGuild(null, listOf(99L)))
+        assertEquals(null, unselected.forSelectedGuild(88L, listOf(99L)))
+        assertEquals(99L, unselected.forSelectedGuild(99L, listOf(99L))?.guildId)
+        assertEquals(null, request.forSelectedGuild(88L, listOf(88L, 99L)))
+        assertEquals(99L, request.forSelectedGuild(99L, listOf(88L, 99L))?.guildId)
         assertFalse(ExternalUriPolicy.isAllowed("http://example.com/install"))
+    }
+
+    @Test
+    fun nativeCustomDiscordInstallPreservesTheDeveloperGrant() {
+        val url = "https://discord.com/oauth2/authorize?client_id=42&scope=bot+applications.commands" +
+            "&permissions=8&guild_id=99&disable_guild_select=true&response_type=code" +
+            "&redirect_uri=https%3A%2F%2Fexample.com%2Fcallback&state=state%2Bvalue&prompt=consent" +
+            "&code_challenge=proof&code_challenge_method=S256"
+        val params = requireNotNull(WidgetOauth2Authorize.nativeCustomInstallParameters(url, 42L))
+        val request = WidgetOauth2Authorize.parse(params)
+        val chosen = requireNotNull(request.forSelectedGuild(99L, listOf(99L)))
+        assertEquals(listOf("bot", "applications.commands"), chosen.scopeNames)
+        assertEquals("8", chosen.permissions)
+        assertEquals("https://example.com/callback", chosen.redirectUrl)
+        assertEquals("state+value", chosen.state)
+        assertEquals("code", chosen.responseType)
+        assertEquals("consent", chosen.prompt)
+        assertEquals("proof", chosen.codeChallenge)
+        assertEquals("S256", chosen.codeChallengeMethod)
+        assertEquals("true", chosen.internalReferrer)
+    }
+
+    @Test
+    fun bareAndContextOnlyDiscordLinksUseOnlyPublishedInstallSettings() {
+        val app = app(mapOf(0 to ApplicationIntegrationTypeConfig(ApplicationInstallParams(listOf("bot"), "8"))))
+        val bare = "https://discord.com/oauth2/authorize?client_id=42"
+        val fixed = bare + "&integration_type=0&guild_id=99&disable_guild_select=true"
+        assertEquals(mapOf("client_id" to "42"), ApplicationInstallCoordinator.defaultDiscordInstallQuery(app, bare))
+        val parameters = ApplicationInstallCoordinator.installRequest(app, 0).authorizeParameters() +
+            requireNotNull(ApplicationInstallCoordinator.defaultDiscordInstallQuery(app, fixed))
+        val request = WidgetOauth2Authorize.parse(parameters)
+        assertEquals(listOf("bot"), request.scopeNames)
+        assertEquals("8", request.permissions)
+        assertEquals(99L, request.guildId)
+        assertEquals(null, ApplicationInstallCoordinator.defaultDiscordInstallQuery(app, fixed + "&state=custom"))
+        assertEquals(null, ApplicationInstallCoordinator.defaultDiscordInstallQuery(
+            app.copy(integrationTypesConfig = mapOf(0 to null)), fixed,
+        ))
+    }
+
+    @Test
+    fun customUrlsThatWouldChangeGrantOrDestinationStayExternal() {
+        val path = "/oauth2/authorize?client_id=42&scope=bot"
+        val url = "https://discord.com" + path
+        for (custom in listOf(
+            url + "&permissions=8&permissions=0",
+            url + "&unknown_parameter=value",
+            url + "&prompt=none",
+            url + "&disable_guild_select=true",
+            url + "&guild_id=invalid",
+            url + "#extra",
+            url.replace("scope=bot", "scope=webhook.incoming+bot"),
+            "https://discord.com@other.example" + path,
+            "https://other.example@discord.com" + path,
+            "https://discord.com:444" + path,
+            "http://discord.com" + path,
+        )) assertEquals(custom, null, WidgetOauth2Authorize.nativeCustomInstallParameters(custom, 42L))
+        assertEquals(null, WidgetOauth2Authorize.nativeCustomInstallParameters(url, 43L))
     }
 
     @Test

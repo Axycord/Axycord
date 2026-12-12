@@ -23,6 +23,7 @@ import com.discord.app.AppLog
 import com.discord.app.AppScreenRouter
 import com.discord.app.AppViewModel
 import com.discord.app.appViewModels
+import com.discord.dialogs.SelectorDialog
 import com.discord.i18n.setI18nText
 import com.discord.restapi.RestAPIParams
 import com.discord.restapi.ApplicationAuthorizationBody
@@ -88,7 +89,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
         val requestUrl = requestUri()
         try {
-            oauth2ViewModel.oauthAuthorize = createOauthAuthorize(requestUrl)
+            oauth2ViewModel.initRequest { createOauthAuthorize(requestUrl) }
         } catch (missingParameter: IllegalArgumentException) {
             handleError(requireContext(), missingParameter) { finishCancelled() }
             return
@@ -123,7 +124,43 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         }
         oauth2ViewModel.authorizationResults.ui(this).appSubscribe(javaClass, onNext = ::handleAuthorizationResult)
         if (oauth2ViewModel.completion != null) return
-        if (!canUseNativeConsent(oauth2ViewModel.oauthAuthorize)) {
+        loadAuthorizationPreview()
+    }
+
+    private fun loadAuthorizationPreview() {
+        val request = oauth2ViewModel.oauthAuthorize
+        val api = RestAPI.applicationDirectoryApiOrNull
+        if (request.requiresGuildDefaults && api != null && !oauth2ViewModel.attemptedGuildDefaults) {
+            showOnly(R.id.oauth_authorize_loading)
+            api.publicApplication(request.clientId).restSubscribeOn().ui(this).appSubscribe(
+                errorClass = javaClass,
+                context = requireContext(),
+                errorHandler = { error ->
+                    error.showErrorToasts = false
+                    oauth2ViewModel.attemptedGuildDefaults = true
+                    configureBrowserConsent()
+                },
+            ) { application ->
+                oauth2ViewModel.attemptedGuildDefaults = true
+                val current = oauth2ViewModel.oauthAuthorize
+                val defaults = application.installParams(GUILD_INSTALL)
+                if (application.id == current.clientId && application.botDisabled != true &&
+                    application.botQuarantined != true && application.botRequireCodeGrant != true &&
+                    application.integrationRequireCodeGrant != true && !defaults?.scopes.isNullOrEmpty()
+                ) {
+                    oauth2ViewModel.oauthAuthorize = current.copy(
+                        scope = requireNotNull(defaults).scopes.joinToString(" "),
+                        permissions = current.permissions ?: defaults.permissions,
+                    )
+                    configureSecurityNoticeUI(oauth2ViewModel.oauthAuthorize.scopeNames)
+                    loadAuthorizationPreview()
+                } else {
+                    configureBrowserConsent()
+                }
+            }
+            return
+        }
+        if (!canUseNativeConsent(request)) {
             configureBrowserConsent()
             return
         }
@@ -197,13 +234,14 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             return
         }
 
-        val guild = request.guildId?.let { StoreStream.getGuilds().getGuild(it) }
+        val guilds = if (request.isGuildInstall) eligibleGuilds(request) else emptyList()
+        val guild = guilds.firstOrNull { it.id == (oauth2ViewModel.selectedGuildId ?: request.guildId) }
         val guildPermissions = if (request.isGuildInstall) {
             val amounts = RolesSettingsPermissions.guildPermissionSpec(GuildFeature.entries.toSet())
                 .flatMap { it.permissions }
                 .associate { it.flag to it.title }
             val flags = guildPermissionFlags(request.permissions, amounts.keys)
-            if (guild == null || flags == null) {
+            if (flags == null) {
                 configureBrowserConsent()
                 return
             }
@@ -215,10 +253,37 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
         val target = view.findViewById<TextView>(R.id.oauth_authorize_install_target)
         target.visibility = if (request.isInstall) View.VISIBLE else View.GONE
-        target.text = if (guild != null && request.isGuildInstall) {
-            getString(R.string.application_install_server_target, guild.name)
-        } else getString(R.string.application_install_user_target)
+        target.text = when {
+            !request.isGuildInstall -> getString(R.string.application_install_user_target)
+            guilds.isEmpty() -> getString(R.string.application_directory_no_eligible_guilds)
+            guild != null -> getString(R.string.application_install_server_target, guild.name)
+            else -> getString(R.string.application_install_server_notice)
+        }
+        view.findViewById<MaterialButton>(R.id.oauth_authorize_choose_server).apply {
+            visibility = if (request.isGuildInstall && !request.disableGuildSelect && guilds.isNotEmpty()) {
+                View.VISIBLE
+            } else View.GONE
+            setText(if (guild == null) R.string.application_directory_choose_guild else R.string.application_install_change_server)
+            setOnClickListener {
+                SelectorDialog.show(
+                    childFragmentManager,
+                    getString(R.string.application_directory_choose_guild),
+                    Array<CharSequence>(guilds.size) { guilds[it].name },
+                ) { index ->
+                    val selected = guilds.getOrNull(index) ?: return@show
+                    oauth2ViewModel.selectedGuildId = selected.id
+                    oauth2ViewModel.reviewedGuildId = null
+                    configureUI(data)
+                }
+            }
+        }
 
+        val reviewPending = request.isGuildInstall && oauth2ViewModel.reviewedGuildId != guild?.id
+        val showPermissions = !request.isGuildInstall || guild != null && !reviewPending
+        view.findViewById<View>(R.id.oauth_authorize_permissions_label_tv).visibility =
+            if (showPermissions) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.oauth_authorize_permissions_list).visibility =
+            if (showPermissions) View.VISIBLE else View.GONE
         val filler = if (!request.isInstall && shouldAppendFakeScope(permissions.size)) {
             listOf(PermissionModel(fakeText = randomFakeScopeText()))
         } else {
@@ -226,8 +291,16 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         }
         adapter.setData(permissions + guildPermissions + filler)
 
-        view.findViewById<MaterialButton>(R.id.oauth_authorize_grant)
-            .setOnClickListener { authorizeApplication() }
+        view.findViewById<MaterialButton>(R.id.oauth_authorize_grant).apply {
+            isEnabled = !request.isGuildInstall || guild != null
+            setText(if (request.isGuildInstall && !showPermissions) R.string.application_install_continue else R.string.authorize)
+            setOnClickListener {
+                if (request.isGuildInstall && !showPermissions && guild != null) {
+                    oauth2ViewModel.reviewedGuildId = guild.id
+                    configureUI(data)
+                } else authorizeApplication()
+            }
+        }
     }
 
     private fun authorizeApplication() {
@@ -245,9 +318,14 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             configureBrowserConsent()
             return
         }
+        val submission = if (request.isGuildInstall) {
+            val selected = (model.selectedGuildId ?: request.guildId).takeIf { it == model.reviewedGuildId }
+            request.forSelectedGuild(selected, eligibleGuilds(request).map { it.id })
+                ?: return configureUI(preview)
+        } else request
         view?.findViewById<MaterialButton>(R.id.oauth_authorize_loading_cancel)?.isEnabled = false
         showOnly(R.id.oauth_authorize_loading)
-        model.submit(request)
+        model.submit(submission)
     }
 
     private fun handleAuthorizationResult(result: CompletionRoute) {
@@ -324,17 +402,16 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
     private fun canUseNativeConsent(request: OAuth2Authorize): Boolean {
         if (request.isUnsupported) return false
         if (!request.isInstall) return true
-        if (request.isGuildInstall) {
-            val guild = request.guildId?.let { StoreStream.getGuilds().getGuild(it) } ?: return false
-            val eligible = ApplicationInstallCoordinator.eligibleGuilds(
-                listOf(guild),
-                StoreStream.getPermissions().getGuildPermissions(),
-                StoreStream.getUsers().getMe().id,
-            )
-            if (eligible.isEmpty() || request.scopeNames.isEmpty()) return false
-        }
+        if (request.isGuildInstall && request.scopeNames.isEmpty()) return false
         return RestAPI.applicationDirectoryApiOrNull != null
     }
+
+    private fun eligibleGuilds(request: OAuth2Authorize) =
+        ApplicationInstallCoordinator.eligibleGuilds(
+            StoreStream.getGuilds().getGuilds().values,
+            StoreStream.getPermissions().getGuildPermissions(),
+            StoreStream.getUsers().getMe().id,
+        ).filter { !request.disableGuildSelect || it.id == request.guildId }
 
     private fun configureBrowserConsent() {
         showOnly(R.id.oauth_authorize_not_supported)
@@ -392,7 +469,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
     }
 
     private fun cancelFromUser() {
-        finish(CompletionResult.CANCELLED, removeTask = oauth2ViewModel.oauthAuthorize.internalReferrer?.toBoolean() != true)
+        finish(CompletionResult.CANCELLED, removeTask = oauth2ViewModel.oauthAuthorize.startsNewTask)
     }
 
     private fun finish(result: CompletionResult, removeTask: Boolean = false) {
@@ -408,7 +485,15 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
     /** State that has to outlive a rotation: the parsed request and the `GET` it already made. */
     class OAuth2ViewModel : AppViewModel<Unit>() {
         lateinit var oauthAuthorize: OAuth2Authorize
+        var attemptedGuildDefaults = false
+
+        fun initRequest(create: () -> OAuth2Authorize) {
+            if (!::oauthAuthorize.isInitialized) oauthAuthorize = create()
+        }
+
         var oauthGetResponse: RestAPIParams.OAuth2Authorize.ResponseGet? = null
+        var selectedGuildId: Long? = null
+        var reviewedGuildId: Long? = null
         var completion: CompletionResult? = null
         var submitting: Boolean = false
             private set
@@ -464,23 +549,36 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
     ) {
         val scopeNames: List<String> get() = scope.orEmpty().split(" ").filter { it.isNotEmpty() }
         val isGuildInstall: Boolean
-            get() = integrationType == GUILD_INSTALL || OAuthScope.Bot.scopeName in scopeNames
+            get() = integrationType == GUILD_INSTALL || OAuthScope.Bot.scopeName in scopeNames ||
+                (integrationType == null && OAuthScope.ApplicationsCommands.scopeName in scopeNames)
         val isInstall: Boolean
             get() = isGuildInstall || integrationType == USER_INSTALL
+        internal val startsNewTask: Boolean
+            get() = internalReferrer?.toBoolean() != true && !isUnsupported && !isInstall
+        internal val requiresGuildDefaults: Boolean
+            get() = integrationType == GUILD_INSTALL && scopeNames.isEmpty() && !isUnsupported &&
+                state == null && responseType == null && redirectUrl == null &&
+                codeChallenge == null && codeChallengeMethod == null && prompt == PROMPT_CONSENT
         val displayScopeNames: List<String>
             get() = if (scopeNames.isEmpty() && integrationType == USER_INSTALL) {
                 listOf(OAuthScope.ApplicationsCommands.scopeName)
             } else scopeNames
 
         /**
-         * Incoming webhooks still need a channel picker. Bot grants are supported when the
-         * application-directory flow already selected and locked an eligible guild.
+         * Incoming webhooks need a separate channel picker. A locked server install needs
+         * a valid target, rather than silently ignoring the developer's lock.
          */
         val isUnsupported: Boolean
             get() = scopeNames.any {
                 it.equals(OAuthScope.WebhookIncoming.scopeName, ignoreCase = true) ||
-                    it.equals(OAuthScope.Bot.scopeName, ignoreCase = true) && guildId == null
-            } || integrationType == USER_INSTALL && (guildId != null || isGuildInstall)
+                    it.equals(OAuthScope.Bot.scopeName, ignoreCase = true) && it != OAuthScope.Bot.scopeName
+            } || isGuildInstall && disableGuildSelect && guildId == null ||
+                integrationType == USER_INSTALL && (guildId != null || isGuildInstall)
+
+        internal fun forSelectedGuild(selected: Long?, eligible: Collection<Long>): OAuth2Authorize? =
+            selected?.takeIf {
+                isGuildInstall && !isUnsupported && it in eligible && (!disableGuildSelect || it == guildId)
+            }?.let { copy(guildId = it) }
 
         fun get(): Observable<RestAPIParams.OAuth2Authorize.ResponseGet> =
             RestAPI.applicationDirectoryApiOrNull?.previewAuthorization(
@@ -572,6 +670,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
         private const val QUERY_PARAM_CLIENT_ID = "client_id"
         private const val QUERY_PARAM_STATE = "state"
+        private const val QUERY_PARAM_PROMPT = "prompt"
         private const val QUERY_PARAM_RESPONSE_TYPE = "response_type"
         private const val QUERY_PARAM_REDIRECT = "redirect_uri"
         private const val QUERY_PARAM_SCOPE = "scope"
@@ -681,6 +780,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 state = parameters[QUERY_PARAM_STATE],
                 responseType = parameters[QUERY_PARAM_RESPONSE_TYPE],
                 redirectUrl = parameters[QUERY_PARAM_REDIRECT],
+                prompt = parameters[QUERY_PARAM_PROMPT] ?: PROMPT_CONSENT,
                 scope = scope,
                 permissions = parameters[QUERY_PARAM_PERMISSIONS],
                 codeChallenge = parameters[QUERY_PARAM_CODE_CHALLENGE],
@@ -706,6 +806,45 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                     parameters[QUERY_PARAM_INTEGRATION_TYPE] == null &&
                     parameters[QUERY_PARAM_REDIRECT] == null
             }
+
+        /**
+         * Intercept only an official, unambiguous Discord authorization for the same app.
+         * Third-party install pages and unsupported/unknown grant parameters retain their original link.
+         */
+        internal fun nativeCustomInstallParameters(url: String, appId: Long): Map<String, String>? {
+            val query = officialInstallQuery(url) ?: return null
+            if (query[QUERY_PARAM_PROMPT]?.let { it != PROMPT_CONSENT } == true) return null
+            val request = runCatching { parse(query) }.getOrNull() ?: return null
+            if (request.clientId != appId || !request.isInstall || request.isUnsupported ||
+                request.isGuildInstall && request.scopeNames.isEmpty()
+            ) return null
+            if (query.containsKey(QUERY_PARAM_GUILD_ID) && request.guildId?.let { it > 0 } != true) return null
+            if (query[QUERY_PARAM_DISABLE_GUILD_SELECT]?.let { it !in setOf("true", "false") } == true) return null
+            return query + (QUERY_INTERNAL_REFERRER to "true")
+        }
+
+        internal fun officialInstallQuery(url: String): Map<String, String>? {
+            val link = runCatching { URI(url) }.getOrNull() ?: return null
+            if (!link.scheme.equals("https", true) ||
+                link.host?.lowercase() !in setOf("discord.com", "discordapp.com") ||
+                link.rawUserInfo != null || link.port != -1 || link.rawFragment != null ||
+                link.rawPath !in setOf("/oauth2/authorize", "/api/oauth2/authorize")
+            ) return null
+            val accepted = setOf(
+                QUERY_PARAM_CLIENT_ID, QUERY_PARAM_SCOPE, QUERY_PARAM_PERMISSIONS,
+                QUERY_PARAM_INTEGRATION_TYPE, QUERY_PARAM_GUILD_ID, QUERY_PARAM_DISABLE_GUILD_SELECT,
+                QUERY_PARAM_STATE, QUERY_PARAM_RESPONSE_TYPE, QUERY_PARAM_REDIRECT, QUERY_PARAM_PROMPT,
+                QUERY_PARAM_CODE_CHALLENGE, QUERY_PARAM_CODE_CHALLENGE_METHOD,
+            )
+            val query = linkedMapOf<String, String>()
+            for (part in link.rawQuery.orEmpty().split('&')) {
+                val name = part.substringBefore('=')
+                if (name !in accepted || name in query || '=' !in part) return null
+                query[name] = runCatching { java.net.URLDecoder.decode(part.substringAfter('='), "UTF-8") }
+                    .getOrNull() ?: return null
+            }
+            return query
+        }
 
         /** Rebuilds an authorize URL from the query parameters a deep link was parsed into. */
         fun authorizeUri(parameters: Map<String, String>): Uri =
@@ -772,8 +911,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 .putExtra(INTENT_PARAM_URI, requestUri)
             // A request that did not come from inside the app starts a fresh task, so backing out
             // of consent returns to whatever asked for it rather than into Discord's own stack.
-            val fromInsideApp = request.internalReferrer?.toBoolean() == true
-            if (!fromInsideApp && !request.isUnsupported) {
+            if (request.startsNewTask) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }
             return intent

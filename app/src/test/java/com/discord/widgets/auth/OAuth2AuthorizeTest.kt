@@ -88,7 +88,7 @@ class OAuth2AuthorizeTest {
 
     @Test
     fun `bot and webhook grants are refused in-app`() {
-        assertTrue(parse("client_id" to "1", "scope" to "bot").isUnsupported)
+        assertFalse(parse("client_id" to "1", "scope" to "bot").isUnsupported)
         assertTrue(parse("client_id" to "1", "scope" to "webhook.incoming").isUnsupported)
         assertTrue(parse("client_id" to "1", "scope" to "identify BOT").isUnsupported)
         assertFalse(parse("client_id" to "1", "scope" to "identify email").isUnsupported)

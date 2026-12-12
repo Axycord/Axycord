@@ -46,7 +46,7 @@ class WidgetApplicationInstall : AppFragment(R.layout.widget_application_install
             val request = options.requests.firstOrNull { it.integrationType == integrationType }
             row.isVisible = request != null
             if (request != null) row.setOnClickListener {
-                ApplicationInstallCoordinator.selectTarget(requireContext(), childFragmentManager, request, authorize)
+                ApplicationInstallCoordinator.selectTarget(requireContext(), request, authorize)
             }
         }
         bindTarget(binding.installUser, USER_INSTALL)
