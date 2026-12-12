@@ -13,6 +13,7 @@ import androidx.appcompat.widget.AppCompatImageButton
 import com.discord.utilities.color.ColorCompat
 import com.discord.views.CheckedSetting
 import com.discord.widgets.chat.input.emoji.WidgetEmojiPickerSheet
+import com.discord.widgets.chat.input.emoji.QuickReactionPreference
 import androidx.core.view.isVisible
 import com.discord.R
 import com.discord.app.AppFragment
@@ -292,6 +293,18 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         val tapTapGear = addInlineGear(tapTap, R.string.feature_tap_tap) {
             WidgetFeatureFlagOptions.show(parentFragmentManager, WidgetFeatureFlagOptions.Option.TAP_TAP)
         }
+        fun showSelection(label: String?) {
+            val selected = label ?: getString(R.string.feature_double_tap_emoji_unavailable)
+            react.setSubtext(
+                getString(R.string.feature_double_tap_to_react_description) + "\n" +
+                    getString(R.string.feature_double_tap_emoji_current, selected),
+            )
+        }
+        parentFragmentManager.setFragmentResultListener(
+            WidgetEmojiPickerSheet.DEFAULT_REACTION_RESULT,
+            viewLifecycleOwner,
+        ) { _, result -> showSelection(result.getString(WidgetEmojiPickerSheet.DEFAULT_REACTION_LABEL)) }
+        showSelection(QuickReactionPreference.selectedLabel())
         fun refresh() {
             react.isChecked = FeatureFlags.doubleTapToReactEnabled()
             tapTap.isChecked = FeatureFlags.tapTapEnabled()

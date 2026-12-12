@@ -6,6 +6,7 @@ import androidx.fragment.app.FragmentManager
 import com.discord.R
 import com.discord.api.message.reaction.MessageReactionEmoji
 import com.discord.app.AppBottomSheet
+import com.discord.app.AppToast
 import com.discord.models.domain.emoji.Emoji
 import com.discord.models.domain.emoji.ModelEmojiCustom
 import com.discord.stores.StoreStream
@@ -41,7 +42,14 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
             onPicked = picked@{ emoji ->
                 if (choosingDefault) {
                     if (!QuickReactionPreference.canPick(emoji)) return@picked
-                    QuickReactionPreference.save(emoji.toReactionEmoji())
+                    val reaction = emoji.toReactionEmoji()
+                    val label = QuickReactionPreference.labelForPicked(reaction) ?: return@picked
+                    QuickReactionPreference.save(reaction)
+                    parentFragmentManager.setFragmentResult(
+                        DEFAULT_REACTION_RESULT,
+                        Bundle().apply { putString(DEFAULT_REACTION_LABEL, label) },
+                    )
+                    AppToast.show(this@WidgetEmojiPickerSheet, getString(R.string.feature_double_tap_emoji_selected, label))
                 } else listener?.invoke(emoji.toReactionEmoji())
                 dismiss()
             }
@@ -60,6 +68,8 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
     companion object {
         private const val SHEET_HEIGHT_RATIO = 0.9
         private const val ARG_DEFAULT_REACTION = "default_reaction"
+        internal const val DEFAULT_REACTION_RESULT = "axycord_default_reaction_result"
+        internal const val DEFAULT_REACTION_LABEL = "label"
 
         fun showForDefaultReaction(manager: FragmentManager) {
             WidgetEmojiPickerSheet().apply {

@@ -10,4 +10,7 @@
     <string name="feature_double_tap_to_react_description">Double tap a message to react with your chosen emoji.</string>
     <string name="feature_locked_emoji">%1$s, locked</string>
     <string name="feature_choose_double_tap_emoji">Choose double-tap reaction emoji</string>
+    <string name="feature_double_tap_emoji_selected">Selected %1$s</string>
+    <string name="feature_double_tap_emoji_current">Selected emoji: %1$s</string>
+    <string name="feature_double_tap_emoji_unavailable">Unavailable</string>
 </resources>
