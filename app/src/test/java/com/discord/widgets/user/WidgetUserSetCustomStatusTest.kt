@@ -40,6 +40,23 @@ class WidgetUserSetCustomStatusTest {
         assertEquals(WidgetUserSetCustomStatus.Submission(null, null, null), WidgetUserSetCustomStatus.submission(WidgetUserSetCustomStatus.Form("  "), now))
     }
 
+    @Test fun editingTextPreservesSavedExpirationUntilUserChoosesAnother() {
+        val form = WidgetUserSetCustomStatusViewModel.FormState(
+            emoji = null,
+            text = "old text",
+            expiration = WidgetUserSetCustomStatusViewModel.FormState.Expiration.TOMORROW,
+            savedExpiry = "2024-07-25T11:15:00",
+        )
+        assertEquals("2024-07-25T11:15:00", form.copy(text = "edited text").expiryForSave(now))
+        assertEquals(
+            "2024-07-25T06:15:00",
+            form.copy(
+                expiration = WidgetUserSetCustomStatusViewModel.FormState.Expiration.IN_30_MINUTES,
+                savedExpiry = null,
+            ).expiryForSave(now),
+        )
+    }
+
     @Test fun fragmentClassesCompile() {
         assertEquals("WidgetUserSheet", com.discord.widgets.user.usersheet.WidgetUserSheet::class.java.simpleName)
         assertEquals("WidgetUserMutualFriends", WidgetUserMutualFriends::class.java.simpleName)

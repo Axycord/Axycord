@@ -44,7 +44,7 @@ class WidgetUserSetCustomStatusViewModel(
     fun clearStatusTextAndEmoji() = updateFormState { copy(emoji = null, text = "") }
 
     fun setExpiration(expiration: FormState.Expiration) =
-        updateFormState { copy(expiration = expiration) }
+        updateFormState { copy(expiration = expiration, savedExpiry = null) }
 
     fun setStatusEmoji(emoji: Emoji) = updateFormState { copy(emoji = emoji) }
 
@@ -60,7 +60,7 @@ class WidgetUserSetCustomStatusViewModel(
                 text = text,
                 emojiId = (form.emoji as? ModelEmojiCustom)?.id,
                 emojiName = (form.emoji as? ModelEmojiUnicode)?.surrogates,
-                expiresAt = expirationUtc(form.expiration, clock.currentTimeMillis()),
+                expiresAt = form.expiryForSave(clock.currentTimeMillis()),
             )
         }
         storeUserSettings.updateCustomStatus(setting)
@@ -83,9 +83,14 @@ class WidgetUserSetCustomStatusViewModel(
         updateViewState(
             ViewState.Loaded(
                 FormState(
-                    emoji = if (setting == ModelCustomStatusSetting.CLEAR) null else storeState.emojiSet.emojiIndex[emojiKey],
-                    text = if (setting == ModelCustomStatusSetting.CLEAR) "" else setting.text.orEmpty(),
-                    expiration = DEFAULT_EXPIRATION,
+                    emoji = storeState.emojiSet.emojiIndex[emojiKey] ?: savedEmoji(setting),
+                    text = setting.text.orEmpty(),
+                    expiration = if (setting != ModelCustomStatusSetting.CLEAR && setting.expiresAt == null) {
+                        FormState.Expiration.NEVER
+                    } else {
+                        DEFAULT_EXPIRATION
+                    },
+                    savedExpiry = setting.expiresAt,
                 ),
             ),
         )
@@ -98,6 +103,27 @@ class WidgetUserSetCustomStatusViewModel(
 
     companion object {
         val DEFAULT_EXPIRATION = FormState.Expiration.TOMORROW
+
+        private fun savedEmoji(setting: ModelCustomStatusSetting): Emoji? {
+            setting.emojiId?.takeIf { it > 0 }?.let { id ->
+                return ModelEmojiCustom(
+                    id = id,
+                    name = setting.emojiName ?: "emoji",
+                    roles = emptyList(),
+                    requireColons = true,
+                    managed = false,
+                    disambiguationIndex = 0,
+                    nameDisambiguated = null,
+                    animated = false,
+                    usable = false,
+                    available = true,
+                    guildId = 0,
+                )
+            }
+            return setting.emojiName?.takeIf(String::isNotBlank)?.let {
+                ModelEmojiUnicode(names = listOf(it), surrogates = it)
+            }
+        }
 
         internal fun expirationUtc(expiration: FormState.Expiration, now: Long): String? {
         val expiresAt = when (expiration) {
@@ -130,7 +156,11 @@ class WidgetUserSetCustomStatusViewModel(
         val emoji: Emoji?,
         val text: String,
         val expiration: Expiration,
+        val savedExpiry: String? = null,
     ) {
+        // Editing the text or emoji should not silently extend an existing status.
+        internal fun expiryForSave(now: Long): String? = savedExpiry ?: expirationUtc(expiration, now)
+
         enum class Expiration { NEVER, IN_30_MINUTES, IN_1_HOUR, IN_4_HOURS, TOMORROW }
     }
 

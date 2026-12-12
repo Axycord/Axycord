@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/UiKit.ViewGroup.Page">
+    <com.google.android.material.appbar.AppBarLayout style="@style/AppTheme.AppBarLayout.Flat">
+        <androidx.appcompat.widget.Toolbar style="@style/AppTheme.Toolbar"/>
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView style="@style/UiKit.ViewGroup.NestedScrollView.AppBarScrollingViewBehavior">
+        <LinearLayout android:paddingTop="16dp" android:paddingBottom="88dp" android:focusableInTouchMode="true" style="@style/AxycordSettingsModern.Content">
+            <RelativeLayout android:gravity="center_vertical" android:layout_height="wrap_content" android:minHeight="56dp" android:background="@drawable/axycord_custom_status_input_bg" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
+                <FrameLayout android:id="@+id/set_custom_status_emoji_button" android:contentDescription="@string/select_emoji" android:focusable="true" android:layout_alignTop="@+id/set_custom_status_text" android:layout_alignBottom="@+id/set_custom_status_text" android:paddingStart="16dp" android:paddingEnd="16dp" style="@style/UiKit.ImageView">
+                    <com.discord.views.VitoImageView android:layout_gravity="center" android:id="@+id/set_custom_status_emoji" android:layout_width="@dimen/custom_status_emoji_preview_size" android:layout_height="@dimen/custom_status_emoji_preview_size" android:importantForAccessibility="no" app:actualImageScaleType="fitCenter"/>
+                </FrameLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/set_custom_status_text" android:hint="@string/custom_status_set_custom_status" android:layout_toEndOf="@+id/set_custom_status_emoji_button" app:endIconContentDescription="@string/custom_status_clear_custom_status" app:endIconDrawable="@drawable/ic_clear_24dp" app:endIconMode="custom" app:endIconTint="?attr/colorInteractiveNormal" app:boxBackgroundMode="none" style="@style/UiKit.TextInputLayout">
+                    <com.google.android.material.textfield.TextInputEditText android:fontFamily="?attr/font_primary_normal" android:maxLength="128" android:minHeight="56dp" android:paddingTop="16dp" android:paddingBottom="8dp" android:background="@null" android:inputType="textAutoComplete" android:imeOptions="actionDone" style="@style/UiKit.TextInputLayout.EditText.SingleLine">
+                        <requestFocus/>
+                    </com.google.android.material.textfield.TextInputEditText>
+                </com.google.android.material.textfield.TextInputLayout>
+            </RelativeLayout>
+            <TextView android:layout_marginTop="20dp" android:layout_marginBottom="8dp"
+                android:text="@string/custom_status_clear_after" style="@style/UiKit.TextView" android:textAppearance="@style/UiKit.TextAppearance.ListItem.Label" />
+            <TextView android:id="@+id/set_custom_status_saved_expiration" android:layout_marginBottom="10dp"
+                android:textColor="?attr/colorHeaderSecondary" android:visibility="gone" style="@style/UiKit.TextView" />
+            <RadioGroup android:id="@+id/set_custom_status_expiration" android:background="@drawable/message_menu_group_bg"
+                style="@style/UiKit.ViewGroup">
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/set_custom_status_expiration_never" android:text="@string/custom_status_dont_clear" style="@style/UiKit.ListItem.Icon.Radio"/>
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/set_custom_status_expiration_30_minutes" style="@style/UiKit.ListItem.Icon.Radio"/>
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/set_custom_status_expiration_1_hour" style="@style/UiKit.ListItem.Icon.Radio"/>
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/set_custom_status_expiration_4_hours" style="@style/UiKit.ListItem.Icon.Radio"/>
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/set_custom_status_expiration_tomorrow" android:text="@string/custom_status_clear_tomorrow" style="@style/UiKit.ListItem.Icon.Radio"/>
+            </RadioGroup>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/set_custom_status_save" android:visibility="visible" android:contentDescription="@string/save_changes" style="@style/Settings.FloatingActionButton.Save"/>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
