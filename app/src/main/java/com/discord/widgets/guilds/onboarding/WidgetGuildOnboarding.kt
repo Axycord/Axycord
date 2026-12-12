@@ -34,6 +34,7 @@ import com.discord.utilities.uri.UriHandler
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.images.MGImages
 import com.discord.widgets.settings.AuthorizedApps
+import com.discord.widgets.servers.WidgetServerGuide
 import com.discord.widgets.servers.member_verification.WidgetMemberVerification
 
 class WidgetGuildOnboarding : AppFragment(R.layout.widget_guild_onboarding) {
@@ -125,6 +126,8 @@ class WidgetGuildOnboarding : AppFragment(R.layout.widget_guild_onboarding) {
             if (completionHandled) return
             completionHandled = true
             navigateToOnboardedGuild(state) {
+                WidgetServerGuide.launch(requireContext(), guildId)
+                // Keep the existing rules screen on top; the guide must not bypass screening.
                 if (showRulesAfterSubmit) {
                     requireContext().startActivity(
                         WidgetMemberVerification.createIntent(requireContext(), guildId, "Guild Onboarding"),

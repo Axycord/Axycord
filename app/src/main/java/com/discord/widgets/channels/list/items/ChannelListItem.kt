@@ -41,5 +41,6 @@ interface ChannelListItem : MGRecyclerDataPayload {
         const val TYPE_GUILD_JOIN_REQUEST = 22
         const val TYPE_GUILD_ONBOARDING = 23
         const val TYPE_GUILD_ACTIONS = 24
+        const val TYPE_GUILD_GUIDE = 25
     }
 }

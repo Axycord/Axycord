@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/UiKit.ViewGroup.LinearLayout" android:orientation="horizontal" android:gravity="center_vertical"
+    android:layout_marginBottom="8dp" android:background="@drawable/bg_channels_roles_card_single"
+    android:padding="12dp" android:minHeight="56dp" android:foreground="?attr/selectableItemBackground">
+    <com.discord.views.VitoImageView android:id="@+id/guide_row_image" android:layout_width="32dp"
+        android:layout_height="32dp" android:layout_marginEnd="12dp" android:importantForAccessibility="no" android:visibility="gone"/>
+    <TextView android:id="@+id/guide_row_emoji" android:layout_width="32dp" android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp" android:gravity="center" android:textSize="22sp" android:importantForAccessibility="no" android:visibility="gone"/>
+    <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout" android:layout_width="0dp" android:layout_weight="1">
+        <TextView android:id="@+id/guide_row_title" android:fontFamily="@font/ginto_bold" android:textSize="14sp" style="@style/UiKit.TextView"/>
+        <TextView android:id="@+id/guide_row_description" android:fontFamily="@font/ginto_regular"
+            android:textColor="?attr/colorTextMuted" android:textSize="12sp" style="@style/UiKit.TextView"/>
+    </LinearLayout>
+</LinearLayout>

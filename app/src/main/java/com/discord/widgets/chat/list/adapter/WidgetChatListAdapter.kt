@@ -524,6 +524,7 @@ class WidgetChatListAdapter @JvmOverloads constructor(
 
         /** False on read-only surfaces (pins, search) where tapping a spoiler must not reveal it. */
         val isSpoilerClickAllowed: Boolean
+        val hideAuthorAvatars: Boolean get() = false
     }
 
     /** What the adapter renders before its first real assignment. */

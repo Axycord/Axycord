@@ -8,6 +8,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.Animation
 import android.view.animation.RotateAnimation
@@ -96,6 +97,7 @@ import com.discord.widgets.channels.list.items.ChannelListItemDirectory
 import com.discord.widgets.channels.list.items.ChannelListItemGuildJoinRequest
 import com.discord.widgets.servers.member_verification.MemberVerificationPendingViewModel
 import com.discord.widgets.channels.list.items.ChannelListItemGuildActions
+import com.discord.widgets.channels.list.items.ChannelListItemGuildGuide
 import com.discord.widgets.channels.list.items.ChannelListItemGuildOnboarding
 import com.discord.widgets.channels.list.items.ChannelListItemEventsSeparator
 import com.discord.widgets.channels.list.items.ChannelListItemHeader
@@ -191,7 +193,8 @@ class WidgetChannelsListAdapter(
     var onSearchGuild: (guildId: Long) -> Unit = {}
 
     var onViewGuildRoleSubscriptions: () -> Unit = {}
-    var onViewGuildOnboarding: () -> Unit = {}
+    var onViewGuildOnboarding: (Boolean) -> Unit = {}
+    var onViewGuildGuide: () -> Unit = {}
 
     /** `(category, wasCollapsed)` — the holder reports the *previous* state, as the reference does. */
     var onCollapseCategory: (Channel, Boolean) -> Unit = { _, _ -> }
@@ -267,6 +270,8 @@ class WidgetChannelsListAdapter(
             ItemGuildRoleSubscriptionsOverview(R.layout.widget_channels_list_item_guild_role_subs, this)
         ChannelListItem.TYPE_GUILD_JOIN_REQUEST ->
             ItemGuildJoinRequest(R.layout.widget_channels_list_item_guild_join_request, this)
+        ChannelListItem.TYPE_GUILD_GUIDE ->
+            ItemGuildGuide(R.layout.widget_channels_list_item_guild_onboarding, this)
         ChannelListItem.TYPE_GUILD_ONBOARDING ->
             ItemGuildOnboarding(R.layout.widget_channels_list_item_guild_onboarding, this)
         else -> throw invalidViewTypeException(viewType)
@@ -1546,19 +1551,50 @@ class WidgetChannelsListAdapter(
     ) : Item(layoutResId, adapter) {
         private val binding = WidgetChannelsListItemGuildOnboardingBinding.bind(itemView)
 
+        override fun onConfigure(position: Int, data: ChannelListItem) {
+            super.onConfigure(position, data)
+            val item = data as ChannelListItemGuildOnboarding
+            val browseOnly = item.browseOnly
+            binding.guildShortcutsDividerTop.visibility = if (item.followsGuide) View.GONE else View.VISIBLE
+            binding.guildOnboardingChannelName.setText(
+                if (browseOnly) R.string.guild_onboarding_browse_channels else R.string.guild_onboarding_channels_and_roles,
+            )
+            binding.guildShortcut.setOnClickListener { adapter.onViewGuildOnboarding(browseOnly) }
+        }
+    }
+
+    class ItemGuildGuide(
+        @LayoutRes layoutResId: Int,
+        adapter: WidgetChannelsListAdapter,
+    ) : Item(layoutResId, adapter) {
+        private val binding = WidgetChannelsListItemGuildOnboardingBinding.bind(itemView)
+
         init {
-            itemView.setOnClickListener { adapter.onViewGuildOnboarding() }
+            binding.guildOnboardingChannelName.setText(R.string.server_guide_page)
+            binding.guildOnboardingIcon.setImageResource(R.drawable.ic_server_guide_24dp)
+            binding.guildShortcut.setOnClickListener {
+                binding.guildShortcut.isSelected = true
+                adapter.onViewGuildGuide()
+            }
+            val focusListener = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                if (focused) binding.guildShortcut.isSelected = false
+            }
+            itemView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(view: View) {
+                    view.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
+                }
+                override fun onViewDetachedFromWindow(view: View) {
+                    view.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
+                    binding.guildShortcut.isSelected = false
+                }
+            })
         }
 
         override fun onConfigure(position: Int, data: ChannelListItem) {
             super.onConfigure(position, data)
-            val browseOnly = (data as ChannelListItemGuildOnboarding).browseOnly
-            binding.guildOnboardingChannelName.setText(
-                if (browseOnly) R.string.guild_onboarding_browse_channels else R.string.guild_onboarding_channels_and_roles,
-            )
-            binding.guildOnboardingIcon.setImageResource(
-                if (browseOnly) R.drawable.ic_browse_channels_24dp else R.drawable.ic_settings_24dp,
-            )
+            binding.guildShortcut.isSelected = false
+            binding.guildShortcutsDividerBottom.visibility =
+                if ((data as ChannelListItemGuildGuide).hasChannelsAndRoles) View.GONE else View.VISIBLE
         }
     }
 

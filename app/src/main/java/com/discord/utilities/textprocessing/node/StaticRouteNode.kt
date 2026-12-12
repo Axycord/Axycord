@@ -10,6 +10,7 @@ import com.discord.simpleast.core.node.Node
 import com.discord.utilities.color.ColorCompat
 import com.discord.utilities.spans.ClickableSpan
 import com.discord.widgets.guilds.onboarding.WidgetChannelsAndRoles
+import com.discord.widgets.servers.WidgetServerGuide
 import com.discord.utilities.textprocessing.spans.TextBackgroundSpan
 
 /**
@@ -59,6 +60,8 @@ class StaticRouteNode<T : StaticRouteNode.RenderContext>(
             TextBackgroundSpan(background),
             if ((route == "customize" || route == "browse") && guildId != 0L) {
                 ClickableSpan(foreground, false) { WidgetChannelsAndRoles.launch(context, guildId, browse = route == "browse") }
+            } else if ((route == "home" || route == "guide") && guildId != 0L) {
+                ClickableSpan(foreground, false) { WidgetServerGuide.launch(context, guildId) }
             } else {
                 ForegroundColorSpan(foreground)
             },

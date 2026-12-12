@@ -296,9 +296,11 @@ class WidgetChatListAdapterItemMessage(
     }
 
     private fun applyMessageCustomization() {
-        if (!MessageCustomization.enabled) return
+        val customize = MessageCustomization.enabled
+        val hideAvatars = adapter.data.hideAuthorAvatars
+        if (!customize && !hideAvatars) return
         val core = MessageCustomization.coreVisibility()
-        val avatar = core[CoreElement.AVATAR.ordinal]
+        val avatar = !hideAvatars && core[CoreElement.AVATAR.ordinal]
         itemAvatar?.visibility = if (avatar) View.VISIBLE else View.GONE
         chatGuideline?.layoutParams = (chatGuideline?.layoutParams as? ConstraintLayout.LayoutParams)?.apply {
             guideBegin = if (avatar) {
@@ -307,6 +309,11 @@ class WidgetChatListAdapterItemMessage(
                 (8 * itemView.resources.displayMetrics.density).toInt()
             }
         }
+        if (hideAvatars) {
+            itemAvatarDecoration?.visibility = View.GONE
+            itemStatus?.visibility = View.GONE
+        }
+        if (!customize) return
         if (!core[CoreElement.DECORATION_STATUS.ordinal]) {
             itemAvatarDecoration?.visibility = View.GONE
             itemStatus?.visibility = View.GONE

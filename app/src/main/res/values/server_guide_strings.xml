@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_guide_home">Home</string>
+    <string name="server_guide_page">Server Guide</string>
+    <string name="server_guide_welcome">Welcome Sign</string>
+    <string name="server_guide_tasks">New Member To-Dos</string>
+    <string name="server_guide_task_progress">New Member To-Dos (%1$d of %2$d)</string>
+    <string name="server_guide_resources">Resource Pages</string>
+    <string name="server_guide_view_channel">View Channel</string>
+    <string name="server_guide_chat_channel">Send a Message</string>
+    <string name="server_guide_unavailable">Could not load Server Guide. Try again.</string>
+    <string name="server_guide_not_configured">No Server Guide is configured.</string>
+    <string name="server_guide_discoverable">Discoverable</string>
+    <string name="server_guide_member_count">%1$d Members</string>
+    <string name="server_guide_online_count">%1$d Online</string>
+    <string name="server_guide_completion_unavailable">Task completion is unavailable. Try again.</string>
+    <string name="server_guide_task_complete">Completed</string>
+    <string name="server_guide_task_pending">To do</string>
+    <string name="server_guide_resource_empty">This resource has no messages.</string>
+    <string name="server_guide_resource_failed">Could not load this resource. Try again.</string>
+    <string name="server_guide_resource_unavailable">This resource is unavailable or you no longer have access.</string>
+</resources>

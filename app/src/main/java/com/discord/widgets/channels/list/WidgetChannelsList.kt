@@ -45,6 +45,7 @@ import com.discord.views.ThemedColor
 import com.discord.widgets.channels.list.items.ChannelListItemPrivate
 import com.discord.widgets.hubs.events.WidgetHubEventsPage
 import com.discord.widgets.guilds.onboarding.WidgetChannelsAndRoles
+import com.discord.widgets.servers.WidgetServerGuide
 import com.discord.widgets.message_requests.WidgetMessageRequests
 import com.discord.widgets.search.WidgetSearch
 import com.discord.widgets.user.search.WidgetGlobalSearchDialog
@@ -209,8 +210,11 @@ class WidgetChannelsList : AppFragment(R.layout.widget_channels_list) {
                 )
             }
         }
-        adapter.onViewGuildOnboarding = {
-            selectedGuildId?.let { WidgetChannelsAndRoles.launch(requireContext(), it) }
+        adapter.onViewGuildOnboarding = { browseOnly ->
+            selectedGuildId?.let { WidgetChannelsAndRoles.launch(requireContext(), it, browse = browseOnly) }
+        }
+        adapter.onViewGuildGuide = {
+            selectedGuildId?.let { WidgetServerGuide.launch(requireContext(), it) }
         }
         adapter.onCollapseCategory = ::collapseCategory
         adapter.onEditVoiceChannelStatus = ::editVoiceChannelStatus

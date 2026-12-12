@@ -178,7 +178,7 @@ import rx.Observable
 /**
  * The Discord v9 REST surface.
  */
-interface RestAPIInterface : AxycordFeatureRoutes {
+interface RestAPIInterface : AxycordFeatureRoutes, GuildGuideAPI {
 
     // -- Authentication -------------------------------------------------------------------------
 

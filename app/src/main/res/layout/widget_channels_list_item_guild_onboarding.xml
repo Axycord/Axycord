@@ -1,27 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="8dp"
-    android:layout_marginBottom="4dp"
-    style="@style/UiKit.ViewGroup.LinearLayout.Horizontal">
-    <ImageView
-        android:id="@+id/guild_onboarding_icon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginEnd="8dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_settings_24dp"
-        app:tint="@color/channel_item_hub_selector" />
-    <TextView
-        android:id="@+id/guild_onboarding_channel_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/guild_onboarding_channels_and_roles"
-        android:textColor="@color/channel_item_hub_selector"
-        style="@style/UiKit.TextView.Large" />
+    style="@style/UiKit.ViewGroup.LinearLayout" android:paddingHorizontal="8dp">
+    <View android:id="@+id/guild_shortcuts_divider_top" android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginHorizontal="4dp" android:layout_marginBottom="6dp"
+        android:importantForAccessibility="no" android:background="?attr/colorBackgroundModifierAccent"/>
+    <LinearLayout android:id="@+id/guild_shortcut" style="@style/UiKit.ViewGroup.LinearLayout.Horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="40dp"
+        android:gravity="center_vertical" android:paddingHorizontal="8dp"
+        android:background="@drawable/bg_guild_guide_sidebar_row" android:foreground="?attr/selectableItemBackground">
+        <ImageView android:id="@+id/guild_onboarding_icon" android:layout_width="20dp" android:layout_height="20dp"
+            android:layout_marginEnd="8dp" android:duplicateParentState="true" android:importantForAccessibility="no"
+            android:src="@drawable/ic_channels_roles_24dp" app:tint="@color/guild_guide_sidebar_text"/>
+        <TextView android:id="@+id/guild_onboarding_channel_name" style="@style/UiKit.TextView.Large"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:duplicateParentState="true"
+            android:fontFamily="@font/ginto_medium" android:text="@string/guild_onboarding_channels_and_roles"
+            android:textColor="@color/guild_guide_sidebar_text"/>
+    </LinearLayout>
+    <View android:id="@+id/guild_shortcuts_divider_bottom" android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginHorizontal="4dp" android:layout_marginTop="6dp" android:layout_marginBottom="4dp"
+        android:importantForAccessibility="no" android:background="?attr/colorBackgroundModifierAccent"/>
 </LinearLayout>

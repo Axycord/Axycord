@@ -52,6 +52,7 @@ import com.discord.widgets.channels.list.items.ChannelListItemEventsSeparator
 import com.discord.widgets.channels.list.items.ChannelListItemGuildJoinRequest
 import com.discord.widgets.channels.list.items.ChannelListItemGuildRoleSubscriptionsOverview
 import com.discord.widgets.channels.list.items.ChannelListItemGuildActions
+import com.discord.widgets.channels.list.items.ChannelListItemGuildGuide
 import com.discord.widgets.channels.list.items.ChannelListItemGuildOnboarding
 import com.discord.widgets.channels.list.items.ChannelListItemInvite
 import com.discord.widgets.channels.list.items.ChannelListItemMfaNotice
@@ -780,12 +781,17 @@ data class WidgetChannelListModel(
                         showEvents = hasEvents || canCreate,
                     ),
                 )
+                val hasGuide = models.hasFeature(GuildFeature.GUILD_SERVER_GUIDE)
+                if (hasGuide) {
+                    items.add(ChannelListItemGuildGuide(models.hasFeature(GuildFeature.COMMUNITY)))
+                }
                 // RN offers channel browsing on every community server, and calls it Channels &
                 // Roles only when onboarding has prompts to customize.
                 if (models.hasFeature(GuildFeature.COMMUNITY)) {
                     items.add(
                         ChannelListItemGuildOnboarding(
                             browseOnly = !models.hasFeature(GuildFeature.GUILD_ONBOARDING_HAS_PROMPTS),
+                            followsGuide = hasGuide,
                         ),
                     )
                 }
