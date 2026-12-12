@@ -213,11 +213,21 @@ object IconUtils  {
         allowAnimation: Boolean = false,
         size: Int? = AVATAR_SIZE_DP,
         isWebhook: Boolean = false,
+    ): String? = getForUserOnBackend(userId, userAvatar, discriminator, allowAnimation, size, isWebhook, CDN_HOST)
+
+    internal fun getForUserOnBackend(
+        userId: Long?,
+        userAvatar: String?,
+        discriminator: Int?,
+        allowAnimation: Boolean = false,
+        size: Int? = AVATAR_SIZE_DP,
+        isWebhook: Boolean = false,
+        cdn: String,
     ): String? {
         if (userId == -1L) return userAvatar
         if (userId != null && userAvatar != null) {
             val extension = getImageExtension(userAvatar, allowAnimation)
-            return "$CDN_HOST/avatars/$userId/$userAvatar.$extension" +
+            return "$cdn/avatars/$userId/$userAvatar.$extension" +
                 assetQuery(size, userAvatar, allowAnimation, extension)
         }
         return getDefaultAvatar(getDefaultAvatarIndex(userId, discriminator, isWebhook))
