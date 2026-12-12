@@ -58,11 +58,15 @@ class PhoneOrEmailInputView @JvmOverloads constructor(
         }
 
     init {
-        orientation = HORIZONTAL
         // The country-code field appears and disappears as the user types, so the
         // remaining input animates to its new width instead of jumping.
         layoutTransition = LayoutTransition()
-        LayoutInflater.from(context).inflate(R.layout.view_phone_or_email_input, this, true)
+        val inputLayout = if (orientation == VERTICAL) {
+            R.layout.axycord_view_account_phone_input
+        } else {
+            R.layout.view_phone_or_email_input
+        }
+        LayoutInflater.from(context).inflate(inputLayout, this, true)
         countryCodeLayout = requireNotNull(findViewById(R.id.phone_or_email_country_code_wrap))
         mainInputLayout = requireNotNull(findViewById(R.id.phone_or_email_main_input_wrap))
         mainEditText = requireNotNull(findViewById(R.id.phone_or_email_main_input))

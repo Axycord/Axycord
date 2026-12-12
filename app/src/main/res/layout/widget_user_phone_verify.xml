@@ -7,9 +7,7 @@
                 <TextView android:text="@string/verification_phone_title" style="@style/UiKit.TextView.H1"/>
                 <TextView android:gravity="center" android:layout_marginTop="4dp" android:text="@string/verification_phone_description" style="@style/UiKit.TextView"/>
             </LinearLayout>
-            <LinearLayout style="@style/UiKit.ViewGroup.LinearLayout" android:background="@drawable/message_menu_group_bg" android:padding="16dp" android:layout_marginBottom="12dp">
-                <com.discord.views.CodeVerificationView android:id="@+id/phone_digit_verification_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
-            </LinearLayout>
+            <com.discord.views.CodeVerificationView android:id="@+id/phone_digit_verification_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
             <TextView android:id="@+id/phone_verify_resend" android:padding="4dp" android:layout_marginTop="16dp" android:text="@string/resend_code" style="@style/UiKit.TextView.Link"/>
         </LinearLayout>
     </ScrollView>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AxycordAccountInput" parent="@style/UiKit.TextInputLayout">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxStrokeColor">@color/axycord_account_input_outline</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+    </style>
+    <style name="AxycordAccountInput.Password" parent="@style/AxycordAccountInput">
+        <item name="passwordToggleEnabled">true</item>
+        <item name="passwordToggleTint">?attr/colorInteractiveNormal</item>
+    </style>
+</resources>
