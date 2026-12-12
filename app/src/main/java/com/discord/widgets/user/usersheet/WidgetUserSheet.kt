@@ -65,6 +65,7 @@ import com.discord.utilities.textprocessing.MessageRenderContext
 import com.discord.utilities.time.TimeUtils
 import com.discord.utilities.user.UserUtils.getDisplayName
 import com.discord.utilities.uri.UriHandler
+import com.discord.widgets.applicationdirectory.ApplicationInstallCoordinator
 import com.discord.widgets.guildcommunicationdisabled.start.WidgetDisableGuildCommunication
 import com.discord.widgets.guildcommunicationdisabled.start.WidgetEnableGuildCommunication
 import com.discord.widgets.servers.WidgetServerSettingsEditMember
@@ -1007,9 +1008,14 @@ class WidgetUserSheet : AppBottomSheet() {
             guildId ?: return@setOnClickListener
             WidgetEditUserOrGuildMemberProfile.launch(view.context, guildId)
         }
-        // Reference also offers "Add to Server" for bots; `WidgetOAuthAuthorize` is not
-        // reconstructed, so the row stays hidden rather than leading nowhere.
-        binding.userSheetProfileAddToServerContainer.show(false)
+        val applicationId = state.installApplicationId
+        binding.userSheetProfileAddToServerContainer.show(applicationId != null)
+        binding.userSheetProfileAddToServerButton.setText(R.string.application_directory_add_app)
+        binding.userSheetProfileAddToServerButton.setOnClickListener {
+            applicationId?.let {
+                ApplicationInstallCoordinator.install(requireContext(), parentFragmentManager, it)
+            }
+        }
     }
 
     /**

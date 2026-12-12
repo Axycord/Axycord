@@ -10,6 +10,7 @@ import com.discord.api.applicationdirectory.ApplicationDirectoryApplication
 import com.discord.api.applicationdirectory.ApplicationDirectoryApplication.Companion.GUILD_INSTALL
 import com.discord.api.applicationdirectory.ApplicationDirectoryApplication.Companion.USER_INSTALL
 import com.discord.api.permission.Permission
+import com.discord.app.AppScreenRouter
 import com.discord.dialogs.SelectorDialog
 import com.discord.models.guild.Guild
 import com.discord.stores.StoreStream
@@ -21,6 +22,7 @@ import com.discord.utilities.rx.ui
 import com.discord.utilities.uri.UriHandler
 import com.discord.widgets.auth.WidgetOauth2Authorize
 import com.discord.widgets.notice.WidgetNoticeDialog
+import java.io.Serializable
 
 object ApplicationInstallCoordinator {
     data class InstallRequest(
@@ -29,7 +31,7 @@ object ApplicationInstallCoordinator {
         val permissions: String?,
         val integrationType: Int,
         val guildId: Long? = null,
-    ) {
+    ) : Serializable {
         fun authorizeParameters(): Map<String, String> = buildMap {
             put("client_id", applicationId.toString())
             scopes?.let { put("scope", it.joinToString(" ")) }
@@ -51,25 +53,30 @@ object ApplicationInstallCoordinator {
         application: ApplicationDirectoryApplication,
         oauthLauncher: ActivityResultLauncher<Intent>?,
     ) {
+        if (application.botDisabled == true || application.botQuarantined == true) {
+            showMessage(context, fragmentManager, R.string.application_directory_not_installable)
+            return
+        }
         application.customInstallUrl?.let { customUrl ->
-            if (ExternalUriPolicy.isAllowed(customUrl)) UriHandler.handle(context, customUrl)
+            if (ExternalUriPolicy.isAllowed(customUrl)) UriHandler.handle(context, customUrl, forceExternal = true)
             else showMessage(context, fragmentManager, R.string.application_directory_install_url_invalid)
             return
         }
+        if (application.integrationRequireCodeGrant == true || application.botRequireCodeGrant == true) {
+            UriHandler.handle(context, WidgetOauth2Authorize.authorizeUri(mapOf("client_id" to application.id.toString())).toString(),
+                forceExternal = true)
+            return
+        }
         val types = installTargets(application)
-        when (types.size) {
-            0 -> showMessage(context, fragmentManager, R.string.application_directory_not_installable)
-            1 -> selectTarget(context, fragmentManager, application, types.single(), oauthLauncher)
-            else -> SelectorDialog.show(
-                fragmentManager,
-                context.getString(R.string.application_directory_choose_install_type),
-                Array<CharSequence>(types.size) { index ->
-                    context.getString(
-                        if (types[index] == USER_INSTALL) R.string.application_directory_install_user
-                        else R.string.application_directory_install_guild,
-                    )
-                },
-            ) { index -> selectTarget(context, fragmentManager, application, types[index], oauthLauncher) }
+        if (types.isEmpty()) {
+            showMessage(context, fragmentManager, R.string.application_directory_not_installable)
+            return
+        }
+        val intent = WidgetApplicationInstall.options(application, types.map { installRequest(application, it) })
+        if (oauthLauncher == null) {
+            AppScreenRouter.launch(context, WidgetApplicationInstall::class.java, intent)
+        } else {
+            AppScreenRouter.launchForResult(context, oauthLauncher, WidgetApplicationInstall::class.java, intent)
         }
     }
 
@@ -78,11 +85,20 @@ object ApplicationInstallCoordinator {
      * reads how the application installs from its public profile, then runs [install].
      */
     fun install(context: Context, fragmentManager: FragmentManager, applicationId: Long) {
-        val api = RestAPI.applicationDirectoryApiOrNull ?: return
+        val api = RestAPI.applicationDirectoryApiOrNull
+        if (api == null) {
+            UriHandler.handle(context, WidgetOauth2Authorize.authorizeUri(mapOf("client_id" to applicationId.toString())).toString(),
+                forceExternal = true)
+            return
+        }
         api.publicApplication(applicationId).restSubscribeOn().ui().appSubscribe(
             errorClass = ApplicationInstallCoordinator::class.java,
             context = context,
-        ) { application -> install(context, fragmentManager, application, null) }
+        ) { application ->
+            if (!fragmentManager.isStateSaved && application.id == applicationId) {
+                install(context, fragmentManager, application, null)
+            }
+        }
     }
 
     internal fun installTargets(application: ApplicationDirectoryApplication): List<Int> =
@@ -98,23 +114,27 @@ object ApplicationInstallCoordinator {
         } == true
     }.sortedBy { it.name.lowercase() }
 
-    private fun selectTarget(
-        context: Context,
-        fragmentManager: FragmentManager,
+    internal fun installRequest(
         application: ApplicationDirectoryApplication,
         integrationType: Int,
-        oauthLauncher: ActivityResultLauncher<Intent>?,
-    ) {
+    ): InstallRequest {
         val params = application.installParams(integrationType)
-        if (integrationType == USER_INSTALL) {
-            authorize(
-                context, oauthLauncher,
-                InstallRequest(application.id, params?.scopes, params?.permissions, USER_INSTALL).authorizeUri(),
-            )
-            return
-        }
-        if (integrationType != GUILD_INSTALL) {
-            showMessage(context, fragmentManager, R.string.application_directory_not_installable)
+        return InstallRequest(
+            application.id,
+            params?.scopes?.takeIf { it.isNotEmpty() },
+            params?.permissions,
+            integrationType,
+        )
+    }
+
+    internal fun selectTarget(
+        context: Context,
+        fragmentManager: FragmentManager,
+        request: InstallRequest,
+        oauthLauncher: ActivityResultLauncher<Intent>,
+    ) {
+        if (request.integrationType == USER_INSTALL) {
+            WidgetOauth2Authorize.launch(context, oauthLauncher, request.authorizeUri())
             return
         }
         val guilds = eligibleGuilds(
@@ -131,22 +151,10 @@ object ApplicationInstallCoordinator {
             context.getString(R.string.application_directory_choose_guild),
             Array<CharSequence>(guilds.size) { guilds[it].name },
         ) { index ->
-            authorize(
-                context, oauthLauncher,
-                InstallRequest(
-                    application.id,
-                    params?.scopes,
-                    params?.permissions,
-                    GUILD_INSTALL,
-                    guilds[index].id,
-                ).authorizeUri(),
-            )
+            val guild = guilds.getOrNull(index) ?: return@show
+            WidgetOauth2Authorize.launch(context, oauthLauncher, request.copy(guildId = guild.id).authorizeUri())
         }
     }
-
-    private fun authorize(context: Context, launcher: ActivityResultLauncher<Intent>?, uri: Uri) =
-        if (launcher != null) WidgetOauth2Authorize.launch(context, launcher, uri)
-        else WidgetOauth2Authorize.launch(context, uri)
 
     private fun showMessage(context: Context, fragmentManager: FragmentManager, message: Int) {
         WidgetNoticeDialog.Builder(context)

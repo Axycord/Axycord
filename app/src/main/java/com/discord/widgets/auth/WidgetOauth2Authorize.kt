@@ -15,6 +15,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
 import com.discord.api.auth.OAuthScope
 import com.discord.api.auth.OAuthScopeTypeAdapter
+import com.discord.api.guild.GuildFeature
+import com.discord.api.applicationdirectory.ApplicationDirectoryApplication.Companion.GUILD_INSTALL
+import com.discord.api.applicationdirectory.ApplicationDirectoryApplication.Companion.USER_INSTALL
 import com.discord.app.AppFragment
 import com.discord.app.AppLog
 import com.discord.app.AppScreenRouter
@@ -27,6 +30,7 @@ import com.discord.stores.StoreStream
 import com.discord.utilities.icon.IconUtils
 import com.discord.utilities.images.MGImages
 import com.discord.utilities.intent.DeepLinkParser
+import com.discord.utilities.intent.DeepLinkRoute
 import com.discord.utilities.intent.LinkParseResult
 import com.discord.utilities.rest.RestAPI
 import com.discord.utilities.rx.appSubscribe
@@ -38,11 +42,14 @@ import com.discord.utilities.view.ToastManager
 import com.discord.utilities.view.validators.ValidationManager
 import com.discord.utilities.views.SimpleRecyclerAdapter
 import com.discord.views.OAuthPermissionViews
+import com.discord.widgets.applicationdirectory.ApplicationInstallCoordinator
+import com.discord.widgets.servers.roles.RolesSettingsPermissions
 import com.google.android.material.button.MaterialButton
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 import rx.Observable
+import rx.subjects.BehaviorSubject
 
 /**
  * "«App» wants to access your Discord account" — the OAuth2 authorization screen.
@@ -56,9 +63,8 @@ import rx.Observable
  * - **An unknown scope aborts the whole flow.** [OAuthPermissionViews.InvalidScopeException] is not
  *   swallowed: a client that cannot describe a permission must not let the user grant it. The
  *   screen toasts the offending scope and finishes with a cancelled result.
- * - **Bot and webhook grants are refused in-app** ([OAuth2Authorize.isUnsupported]). Adding a bot to
- *   a server needs a permission picker this client does not have, so the screen offers the browser
- *   instead of a half-working grant.
+ * - App installs use in-app consent only when the selected target and permissions can be shown.
+ *   Requests requiring Discord's full web consent keep an explicit browser handoff instead.
  *
  * Reference: `com.discord.widgets.auth.WidgetOauth2Authorize`.
  */
@@ -97,7 +103,9 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         // Backing out of an authorization must leave nothing behind: the app that sent the user
         // here is a separate task, and returning to a half-finished consent screen is confusing.
         setOnBackPressed({
-            oauth2ViewModel.completion?.let(::finish) ?: cancelFromUser()
+            if (!oauth2ViewModel.submitting) {
+                oauth2ViewModel.completion?.let(::finish) ?: cancelFromUser()
+            }
             true
         })
 
@@ -113,10 +121,17 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             configureCompletionUI(it)
             return
         }
-        if (oauth2ViewModel.oauthAuthorize.isUnsupported) {
-            configureNotSupportedUI(requestUri())
+        oauth2ViewModel.authorizationResults.ui(this).appSubscribe(javaClass, onNext = ::handleAuthorizationResult)
+        if (oauth2ViewModel.completion != null) return
+        if (!canUseNativeConsent(oauth2ViewModel.oauthAuthorize)) {
+            configureBrowserConsent()
             return
         }
+        if (oauth2ViewModel.submitting) {
+            showOnly(R.id.oauth_authorize_loading)
+            return
+        }
+        view?.findViewById<MaterialButton>(R.id.oauth_authorize_loading_cancel)?.isEnabled = true
         val cached = oauth2ViewModel.oauthGetResponse
         if (cached != null) {
             configureUI(cached)
@@ -148,6 +163,13 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
     protected open fun configureUI(data: RestAPIParams.OAuth2Authorize.ResponseGet) {
         val view = view ?: return
+        val request = oauth2ViewModel.oauthAuthorize
+        if (data.application.id != request.clientId ||
+            data.user.id != StoreStream.getUsers().getMe().id
+        ) {
+            complete(CompletionResult.ERROR)
+            return
+        }
         showOnly(R.id.oauth_authorize_content)
 
         MGImages.setImage(
@@ -163,7 +185,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         )
 
         val permissions = try {
-            oauth2ViewModel.oauthAuthorize.scopeNames.map { scopeName ->
+            request.displayScopeNames.map { scopeName ->
                 val scope = OAuthScopeTypeAdapter.scopeOf(scopeName)
                 // Resolving the string now is what makes an unknown scope fail *before* the
                 // Authorize button is wired up.
@@ -171,56 +193,91 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 PermissionModel(scope = scope)
             }
         } catch (unknownScope: OAuthPermissionViews.InvalidScopeException) {
-            onUnknownScope(unknownScope)
+            if (request.isInstall) configureBrowserConsent() else onUnknownScope(unknownScope)
             return
         }
 
-        val filler = if (shouldAppendFakeScope(permissions.size)) {
+        val guild = request.guildId?.let { StoreStream.getGuilds().getGuild(it) }
+        val guildPermissions = if (request.isGuildInstall) {
+            val amounts = RolesSettingsPermissions.guildPermissionSpec(GuildFeature.entries.toSet())
+                .flatMap { it.permissions }
+                .associate { it.flag to it.title }
+            val flags = guildPermissionFlags(request.permissions, amounts.keys)
+            if (guild == null || flags == null) {
+                configureBrowserConsent()
+                return
+            }
+            val lines = flags.map { PermissionModel(label = requireContext().getString(amounts.getValue(it))) }
+            if (lines.isEmpty() && request.scopeNames.contains(OAuthScope.Bot.scopeName)) {
+                listOf(PermissionModel(label = requireContext().getString(R.string.application_install_no_bot_permissions)))
+            } else lines
+        } else emptyList()
+
+        val target = view.findViewById<TextView>(R.id.oauth_authorize_install_target)
+        target.visibility = if (request.isInstall) View.VISIBLE else View.GONE
+        target.text = if (guild != null && request.isGuildInstall) {
+            getString(R.string.application_install_server_target, guild.name)
+        } else getString(R.string.application_install_user_target)
+
+        val filler = if (!request.isInstall && shouldAppendFakeScope(permissions.size)) {
             listOf(PermissionModel(fakeText = randomFakeScopeText()))
         } else {
             emptyList()
         }
-        adapter.setData(permissions + filler)
+        adapter.setData(permissions + guildPermissions + filler)
 
         view.findViewById<MaterialButton>(R.id.oauth_authorize_grant)
             .setOnClickListener { authorizeApplication() }
     }
 
     private fun authorizeApplication() {
-        oauth2ViewModel.oauthAuthorize
-            .post()
-            .restSubscribeOn()
-            .ui(this)
-            .appSubscribe(
-                errorClass = javaClass,
-                errorHandler = { error ->
-                    validationManager.setErrors(error.messages)
-                    complete(CompletionResult.ERROR)
-                },
-            ) { response ->
-                when (val completion = classifyCompletion(oauth2ViewModel.oauthAuthorize, response.location)) {
-                    CompletionRoute.Internal -> complete(CompletionResult.SUCCESS)
-                    is CompletionRoute.External -> {
-                        pluginRedirects.remove(oauth2ViewModel.oauthAuthorize.clientId)?.let { redirect ->
-                            runCatching { redirect(completion.location) }
-                            complete(CompletionResult.SUCCESS)
-                            return@appSubscribe
-                        }
-                        var handled = true
-                        UriHandler.handle(
-                            requireContext(),
-                            completion.location,
-                            preventCustomTab = true,
-                            onFailure = { handled = false },
-                        )
-                        if (handled) finish(CompletionResult.EXTERNAL) else complete(CompletionResult.ERROR)
-                    }
-                    CompletionRoute.Invalid -> {
-                        AppLog.w("Refusing an invalid OAuth completion location.")
-                        complete(CompletionResult.ERROR)
-                    }
+        val model = oauth2ViewModel
+        if (model.submitting) return
+        val request = model.oauthAuthorize
+        val preview = model.oauthGetResponse ?: return
+        if (preview.user.id != StoreStream.getUsers().getMe().id ||
+            preview.application.id != request.clientId
+        ) {
+            complete(CompletionResult.ERROR)
+            return
+        }
+        if (!canUseNativeConsent(request)) {
+            configureBrowserConsent()
+            return
+        }
+        view?.findViewById<MaterialButton>(R.id.oauth_authorize_loading_cancel)?.isEnabled = false
+        showOnly(R.id.oauth_authorize_loading)
+        model.submit(request)
+    }
+
+    private fun handleAuthorizationResult(result: CompletionRoute) {
+        val model = oauth2ViewModel
+        if (model.completion != null || activity?.isFinishing == true) return
+        if (model.oauthGetResponse?.user?.id != StoreStream.getUsers().getMe().id) {
+            complete(CompletionResult.ERROR)
+            return
+        }
+        when (result) {
+            CompletionRoute.Internal -> complete(CompletionResult.SUCCESS)
+            is CompletionRoute.External -> {
+                // Prevent a second observer (or a resumed screen) launching the callback again.
+                model.completion = CompletionResult.EXTERNAL
+                pluginRedirects.remove(model.oauthAuthorize.clientId)?.let { redirect ->
+                    val delivered = runCatching { redirect(result.location) }.isSuccess
+                    complete(if (delivered) CompletionResult.SUCCESS else CompletionResult.ERROR)
+                    return
                 }
+                var handled = true
+                UriHandler.handle(
+                    requireContext(),
+                    result.location,
+                    preventCustomTab = true,
+                    onFailure = { handled = false },
+                )
+                if (handled) finish(CompletionResult.EXTERNAL) else complete(CompletionResult.ERROR)
             }
+            CompletionRoute.Invalid -> complete(CompletionResult.ERROR)
+        }
     }
 
     private fun complete(result: CompletionResult) {
@@ -240,7 +297,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         )
         view.findViewById<TextView>(R.id.oauth_authorize_completion_message).setText(
             if (result == CompletionResult.SUCCESS) R.string.application_directory_install_success
-            else R.string.application_directory_install_error,
+            else R.string.application_install_unconfirmed,
         )
         view.findViewById<MaterialButton>(R.id.oauth_authorize_completion_done)
             .setOnClickListener { finish(result) }
@@ -264,12 +321,34 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         requireView().findViewById<TextView>(R.id.oauth_authorize_security_notice).setI18nText(noticeRes)
     }
 
-    private fun configureNotSupportedUI(uri: Uri) {
+    private fun canUseNativeConsent(request: OAuth2Authorize): Boolean {
+        if (request.isUnsupported) return false
+        if (!request.isInstall) return true
+        if (request.isGuildInstall) {
+            val guild = request.guildId?.let { StoreStream.getGuilds().getGuild(it) } ?: return false
+            val eligible = ApplicationInstallCoordinator.eligibleGuilds(
+                listOf(guild),
+                StoreStream.getPermissions().getGuildPermissions(),
+                StoreStream.getUsers().getMe().id,
+            )
+            if (eligible.isEmpty() || request.scopeNames.isEmpty()) return false
+        }
+        return RestAPI.applicationDirectoryApiOrNull != null
+    }
+
+    private fun configureBrowserConsent() {
         showOnly(R.id.oauth_authorize_not_supported)
         requireView().findViewById<MaterialButton>(R.id.oauth_authorize_unsupported_browser)
             .setOnClickListener {
-                UriHandler.handle(requireContext(), uri.toString())
-                finishCancelled()
+                val requested = requestUri()
+                val browserUrl = authorizeUri(
+                    requested.queryParameterNames.filterNot { it == QUERY_INTERNAL_REFERRER }
+                        .mapNotNull { key -> requested.getQueryParameter(key)?.let { key to it } }.toMap(),
+                )
+                var opened = true
+                UriHandler.handle(requireContext(), browserUrl.toString(), forceExternal = true, onFailure = { opened = false })
+                if (opened) finishCancelled()
+                else toastManager.show(requireContext(), getString(R.string.application_install_browser_unavailable), android.widget.Toast.LENGTH_LONG)
             }
     }
 
@@ -331,6 +410,35 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         lateinit var oauthAuthorize: OAuth2Authorize
         var oauthGetResponse: RestAPIParams.OAuth2Authorize.ResponseGet? = null
         var completion: CompletionResult? = null
+        var submitting: Boolean = false
+            private set
+        private val result = BehaviorSubject.create<CompletionRoute>()
+        internal val authorizationResults: Observable<CompletionRoute> get() = result
+
+        internal fun submit(request: OAuth2Authorize) {
+            if (submitting || completion != null) return
+            submitting = true
+            fun publish(route: CompletionRoute) {
+                if (!submitting) return
+                submitting = false
+                result.onNext(route)
+            }
+            // System consent or a CAPTCHA can pause the fragment. Keep the single request in
+            // this retained model; pausing must neither cancel it nor enable a second submission.
+            request.post()
+                .restSubscribeOn(retry = false)
+                .ui(this)
+                .appSubscribe(
+                    errorClass = javaClass,
+                    onCompleted = { publish(CompletionRoute.Invalid) },
+                    errorHandler = {
+                        it.showErrorToasts = false
+                        publish(CompletionRoute.Invalid)
+                    },
+                ) { response ->
+                    publish(classifyCompletion(request, response.location))
+                }
+        }
     }
 
     /**
@@ -355,6 +463,14 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         val internalReferrer: String? = null,
     ) {
         val scopeNames: List<String> get() = scope.orEmpty().split(" ").filter { it.isNotEmpty() }
+        val isGuildInstall: Boolean
+            get() = integrationType == GUILD_INSTALL || OAuthScope.Bot.scopeName in scopeNames
+        val isInstall: Boolean
+            get() = isGuildInstall || integrationType == USER_INSTALL
+        val displayScopeNames: List<String>
+            get() = if (scopeNames.isEmpty() && integrationType == USER_INSTALL) {
+                listOf(OAuthScope.ApplicationsCommands.scopeName)
+            } else scopeNames
 
         /**
          * Incoming webhooks still need a channel picker. Bot grants are supported when the
@@ -364,7 +480,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             get() = scopeNames.any {
                 it.equals(OAuthScope.WebhookIncoming.scopeName, ignoreCase = true) ||
                     it.equals(OAuthScope.Bot.scopeName, ignoreCase = true) && guildId == null
-            }
+            } || integrationType == USER_INSTALL && (guildId != null || isGuildInstall)
 
         fun get(): Observable<RestAPIParams.OAuth2Authorize.ResponseGet> =
             RestAPI.applicationDirectoryApiOrNull?.previewAuthorization(
@@ -400,7 +516,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             "guildId=$guildId, disableGuildSelect=$disableGuildSelect, internalReferrer=$internalReferrer)"
     }
 
-    private class PermissionModel(val scope: OAuthScope? = null, val fakeText: Int? = null)
+    private class PermissionModel(val scope: OAuthScope? = null, val fakeText: Int? = null, val label: String? = null)
 
     private class OAuthPermissionViewHolder(
         itemView: View,
@@ -414,6 +530,10 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 data.scope != null -> {
                     icon.setImageResource(R.drawable.ic_check_circle_green_24dp)
                     OAuthPermissionViews.setScopePermissionText(name, data.scope)
+                }
+                data.label != null -> {
+                    icon.setImageResource(R.drawable.ic_check_circle_green_24dp)
+                    name.text = data.label
                 }
                 data.fakeText != null -> {
                     icon.setImageResource(R.drawable.ic_close_circle_grey_24dp)
@@ -477,26 +597,35 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         /** Notice key the OAuth request queues under, so two requests never stack. */
         fun noticeName(clientId: Long): String = "OAUTH_REQUEST:$clientId"
 
-        internal fun classifyCompletion(request: OAuth2Authorize, location: String): CompletionRoute {
-            val response = runCatching { URI(location) }.getOrNull()
+        internal fun guildPermissionFlags(raw: String?, knownFlags: Set<Long>): List<Long>? {
+            val mask = if (raw == null) 0uL else raw.toULongOrNull() ?: return null
+            val covered = knownFlags.fold(0uL) { result, flag -> result or flag.toULong() }
+            if (mask and covered.inv() != 0uL) return null
+            return knownFlags.filter { mask and it.toULong() != 0uL }
+        }
+
+        internal fun classifyCompletion(request: OAuth2Authorize, location: String?): CompletionRoute {
+            val response = location?.let { runCatching { URI(it) }.getOrNull() }
                 ?: return CompletionRoute.Invalid
             if (response.scheme == null || response.isOpaque && response.schemeSpecificPart.isNullOrBlank()) {
                 return CompletionRoute.Invalid
             }
 
+            val callbackLocation = response.toString()
             val redirect = request.redirectUrl?.let { runCatching { URI(it) }.getOrNull() }
             if (redirect != null) {
-                if (!sameCallback(redirect, response) || !UriHandler.isSafeScheme(location)) {
+                if (!sameCallback(redirect, response) || !UriHandler.isSafeScheme(callbackLocation)) {
                     return CompletionRoute.Invalid
                 }
-                return if (DeepLinkParser.parse(location) is LinkParseResult.Internal) {
+                return if (DeepLinkParser.parse(callbackLocation) is LinkParseResult.Internal) {
                     CompletionRoute.Internal
                 } else {
-                    CompletionRoute.External(location)
+                    CompletionRoute.External(callbackLocation)
                 }
             }
 
-            return if (DeepLinkParser.parse(location) is LinkParseResult.Internal) {
+            val route = (DeepLinkParser.parse(response.toString()) as? LinkParseResult.Internal)?.route
+            return if (route is DeepLinkRoute.OAuthCallback && route.parameters["error"] == null) {
                 CompletionRoute.Internal
             } else {
                 CompletionRoute.Invalid

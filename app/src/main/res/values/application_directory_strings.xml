@@ -17,6 +17,16 @@
     <string name="application_directory_choose_install_type">Where do you want to add this app?</string>
     <string name="application_directory_install_user">Add to My Apps</string>
     <string name="application_directory_install_guild">Add to Server</string>
+    <string name="application_directory_install_user_description">Use the app wherever user apps are supported.</string>
+    <string name="application_directory_install_guild_description">Make the app available in a server you manage.</string>
+    <string name="application_install_browser_title">Continue on Discord</string>
+    <string name="application_install_browser_description">Review this app and its permissions on Discord before authorizing it.</string>
+    <string name="application_install_browser_button">Continue in browser</string>
+    <string name="application_install_browser_unavailable">No browser could open the Discord authorization page.</string>
+    <string name="application_install_unconfirmed">Discord did not confirm the request. Check your apps or the selected server before trying again.</string>
+    <string name="application_install_no_bot_permissions">No extra server permissions requested</string>
+    <string name="application_install_server_target">Add to server: %1$s</string>
+    <string name="application_install_user_target">Add to My Apps</string>
     <string name="application_directory_choose_guild">Choose a server</string>
     <string name="application_directory_no_eligible_guilds">You need Manage Server permission to add this app.</string>
     <string name="application_directory_verified">Verified app</string>

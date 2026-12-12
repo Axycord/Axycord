@@ -71,6 +71,27 @@ class ApplicationDirectoryFlowTest {
     }
 
     @Test
+    fun installedContextsCanOmitTheirInstallParams() {
+        val application = ApplicationDirectoryApplication(
+            id = 42,
+            name = "App",
+            integrationTypesConfig = mapOf(0 to null, 1 to null, 50 to null),
+        )
+        assertEquals(listOf(1, 0), ApplicationInstallCoordinator.installTargets(application))
+        assertNull(ApplicationInstallCoordinator.installRequest(application, 1).scopes)
+        assertNull(ApplicationInstallCoordinator.installRequest(application, 0).permissions)
+    }
+
+    @Test
+    fun guildPermissionDisplayCannotHideUnknownOrInvalidBits() {
+        val known = linkedSetOf(Permission.ADMINISTRATOR, Permission.MANAGE_GUILD)
+        assertEquals(listOf(Permission.ADMINISTRATOR), WidgetOauth2Authorize.guildPermissionFlags("8", known))
+        assertTrue(WidgetOauth2Authorize.guildPermissionFlags("0", known).orEmpty().isEmpty())
+        assertNull(WidgetOauth2Authorize.guildPermissionFlags((Permission.KICK_MEMBERS or Permission.ADMINISTRATOR).toString(), known))
+        assertNull(WidgetOauth2Authorize.guildPermissionFlags("-1", known))
+    }
+
+    @Test
     fun legacyInstallParamsRemainGuildOnly() {
         val legacy = ApplicationDirectoryApplication(
             id = 42,
@@ -97,7 +118,11 @@ class ApplicationDirectoryFlowTest {
         assertFalse(params.containsKey("permissions"))
         assertFalse(params.containsKey("guild_id"))
         assertFalse(params.containsKey("disable_guild_select"))
-        assertFalse(WidgetOauth2Authorize.parse(params).isUnsupported)
+        val request = WidgetOauth2Authorize.parse(params)
+        assertFalse(request.isUnsupported)
+        assertEquals(listOf("applications.commands"), request.displayScopeNames)
+        assertTrue(WidgetOauth2Authorize.parse(params + ("guild_id" to "99")).isUnsupported)
+        assertTrue(WidgetOauth2Authorize.parse(params + ("scope" to "bot")).isUnsupported)
     }
 
     @Test
@@ -215,6 +240,9 @@ class ApplicationDirectoryFlowTest {
         )
 
         assertEquals(WidgetOauth2Authorize.CompletionRoute.Invalid, WidgetOauth2Authorize.classifyCompletion(install, "://bad"))
+        assertEquals(WidgetOauth2Authorize.CompletionRoute.Invalid, WidgetOauth2Authorize.classifyCompletion(install, null))
+        assertEquals(WidgetOauth2Authorize.CompletionRoute.Invalid, WidgetOauth2Authorize.classifyCompletion(install, "https://discord.com/oauth2/authorized?error=access_denied"))
+        assertEquals(WidgetOauth2Authorize.CompletionRoute.Invalid, WidgetOauth2Authorize.classifyCompletion(install, "https://discord.com/channels/@me"))
         assertEquals(
             WidgetOauth2Authorize.CompletionRoute.Invalid,
             WidgetOauth2Authorize.classifyCompletion(callback, "javascript:alert(1)"),
