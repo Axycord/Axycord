@@ -24,16 +24,16 @@ extensions. Built with Kotlin and Android Views, it is maintained by **Maarij**.
 
 ## Download
 
-**Current release:** [Axycord 4.9](https://github.com/Axycord/Axycord/releases/tag/v4.9)
+**Current release:** [Axycord 5.0](https://github.com/Axycord/Axycord/releases/tag/v5.0)
 — released 10 December 2026. Requires **Android 6.0 or newer**.
 
 | Build | Recommended for |
 | --- | --- |
-| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v4.9/app-universal-release.apk) | Any supported device; choose this if you are unsure |
-| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v4.9/app-arm64-v8a-release.apk) | Most current Android phones |
-| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v4.9/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
-| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v4.9/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
-| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v4.9/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
+| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v5.0/app-universal-release.apk) | Any supported device; choose this if you are unsure |
+| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v5.0/app-arm64-v8a-release.apk) | Most current Android phones |
+| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v5.0/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
+| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v5.0/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
+| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v5.0/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
 
 Download an APK, open it on your device, and follow Android's installation
 prompt. To update, install over your existing Axycord installation and restart
@@ -44,16 +44,16 @@ Axycord checks GitHub for stable updates and provides manual checks through its
 **Updates** screen. You control downloads and installation; the updater checks
 APK integrity, package, version, and signing identity before installation.
 
-[Release notes](https://github.com/Axycord/Axycord/releases/tag/v4.9) ·
-[Checksums](https://github.com/Axycord/Axycord/releases/download/v4.9/SHA256SUMS.txt) ·
+[Release notes](https://github.com/Axycord/Axycord/releases/tag/v5.0) ·
+[Checksums](https://github.com/Axycord/Axycord/releases/download/v5.0/SHA256SUMS.txt) ·
 [Release history](https://github.com/Axycord/Axycord/releases)
 
-## What's new in 4.9
+## What's new in 5.0
 
-- Fixed Set Status spacing and restored saved custom statuses, including emoji-only statuses.
-- Aligned the Two-factor authentication indicator and gave card dividers equal spacing on both sides.
-- Updated account edit and verification screens and Sensitive Content Filters to match the modern settings style.
-- Updated Profile Privacy and per-server DM and message-request controls to use Discord typography and readable theme colors.
+- Server Guide is a separate sidebar entry on eligible Community servers, with server-configured welcomes, starter tasks, and resources.
+- Account forms use a single themed outline, and the custom status editor shows real durations and preserves an existing expiry unless you change it.
+- Double Tap to React shows the selected emoji and confirms changes with a toast.
+- Add App shows account and server installation options supported by the app, with Discord authorization and a browser handoff when required.
 
 ## Features
 
@@ -84,7 +84,7 @@ for available plugins and their installation instructions. To create your own,
 start with the [Plugin Template](https://github.com/Axycord/Axycord-Plugin-Template)
 and [Plugin API documentation](docs/plugin-api.md).
 
-Axycord 4.9 uses **Plugin API level 3**. The API namespace is
+Axycord 5.0 uses **Plugin API level 3**. The API namespace is
 `mmaarij.axycord.plugins.api`; the Gradle plugin ID is `mmaarij.axycord.plugin`.
 Plugins built against the previous Microcord SDK must be rebuilt for Axycord.
 
@@ -144,7 +144,7 @@ libraries, plus the `AXYCORD_KEYSTORE_BASE64` repository secret.
 <details>
 <summary>Release publishing requirements</summary>
 
-Publish a stable GitHub release with a version tag such as `v4.9`. Attach
+Publish a stable GitHub release with a version tag such as `v5.0`. Attach
 `app-universal-release.apk` and `update-manifest.json` from the same build,
 followed by architecture-specific APKs and checksums. The updater also accepts
 `app-release.apk` as the universal filename.
