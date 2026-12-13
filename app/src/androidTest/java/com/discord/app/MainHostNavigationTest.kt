@@ -96,17 +96,27 @@ class MainHostNavigationTest {
             ),
         )
 
-        val share = instrumentation.startActivitySync(
-            Intent(Intent.ACTION_SEND)
-                .setClass(context, AppActionActivity::class.java)
-                .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, "shared")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        ) as AppActionActivity
-        instrumentation.waitForIdleSync()
-        instrumentation.runOnMainSync { share.supportFragmentManager.executePendingTransactions() }
-        assertTrue(share.supportFragmentManager.findFragmentById(android.R.id.content) is WidgetIncomingShare)
-        instrumentation.runOnMainSync(share::finish)
+        val monitor = instrumentation.addMonitor(AppActivity::class.java.name, null, false)
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_SEND)
+                    .setClass(context, AppActionActivity::class.java)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, "shared")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            val share = monitor.waitForActivityWithTimeout(5_000) as AppActivity
+            instrumentation.waitForIdleSync()
+            instrumentation.runOnMainSync {
+                share.supportFragmentManager.executePendingTransactions()
+                val screen = share.supportFragmentManager.findFragmentById(R.id.app_root)
+                assertTrue(screen is WidgetIncomingShare)
+                assertEquals("shared", screen?.arguments?.getString("text"))
+                share.finish()
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
     }
 
     @Test
