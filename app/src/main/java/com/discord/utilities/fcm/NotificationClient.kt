@@ -81,10 +81,10 @@ object NotificationClient {
     @Volatile
     private var isBackgrounded: Boolean = true
 
-    private var settings: Persister<SettingsV2>? = null
-
-    private fun settingsPersister(): Persister<SettingsV2> =
-        settings ?: Persister(SETTINGS_CACHE_KEY, SettingsV2(), preload = false).also { settings = it }
+    private val settings: Persister<SettingsV2> by lazy {
+        Persister(SETTINGS_CACHE_KEY, SettingsV2(), preload = false)
+    }
+    private var pushSettingsSnapshot: SettingsV2? = null
 
     /**
      * Re-reads the snapshot the main process last saved. The push process never receives
@@ -93,7 +93,7 @@ object NotificationClient {
      */
     @Synchronized
     fun reloadPersistedSettings() {
-        settings = null
+        pushSettingsSnapshot = settings.readPersistedSnapshot()
     }
 
     private var token: String? = null
@@ -131,12 +131,13 @@ object NotificationClient {
     fun isOsLevelNotificationEnabled(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
     @Synchronized
-    fun getSettings(): SettingsV2 = settingsPersister().get()
+    fun getSettings(): SettingsV2 = pushSettingsSnapshot ?: settings.get()
 
     @Synchronized
     fun updateSettings(settings: SettingsV2, isBackgrounded: Boolean) {
-        val previousToken = settingsPersister().get().token
-        settingsPersister().set(
+        pushSettingsSnapshot = null
+        val previousToken = this.settings.get().token
+        this.settings.set(
             settings,
             persist = shouldPersistNotificationSettings(isBackgrounded, previousToken, settings.token),
         )

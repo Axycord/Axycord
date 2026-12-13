@@ -42,6 +42,25 @@ class PersisterTest {
     }
 
     @Test
+    fun secondarySnapshotReadsWithoutRecoveringTheWritersBackup() {
+        Persister.init(directory, Observable.never())
+        val writer = Persister("setting", "signed out")
+        writer.set("first", persist = true)
+
+        val reader = Persister("setting", "signed out", preload = false)
+        assertEquals("first", reader.readPersistedSnapshot())
+        writer.set("second", persist = true)
+        assertEquals("second", reader.readPersistedSnapshot())
+
+        val file = directory.resolve("setting")
+        val backup = directory.resolve("setting.bak")
+        Files.move(file.toPath(), backup.toPath())
+        assertEquals("signed out", reader.readPersistedSnapshot())
+        assertFalse(file.exists())
+        assertEquals("second", writer.get())
+    }
+
+    @Test
     fun rejectsKeysOutsidePrivateFilesDirectory() {
         Persister.init(directory, Observable.never())
         assertThrows(IllegalArgumentException::class.java) { Persister("../secret", false) }

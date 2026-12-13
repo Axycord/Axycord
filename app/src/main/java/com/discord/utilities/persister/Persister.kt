@@ -47,6 +47,19 @@ class Persister<T : Any>(
         if (preload) preloader.preload(this)
     }
 
+    /** A secondary process must never recover or delete files owned by the writer. */
+    internal fun readPersistedSnapshot(): T {
+        val file = File(filesDir, key)
+        return runCatching {
+            Input(file.inputStream()).use { input ->
+                if (input.readInt() != CACHE_MAGIC) return@use defaultValue
+                val decoded = requireNotNull(kryo.get()).readClassAndObject(input)
+                @Suppress("UNCHECKED_CAST")
+                (decoded as T?) ?: defaultValue
+            }
+        }.getOrDefault(defaultValue)
+    }
+
     fun get(): T {
         val waitStarted = StartupMetrics.cacheWaitStarted()
         return synchronized(this) {
