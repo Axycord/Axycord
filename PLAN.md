@@ -8,14 +8,13 @@ contains the detailed development rules.
 
 ## Current baseline
 
-[Axycord v5.1](https://github.com/Axycord/Axycord/releases/tag/v5.1), published
-12 December 2026, is based on `f62ea6a3eb12e49652579b44097c9212796e0dfa`.
-It keeps the original channel-list divider and removes the two extra dividers
-around Server Guide and Channels & Roles. Supported Discord server installs use
-Axycord's Authorize screen with server selection and permission review. Apps
-requiring external authorization still open the browser; that is supported behavior.
-**Astro was not live-tested.** Published releases and focused checks do not
-establish complete backend, device or feature parity.
+[Axycord v5.2](https://github.com/Axycord/Axycord/releases/tag/v5.2) adds
+Discover Apps, Android share improvements, chat and attachment fixes, and
+backend-aware account and notification fixes. In native Add to Server, each
+requested permission can be removed from a new install before authorization.
+Existing bot roles and slash-command settings are not changed. Apps requiring
+external authorization still open the browser. Fixture checks do not establish
+complete backend, device or feature parity.
 
 ## Open priorities and blockers
 
