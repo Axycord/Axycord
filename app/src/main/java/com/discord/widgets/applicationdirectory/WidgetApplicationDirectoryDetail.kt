@@ -29,6 +29,7 @@ class WidgetApplicationDirectoryDetail : AppFragment(R.layout.widget_application
             WidgetOauth2Authorize.CompletionResult.SUCCESS,
             WidgetOauth2Authorize.CompletionResult.EXTERNAL -> showInstallResult(R.string.application_directory_install_success)
             WidgetOauth2Authorize.CompletionResult.ERROR -> showInstallResult(R.string.application_directory_install_error)
+            WidgetOauth2Authorize.CompletionResult.PERMISSION_CHECK_BLOCKED,
             WidgetOauth2Authorize.CompletionResult.CANCELLED -> Unit
         }
     }

@@ -36,6 +36,7 @@ class WidgetAppLauncher : AppBottomSheet() {
                 .setPositiveButton(android.R.string.ok)
                 .setCancelable(true)
                 .show(parentFragmentManager)
+            WidgetOauth2Authorize.CompletionResult.PERMISSION_CHECK_BLOCKED,
             WidgetOauth2Authorize.CompletionResult.CANCELLED -> Unit
         }
     }

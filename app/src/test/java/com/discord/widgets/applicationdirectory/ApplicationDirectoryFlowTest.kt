@@ -4,6 +4,9 @@ import com.discord.api.applicationdirectory.ApplicationDirectoryApplication
 import com.discord.api.applicationdirectory.ApplicationIntegrationTypeConfig
 import com.discord.api.applicationdirectory.ApplicationInstallParams
 import com.discord.api.permission.Permission
+import com.discord.models.domain.ModelGuildIntegration
+import com.google.gson.FieldNamingPolicy
+import com.google.gson.GsonBuilder
 import com.discord.models.guild.Guild
 import com.discord.utilities.intent.DeepLinkParser
 import com.discord.utilities.intent.DeepLinkRoute
@@ -104,6 +107,73 @@ class ApplicationDirectoryFlowTest {
         assertTrue(WidgetOauth2Authorize.guildPermissionFlags("0", known).orEmpty().isEmpty())
         assertNull(WidgetOauth2Authorize.guildPermissionFlags((Permission.KICK_MEMBERS or Permission.ADMINISTRATOR).toString(), known))
         assertNull(WidgetOauth2Authorize.guildPermissionFlags("-1", known))
+    }
+
+    @Test
+    fun uncheckedAdministratorIsRemovedFromTheOutboundAuthorizationBody() {
+        val original = WidgetOauth2Authorize.parse(mapOf(
+            "client_id" to "42",
+            "integration_type" to "0",
+            "scope" to "bot applications.commands identify",
+            "permissions" to (Permission.ADMINISTRATOR or Permission.MANAGE_GUILD).toString(),
+            "state" to "expected",
+            "response_type" to "code",
+            "redirect_uri" to "https://example.com/callback",
+            "code_challenge" to "challenge",
+            "code_challenge_method" to "S256",
+        ))
+        val selected = requireNotNull(original.forSelectedGuild(99L, listOf(99L), Permission.ADMINISTRATOR))
+        val gson = GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).create()
+        val json = gson.toJsonTree(selected.authorizationBody()).asJsonObject
+        assertEquals(Permission.MANAGE_GUILD.toString(), json.get("permissions").asString)
+        assertEquals(99L, json.get("guild_id").asLong)
+        assertEquals(0, json.get("integration_type").asInt)
+        assertTrue(json.get("authorize").asBoolean)
+        assertEquals(original.copy(guildId = 99L, permissions = Permission.MANAGE_GUILD.toString()), selected)
+        assertEquals(
+            "0",
+            original.forSelectedGuild(99L, listOf(99L), Permission.ADMINISTRATOR or Permission.MANAGE_GUILD)
+                ?.authorizationBody()?.permissions,
+        )
+        assertEquals(original.permissions, original.forSelectedGuild(99L, listOf(99L))?.authorizationBody()?.permissions)
+        assertNull(original.forSelectedGuild(99L, listOf(99L), Permission.BAN_MEMBERS))
+        assertNull(original.forSelectedGuild(99L, listOf(12L), Permission.ADMINISTRATOR))
+    }
+
+    @Test
+    fun sendMessagesCanBeClearedAndUnknownHighBitsAreNeverSilentlyGranted() {
+        val high = 1L shl 63
+        val known = setOf(Permission.SEND_MESSAGES, Permission.MANAGE_GUILD, Permission.USE_EXTERNAL_APPS)
+        val raw = (Permission.SEND_MESSAGES or Permission.MANAGE_GUILD or Permission.USE_EXTERNAL_APPS or high)
+            .toULong().toString()
+        val request = WidgetOauth2Authorize.parse(mapOf("client_id" to "42", "scope" to "bot", "permissions" to raw))
+        assertEquals(known + high, WidgetOauth2Authorize.requestedPermissionBits(raw)?.toSet())
+        val excluded = requireNotNull(WidgetOauth2Authorize.excludedBotPermissionBits(raw, known, Permission.SEND_MESSAGES))
+        assertEquals(Permission.SEND_MESSAGES or high, excluded)
+        val submission = requireNotNull(request.forSelectedGuild(99L, listOf(99L), excluded))
+        assertEquals((Permission.MANAGE_GUILD or Permission.USE_EXTERNAL_APPS).toString(), submission.authorizationBody().permissions)
+        val withHighKnown = requireNotNull(WidgetOauth2Authorize.excludedBotPermissionBits(raw, known + high, high))
+        assertEquals(high, withHighKnown)
+        val withoutHigh = requireNotNull(request.forSelectedGuild(99L, listOf(99L), withHighKnown))
+        assertEquals((Permission.SEND_MESSAGES or Permission.MANAGE_GUILD or Permission.USE_EXTERNAL_APPS).toString(),
+            withoutHigh.authorizationBody().permissions)
+    }
+
+    @Test
+    fun onlyNewVerifiedIntegrationsCanSubmitChangedPermissionChoices() {
+        val gson = GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).create()
+        fun integration(json: String) = gson.fromJson(json, ModelGuildIntegration::class.java)
+        assertTrue(WidgetOauth2Authorize.botPermissionSelectionAllowed(42L, emptyList()))
+        assertTrue(WidgetOauth2Authorize.botPermissionSelectionAllowed(42L, listOf(
+            integration("""{"type":"discord","application":{"id":"54"}}"""),
+            integration("""{"type":"twitch","account":{"id":"42"}}"""),
+        )))
+        assertFalse(WidgetOauth2Authorize.botPermissionSelectionAllowed(42L, listOf(
+            integration("""{"type":"discord","application":{"id":"42"}}"""),
+        )))
+        assertFalse(WidgetOauth2Authorize.botPermissionSelectionAllowed(42L, listOf(
+            integration("""{"type":"discord"}"""),
+        )))
     }
 
     @Test

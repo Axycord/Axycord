@@ -25,6 +25,7 @@ import com.discord.app.AppViewModel
 import com.discord.app.appViewModels
 import com.discord.dialogs.SelectorDialog
 import com.discord.i18n.setI18nText
+import com.discord.models.domain.ModelGuildIntegration
 import com.discord.restapi.RestAPIParams
 import com.discord.restapi.ApplicationAuthorizationBody
 import com.discord.stores.StoreStream
@@ -46,6 +47,7 @@ import com.discord.views.OAuthPermissionViews
 import com.discord.widgets.applicationdirectory.ApplicationInstallCoordinator
 import com.discord.widgets.servers.roles.RolesSettingsPermissions
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
@@ -75,6 +77,11 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
     private val validationManager = ValidationManager()
     private val toastManager = ToastManager()
+    private val guildPermissionTitles by lazy {
+        RolesSettingsPermissions.guildPermissionSpec(GuildFeature.entries.toSet())
+            .flatMap { it.permissions }
+            .associate { it.flag to it.title }
+    }
 
     private val adapter = SimpleRecyclerAdapter<PermissionModel, OAuthPermissionViewHolder>(
         createViewHolder = { inflater, parent -> OAuthPermissionViewHolder.create(inflater, parent) },
@@ -236,19 +243,23 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
         val guilds = if (request.isGuildInstall) eligibleGuilds(request) else emptyList()
         val guild = guilds.firstOrNull { it.id == (oauth2ViewModel.selectedGuildId ?: request.guildId) }
+        val wantsBotPermissions = request.isGuildInstall && OAuthScope.Bot.scopeName in request.scopeNames
+        var editableGuildPermissions: Map<Long, Int?> = emptyMap()
         val guildPermissions = if (request.isGuildInstall) {
-            val amounts = RolesSettingsPermissions.guildPermissionSpec(GuildFeature.entries.toSet())
-                .flatMap { it.permissions }
-                .associate { it.flag to it.title }
-            val flags = guildPermissionFlags(request.permissions, amounts.keys)
+            val flags = if (wantsBotPermissions) requestedPermissionBits(request.permissions)
+                else guildPermissionFlags(request.permissions, guildPermissionTitles.keys)
             if (flags == null) {
                 configureBrowserConsent()
                 return
             }
-            val lines = flags.map { PermissionModel(label = requireContext().getString(amounts.getValue(it))) }
-            if (lines.isEmpty() && request.scopeNames.contains(OAuthScope.Bot.scopeName)) {
+            if (wantsBotPermissions && flags.isNotEmpty()) {
+                editableGuildPermissions = flags.associateWith(guildPermissionTitles::get)
+                emptyList()
+            } else if (wantsBotPermissions) {
                 listOf(PermissionModel(label = requireContext().getString(R.string.application_install_no_bot_permissions)))
-            } else lines
+            } else {
+                flags.map { PermissionModel(label = getString(guildPermissionTitles.getValue(it))) }
+            }
         } else emptyList()
 
         val target = view.findViewById<TextView>(R.id.oauth_authorize_install_target)
@@ -284,6 +295,29 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             if (showPermissions) View.VISIBLE else View.GONE
         view.findViewById<View>(R.id.oauth_authorize_permissions_list).visibility =
             if (showPermissions) View.VISIBLE else View.GONE
+        view.findViewById<ViewGroup>(R.id.oauth_authorize_bot_permissions).apply {
+            removeAllViews()
+            visibility = if (showPermissions && editableGuildPermissions.isNotEmpty()) View.VISIBLE else View.GONE
+            if (visibility == View.VISIBLE) {
+                for ((flag, title) in editableGuildPermissions) {
+                    val box = layoutInflater.inflate(R.layout.oauth_authorize_bot_permission, this, false) as MaterialCheckBox
+                    if (title == null) {
+                        box.text = getString(R.string.application_install_unknown_bot_permission, flag.countTrailingZeroBits())
+                        box.isEnabled = false
+                        box.isChecked = false
+                    } else {
+                        box.setText(title)
+                        box.isChecked = oauth2ViewModel.deselectedBotPermissions and flag == 0L
+                    }
+                    box.setOnCheckedChangeListener { _, checked ->
+                        oauth2ViewModel.deselectedBotPermissions =
+                            if (checked) oauth2ViewModel.deselectedBotPermissions and flag.inv()
+                            else oauth2ViewModel.deselectedBotPermissions or flag
+                    }
+                    addView(box)
+                }
+            }
+        }
         val filler = if (!request.isInstall && shouldAppendFakeScope(permissions.size)) {
             listOf(PermissionModel(fakeText = randomFakeScopeText()))
         } else {
@@ -320,7 +354,11 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         }
         val submission = if (request.isGuildInstall) {
             val selected = (model.selectedGuildId ?: request.guildId).takeIf { it == model.reviewedGuildId }
-            request.forSelectedGuild(selected, eligibleGuilds(request).map { it.id })
+            val excluded = if (OAuthScope.Bot.scopeName in request.scopeNames) {
+                excludedBotPermissionBits(request.permissions, guildPermissionTitles.keys, model.deselectedBotPermissions)
+                    ?: return configureBrowserConsent()
+            } else 0L
+            request.forSelectedGuild(selected, eligibleGuilds(request).map { it.id }, excluded)
                 ?: return configureUI(preview)
         } else request
         view?.findViewById<MaterialButton>(R.id.oauth_authorize_loading_cancel)?.isEnabled = false
@@ -354,6 +392,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 )
                 if (handled) finish(CompletionResult.EXTERNAL) else complete(CompletionResult.ERROR)
             }
+            CompletionRoute.PermissionCheckBlocked -> complete(CompletionResult.PERMISSION_CHECK_BLOCKED)
             CompletionRoute.Invalid -> complete(CompletionResult.ERROR)
         }
     }
@@ -374,8 +413,11 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             if (result == CompletionResult.SUCCESS) R.string.authorized else R.string.oauth2_unknown_error,
         )
         view.findViewById<TextView>(R.id.oauth_authorize_completion_message).setText(
-            if (result == CompletionResult.SUCCESS) R.string.application_directory_install_success
-            else R.string.application_install_unconfirmed,
+            when (result) {
+                CompletionResult.SUCCESS -> R.string.application_directory_install_success
+                CompletionResult.PERMISSION_CHECK_BLOCKED -> R.string.application_install_permission_check_blocked
+                else -> R.string.application_install_unconfirmed
+            },
         )
         view.findViewById<MaterialButton>(R.id.oauth_authorize_completion_done)
             .setOnClickListener { finish(result) }
@@ -494,6 +536,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         var oauthGetResponse: RestAPIParams.OAuth2Authorize.ResponseGet? = null
         var selectedGuildId: Long? = null
         var reviewedGuildId: Long? = null
+        var deselectedBotPermissions = 0L
         var completion: CompletionResult? = null
         var submitting: Boolean = false
             private set
@@ -510,9 +553,33 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             }
             // System consent or a CAPTCHA can pause the fragment. Keep the single request in
             // this retained model; pausing must neither cancel it nor enable a second submission.
-            request.post()
-                .restSubscribeOn(retry = false)
-                .ui(this)
+            // Changing a bot's permission bits is an installation choice, not a way to edit an
+            // installed integration's roles. Check the live installed apps before sending a change.
+            val modifiedBotPermissions = request.permissions != oauthAuthorize.permissions
+            val canSubmit = if (modifiedBotPermissions) {
+                val guildId = request.guildId
+                val api = RestAPI.apiOrNull
+                if (guildId == null || api == null) Observable.just(false) else {
+                    api.getGuildIntegrations(guildId)
+                        .map { integrations -> botPermissionSelectionAllowed(request.clientId, integrations) }
+                        .onErrorReturn { false }
+                        .restSubscribeOn(retry = false)
+                        .ui(this)
+                        .map { freshInstall ->
+                            val guild = StoreStream.getGuilds().getGuild(guildId)
+                            val userId = StoreStream.getUsers().getMe().id
+                            freshInstall && guild != null && oauthGetResponse?.user?.id == userId &&
+                                ApplicationInstallCoordinator.eligibleGuilds(
+                                    listOf(guild), StoreStream.getPermissions().getGuildPermissions(), userId,
+                                ).isNotEmpty()
+                        }
+                }
+            } else Observable.just(true)
+            canSubmit.flatMap { allowed ->
+                if (!allowed) Observable.just<CompletionRoute>(CompletionRoute.PermissionCheckBlocked)
+                else request.post().restSubscribeOn(retry = false)
+                    .map { response -> classifyCompletion(request, response.location) }
+            }.ui(this)
                 .appSubscribe(
                     errorClass = javaClass,
                     onCompleted = { publish(CompletionRoute.Invalid) },
@@ -520,9 +587,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                         it.showErrorToasts = false
                         publish(CompletionRoute.Invalid)
                     },
-                ) { response ->
-                    publish(classifyCompletion(request, response.location))
-                }
+                ) { route -> publish(route) }
         }
     }
 
@@ -575,10 +640,29 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
             } || isGuildInstall && disableGuildSelect && guildId == null ||
                 integrationType == USER_INSTALL && (guildId != null || isGuildInstall)
 
-        internal fun forSelectedGuild(selected: Long?, eligible: Collection<Long>): OAuth2Authorize? =
-            selected?.takeIf {
-                isGuildInstall && !isUnsupported && it in eligible && (!disableGuildSelect || it == guildId)
-            }?.let { copy(guildId = it) }
+        internal fun forSelectedGuild(
+            selected: Long?,
+            eligible: Collection<Long>,
+            deselectedBotPermissions: Long = 0L,
+        ): OAuth2Authorize? {
+            if (selected == null || !isGuildInstall || isUnsupported || selected !in eligible ||
+                disableGuildSelect && selected != guildId
+            ) return null
+            if (deselectedBotPermissions == 0L) return copy(guildId = selected)
+            if (OAuthScope.Bot.scopeName !in scopeNames) return null
+            val original = permissions?.toULongOrNull() ?: return null
+            val removed = deselectedBotPermissions.toULong()
+            if (original and removed != removed) return null
+            // Send explicit "0" when the last checkbox is cleared, rather than asking Discord for
+            // implicit defaults again. The OAuth scopes, state and redirect are unchanged.
+            return copy(guildId = selected, permissions = (original and removed.inv()).toString())
+        }
+
+        internal fun authorizationBody() = ApplicationAuthorizationBody(
+            integrationType = integrationType,
+            permissions = permissions,
+            guildId = guildId,
+        )
 
         fun get(): Observable<RestAPIParams.OAuth2Authorize.ResponseGet> =
             RestAPI.applicationDirectoryApiOrNull?.previewAuthorization(
@@ -593,11 +677,7 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
                 return service.authorize(
                     clientId.toString(), state, responseType, redirectUrl, prompt, scope,
                     codeChallenge, codeChallengeMethod,
-                    ApplicationAuthorizationBody(
-                        integrationType = integrationType,
-                        permissions = permissions,
-                        guildId = guildId,
-                    ),
+                    authorizationBody(),
                 )
             }
             val requiredScope = scope ?: return Observable.error(IllegalArgumentException(QUERY_PARAM_SCOPE))
@@ -652,12 +732,14 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
         EXTERNAL(true),
         CANCELLED(false),
         ERROR(false),
+        PERMISSION_CHECK_BLOCKED(false),
     }
 
     internal sealed interface CompletionRoute {
         data object Internal : CompletionRoute
         data class External(val location: String) : CompletionRoute
         data object Invalid : CompletionRoute
+        data object PermissionCheckBlocked : CompletionRoute
     }
 
     companion object {
@@ -695,6 +777,22 @@ open class WidgetOauth2Authorize : AppFragment(R.layout.widget_oauth_authorize) 
 
         /** Notice key the OAuth request queues under, so two requests never stack. */
         fun noticeName(clientId: Long): String = "OAUTH_REQUEST:$clientId"
+
+        internal fun botPermissionSelectionAllowed(appId: Long, integrations: List<ModelGuildIntegration>): Boolean =
+            integrations.none { integration ->
+                integration.type == ModelGuildIntegration.TYPE_DISCORD &&
+                    (integration.application == null || integration.application.id == appId)
+            }
+
+        internal fun requestedPermissionBits(raw: String?): List<Long>? {
+            val mask = if (raw == null) 0uL else raw.toULongOrNull() ?: return null
+            return (0 until Long.SIZE_BITS).map { 1L shl it }.filter { mask and it.toULong() != 0uL }
+        }
+
+        internal fun excludedBotPermissionBits(raw: String?, known: Set<Long>, deselected: Long): Long? =
+            requestedPermissionBits(raw)?.fold(deselected) { excluded, bit ->
+                if (bit in known) excluded else excluded or bit
+            }
 
         internal fun guildPermissionFlags(raw: String?, knownFlags: Set<Long>): List<Long>? {
             val mask = if (raw == null) 0uL else raw.toULongOrNull() ?: return null

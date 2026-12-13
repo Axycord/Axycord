@@ -24,6 +24,8 @@
     <string name="application_install_browser_button">Continue in browser</string>
     <string name="application_install_browser_unavailable">No browser could open the Discord authorization page.</string>
     <string name="application_install_unconfirmed">Discord did not confirm the request. Check your apps or the selected server before trying again.</string>
+    <string name="application_install_permission_check_blocked">The permission choices were not sent. This app may already be installed, or Discord could not verify the installation. To change an installed bot’s permissions, use the server’s role settings.</string>
+    <string name="application_install_unknown_bot_permission">Unrecognized permission (bit %1$d). Not granted.</string>
     <string name="application_install_no_bot_permissions">No extra server permissions requested</string>
     <string name="application_install_server_target">Add to server: %1$s</string>
     <string name="application_install_user_target">Add to My Apps</string>
