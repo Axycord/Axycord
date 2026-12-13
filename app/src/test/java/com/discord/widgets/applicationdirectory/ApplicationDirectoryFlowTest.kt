@@ -40,6 +40,21 @@ class ApplicationDirectoryFlowTest {
     }
 
     @Test
+    fun selectingCategoryCancelsPendingSearchWithTheOldCategory() {
+        val scheduler = TestScheduler()
+        val calls = mutableListOf<Pair<String, Int?>>()
+        val debouncer = ApplicationDirectorySearchDebouncer(scheduler) { query, category ->
+            calls += query to category
+        }
+
+        debouncer.submit("music", null)
+        debouncer.submit("music", 2, immediate = true)
+        scheduler.advanceTimeBy(500, TimeUnit.MILLISECONDS)
+        assertEquals(listOf("music" to 2), calls)
+        debouncer.clear()
+    }
+
+    @Test
     fun installRequestCarriesScopesPermissionsContextAndLockedGuild() {
         val request = ApplicationInstallCoordinator.InstallRequest(
             applicationId = 42,
