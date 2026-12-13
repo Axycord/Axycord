@@ -3,6 +3,8 @@ package com.discord.stores
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import com.discord.stores.authentication.AccountTokens
+import com.discord.utilities.rest.ClientBackend
+import com.google.gson.Gson
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,6 +24,36 @@ class StoreMultiAccountNavigationTest {
 
         restarted.removeAccountInternal(1L)
         assertNull(store(preferences).getNavigation(1L))
+    }
+
+    @Test
+    fun pendingSwitchOnlyReadsTokensForTheSelectedBackend() {
+        val preferences = memoryPreferences()
+        val custom = ClientBackend.Backend(
+            "https://chat.example.org/api/", "https://cdn.example.org", "https://cdn.example.org",
+            "wss://gw.example.org", "https://chat.example.org",
+        )
+        preferences.edit().putString(
+            StoreMultiAccount.CACHE_KEY_ACCOUNTS,
+            Gson().toJson(
+                listOf(
+                    StoreMultiAccount.Account(1L, "discord", null, 0, null),
+                    StoreMultiAccount.Account(2L, "custom", null, 0, null, backend = custom),
+                ),
+            ),
+        ).apply()
+        val tokens = AccountTokens(preferences)
+        tokens.put(1L, "fixture-discord")
+        tokens.put(2L, "fixture-custom")
+        tokens.put(3L, "fixture-orphan")
+
+        assertEquals("fixture-discord", StoreMultiAccount.cachedTokenForBackend(preferences, 1L, null))
+        assertEquals("fixture-custom", StoreMultiAccount.cachedTokenForBackend(preferences, 2L, custom))
+        assertNull(StoreMultiAccount.cachedTokenForBackend(preferences, 1L, custom))
+        assertNull(StoreMultiAccount.cachedTokenForBackend(preferences, 2L, null))
+        assertNull(StoreMultiAccount.cachedTokenForBackend(preferences, 3L, null))
+        assertEquals("fixture-discord", tokens.get(1L))
+        assertEquals("fixture-custom", tokens.get(2L))
     }
 
     private fun store(preferences: SharedPreferences) =

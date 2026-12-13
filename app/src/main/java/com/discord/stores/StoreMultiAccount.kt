@@ -216,9 +216,7 @@ class StoreMultiAccount(
         markChanged()
     }
 
-    private fun read(): List<Account> = sessionDurablePreferences.getString(CACHE_KEY_ACCOUNTS, null)
-        ?.let { runCatching { gson.fromJson<List<Account>>(it, TYPE) }.getOrNull() }
-        .orEmpty()
+    private fun read(): List<Account> = readAccounts(sessionDurablePreferences, gson)
 
     override fun snapshotData() {
         accountsSnapshot = accounts
@@ -229,6 +227,20 @@ class StoreMultiAccount(
         const val CACHE_KEY_NAVIGATION = "STORE_MULTI_ACCOUNT_NAVIGATION_V1"
         const val MAX_ACCOUNTS = 5
         private val TYPE = object : TypeToken<List<Account>>() {}.type
+
+        private fun readAccounts(prefs: SharedPreferences, gson: Gson): List<Account> =
+            prefs.getString(CACHE_KEY_ACCOUNTS, null)
+                ?.let { runCatching { gson.fromJson<List<Account>>(it, TYPE) }.getOrNull() }
+                .orEmpty()
+
+        internal fun cachedTokenForBackend(
+            prefs: SharedPreferences,
+            userId: Long,
+            backend: ClientBackend.Backend?,
+        ): String? {
+            val account = readAccounts(prefs, Gson()).firstOrNull { it.id == userId } ?: return null
+            return AccountTokens(prefs).get(userId).takeIf { account.backend == backend }
+        }
         private val NAVIGATION_TYPE = object : TypeToken<Map<Long, Navigation>>() {}.type
     }
 }

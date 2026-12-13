@@ -15,7 +15,12 @@ class AuthStateCache(
         return prefs.getString(Keys.TOKEN, null)?.let { AuthState(it, emptySet()) }
     }
 
-    fun cacheAuthState(authState: AuthState?) {
+    fun cacheAuthState(authState: AuthState?) = editAuthState(authState).apply()
+
+    internal fun cacheBackendSwitchAuthState(authState: AuthState?): Boolean =
+        editAuthState(authState).commit()
+
+    private fun editAuthState(authState: AuthState?) =
         prefs.edit().apply {
             if (authState == null) {
                 remove(Keys.AUTH_STATE)
@@ -24,8 +29,7 @@ class AuthStateCache(
                 putString(Keys.AUTH_STATE, gson.toJson(authState))
                 putString(Keys.TOKEN, authState.token)
             }
-        }.apply()
-    }
+        }
 
     object Keys {
         const val AUTH_STATE = "STORE_AUTH_STATE"

@@ -3371,7 +3371,8 @@ class StoreStream private constructor(
             multiAccount.handleTokenStatus(userId, StoreMultiAccount.TokenStatus.INVALID)
             return@schedule
         }
-        val backend = multiAccount.getAccount(userId)?.backend
+        val account = multiAccount.getAccount(userId) ?: return@schedule
+        val backend = account.backend
         if (backend != ClientBackend.accountTag) {
             // The token belongs to another backend, whose clients only a new process can build. Sign
             // out keeping the account; the auth handler restarts once the teardown has run, and the
@@ -4151,10 +4152,14 @@ class StoreStream private constructor(
             val sessionDurablePreferences = SharedPreferencesProvider.getPrefsSessionDurable()
             // A cross-backend switch lands here: whatever token is cached belongs to the old backend,
             // so it is replaced by the target account's before anything can connect with it.
-            ClientBackend.takePendingSwitch()?.let { userId ->
-                AuthStateCache(preferences).cacheAuthState(
-                    AccountTokens(sessionDurablePreferences).get(userId)?.let { AuthState(it, emptySet()) },
+            ClientBackend.pendingSwitchUserId()?.let { userId ->
+                val token = StoreMultiAccount.cachedTokenForBackend(
+                    sessionDurablePreferences, userId, ClientBackend.accountTag,
                 )
+                val persisted = AuthStateCache(preferences).cacheBackendSwitchAuthState(
+                    token?.let { AuthState(it, emptySet()) },
+                )
+                if (persisted) ClientBackend.clearPendingSwitch()
             }
             FastConnectBootstrap.start(preferences, sessionDurablePreferences)
             return create(

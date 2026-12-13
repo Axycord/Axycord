@@ -106,11 +106,13 @@ object ClientBackend {
 
     fun hasPendingSwitch(): Boolean = SharedPreferencesProvider.getPrefsSessionDurable().contains(CACHE_KEY_PENDING_SWITCH)
 
-    /** The account a cross-backend switch was heading for, consumed on read. */
-    fun takePendingSwitch(): Long? {
-        val prefs = SharedPreferencesProvider.getPrefsSessionDurable()
-        if (!prefs.contains(CACHE_KEY_PENDING_SWITCH)) return null
-        return prefs.getLong(CACHE_KEY_PENDING_SWITCH, 0L).also { prefs.edit().remove(CACHE_KEY_PENDING_SWITCH).apply() }
+    /** Keep the restart marker until the target auth state has been written to disk. */
+    internal fun pendingSwitchUserId(): Long? = SharedPreferencesProvider.getPrefsSessionDurable().let { prefs ->
+        if (prefs.contains(CACHE_KEY_PENDING_SWITCH)) prefs.getLong(CACHE_KEY_PENDING_SWITCH, 0L) else null
+    }
+
+    internal fun clearPendingSwitch() {
+        SharedPreferencesProvider.getPrefsSessionDurable().edit().remove(CACHE_KEY_PENDING_SWITCH).apply()
     }
 
     /**
