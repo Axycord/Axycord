@@ -100,9 +100,17 @@ class AttachmentBottomSheet : AppBottomSheet() {
         }
         val imageActions = if (onEditImage != null && mimeType?.startsWith("image/") == true) View.VISIBLE else View.GONE
         binding.attachmentEditImage.visibility = imageActions
-        binding.attachmentCropImage.visibility = imageActions
         binding.attachmentEditImage.setOnClickListener { editImage(cropOnly = false) }
-        binding.attachmentCropImage.setOnClickListener { editImage(cropOnly = true) }
+        if (imageActions == View.VISIBLE) {
+            val actions = binding.attachmentEditImage.parent as ConstraintLayout
+            val crop = layoutInflater.inflate(R.layout.axycord_attachment_crop_action, actions, false)
+            actions.addView(crop, actions.indexOfChild(binding.attachmentEditImage) + 1)
+            binding.attachmentRemoveItem.layoutParams =
+                (binding.attachmentRemoveItem.layoutParams as ConstraintLayout.LayoutParams).apply {
+                    topToBottom = crop.id
+                }
+            crop.setOnClickListener { editImage(cropOnly = true) }
+        }
         setPeekHeightBottomView(binding.attachmentRemoveItem)
     }
 
