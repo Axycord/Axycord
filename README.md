@@ -219,4 +219,4 @@ Axycord is independently maintained and is not affiliated with Discord Inc.
 
 ---
 
-<p align="center">Maintained by Maarij · README updated 10 December 2026</p>
+<p align="center">Maintained by Maarij · README updated 13 December 2026</p>
