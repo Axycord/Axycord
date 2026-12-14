@@ -38,4 +38,13 @@
     <string name="updater_changes_loading">Loading release notes and commits...</string>
     <string name="updater_changes_failed">Could not load release notes. You can still download the update.</string>
     <string name="updater_changes_retry">Retry release notes</string>
+    <string name="updater_plugin_title">Plugin updates</string>
+    <string name="updater_plugin_checking">Checking for SuperPlugin updates…</string>
+    <string name="updater_plugin_available">SuperPlugin %1$s is available.</string>
+    <string name="updater_plugin_current">SuperPlugin is up to date.</string>
+    <string name="updater_plugin_incompatible">The available SuperPlugin update does not match this installation or requires a newer Axycord version.</string>
+    <string name="updater_plugin_check_failed">Could not check SuperPlugin. Tap Check for updates to retry.</string>
+    <string name="updater_plugin_action">Update SuperPlugin</string>
+    <string name="updater_plugin_downloading">Downloading and verifying SuperPlugin…</string>
+    <string name="updater_plugin_install_failed">Could not verify or open the SuperPlugin update. Try again.</string>
 </resources>

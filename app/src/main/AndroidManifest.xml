@@ -126,6 +126,7 @@
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
 
+        <package android:name="mmaarij123.axycord.superplugin" />
         <package android:name="com.spotify.music" />
         <package android:name="com.authy.authy" />
         <package android:name="com.google.android.apps.authenticator2" />

@@ -15,6 +15,8 @@ import com.discord.BuildConfig
 import com.discord.R
 import com.discord.app.AppFragment
 import com.discord.databinding.WidgetSettingsUpdatesBinding
+import com.discord.plugins.PluginIndex
+import com.discord.plugins.SuperPluginUpdates
 import com.discord.utilities.rx.ui
 import com.discord.utilities.updates.AppUpdater
 import com.discord.utilities.updates.AppUpdater.Phase
@@ -30,6 +32,9 @@ class WidgetSettingsUpdates : AppFragment(R.layout.widget_settings_updates) {
     private var cachedChanges: AppUpdateChanges? = null
     private var changesKey: String? = null
     private var changesJob: Subscription? = null
+    private var pluginJob: Subscription? = null
+    private var pluginUpdate: PluginIndex.Entry? = null
+    private var pluginDownloading = false
 
     override fun onViewBound(view: View) {
         super.onViewBound(view)
@@ -48,7 +53,10 @@ class WidgetSettingsUpdates : AppFragment(R.layout.widget_settings_updates) {
             resetChanges()
             cachedChanges = null
             AppUpdater.check(view.context)
+            checkPlugin()
         }
+        bound.updaterPluginAction.setOnClickListener { installPluginUpdate() }
+        ViewCompat.setAccessibilityHeading(bound.updaterPluginTitle, true)
         bound.updaterChangesRetry.setOnClickListener {
             resetChanges()
             render(AppUpdater.state)
@@ -68,9 +76,13 @@ class WidgetSettingsUpdates : AppFragment(R.layout.widget_settings_updates) {
         AppUpdater.watchDownload(requireContext())
         AppUpdater.observe().ui(this).subscribe(::render)
         if (AppUpdater.state.phase == Phase.IDLE) AppUpdater.check(requireContext())
+        checkPlugin()
     }
 
     override fun onPause() {
+        pluginJob?.unsubscribe()
+        pluginJob = null
+        pluginDownloading = false
         resetChanges()
         AppUpdater.stopWatchingDownload()
         super.onPause()
@@ -127,6 +139,62 @@ class WidgetSettingsUpdates : AppFragment(R.layout.widget_settings_updates) {
         bound.updaterCancel.isVisible = state.phase == Phase.DOWNLOADING
         bound.updaterChanges.isVisible = update != null
         if (update != null && state.phase != Phase.CHECKING) showChanges(update)
+    }
+
+    private fun checkPlugin() {
+        val bound = binding ?: return
+        val context = bound.root.context.applicationContext
+        if (pluginDownloading) return
+        pluginJob?.unsubscribe()
+        pluginUpdate = null
+        val installed = PluginIndex.installedVersion(context, SuperPluginUpdates.ID)
+        bound.updaterPlugin.isVisible = installed != null
+        bound.updaterPluginAction.isVisible = false
+        if (installed == null) return
+        bound.updaterPluginStatus.setText(R.string.updater_plugin_checking)
+        pluginJob = SuperPluginUpdates.check(context, installed).ui(this).subscribe({ result ->
+            pluginUpdate = result.entry
+            if (result.entry != null) {
+                bound.updaterPluginStatus.text = getString(R.string.updater_plugin_available, result.entry.versionName)
+            } else {
+                bound.updaterPluginStatus.setText(if (result.blocked) R.string.updater_plugin_incompatible
+                    else R.string.updater_plugin_current)
+            }
+            bound.updaterPluginAction.isVisible = result.entry != null
+            bound.updaterPluginAction.isEnabled = true
+        }, {
+            bound.updaterPluginStatus.setText(R.string.updater_plugin_check_failed)
+        })
+    }
+
+    private fun installPluginUpdate() {
+        val bound = binding ?: return
+        val context = bound.root.context
+        val entry = pluginUpdate ?: return
+        if (pluginDownloading) return
+        if (!canInstall(context)) {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+            }.onFailure { bound.updaterPluginStatus.setText(R.string.updater_install_failed) }
+            return
+        }
+        pluginJob?.unsubscribe()
+        pluginDownloading = true
+        bound.updaterPluginStatus.setText(R.string.updater_plugin_downloading)
+        bound.updaterPluginAction.isEnabled = false
+        fun failed() {
+            pluginDownloading = false
+            bound.updaterPluginStatus.setText(R.string.updater_plugin_install_failed)
+            bound.updaterPluginAction.isEnabled = true
+        }
+        pluginJob = SuperPluginUpdates.download(context.applicationContext, entry).ui(this).subscribe({ file ->
+            pluginDownloading = false
+            runCatching {
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }.onFailure { failed() }
+        }, { failed() })
     }
 
     private fun resetChanges() {

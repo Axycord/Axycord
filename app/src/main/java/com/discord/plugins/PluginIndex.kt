@@ -12,6 +12,8 @@ import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import okhttp3.CacheControl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -63,6 +65,8 @@ data class PluginIndex(val version: Int = 0, val plugins: List<Entry>? = null) {
 
     companion object {
         const val INDEX_URL = "https://cdn.jsdelivr.net/gh/Axycord/Axycord-Plugins@builds/plugins.json"
+        private const val OFFICIAL_ORIGIN_INDEX =
+            "https://raw.githubusercontent.com/Axycord/Axycord-Plugins/builds/plugins.json"
         private const val MAX_INDEX_BYTES = 256L * 1024
         private const val MAX_APK_BYTES = 200L * 1024 * 1024
         private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
@@ -81,12 +85,29 @@ data class PluginIndex(val version: Int = 0, val plugins: List<Entry>? = null) {
             }
         }.subscribeOn(Schedulers.io())
 
+        /** Read the publishing branch directly instead of the CDN's cached catalog. */
+        internal fun fetchFreshOfficial(): Observable<List<Entry>> = Observable.fromCallable {
+            val url = OFFICIAL_ORIGIN_INDEX.toHttpUrl().newBuilder()
+                .addQueryParameter("check", System.currentTimeMillis().toString()).build()
+            val request = Request.Builder().url(url).cacheControl(CacheControl.FORCE_NETWORK).build()
+            http.newCall(request).execute().use { response ->
+                val index = Gson().fromJson(read(response, MAX_INDEX_BYTES).toString(Charsets.UTF_8), PluginIndex::class.java)
+                check(index.version == 1)
+                requireNotNull(index.plugins).mapNotNull { runCatching { it.validate() }.getOrNull() }
+            }
+        }.subscribeOn(Schedulers.io())
+
         /**
          * Downloads [entry]'s APK and returns it once its bytes, package name and signer all match the
          * index. Its signer is then approved, so the plugin loads once Android finishes installing it.
          */
-        fun download(context: Context, entry: Entry): Observable<File> = Observable.fromCallable {
+        fun download(context: Context, entry: Entry): Observable<File> = download(context, entry, false)
+
+        internal fun downloadUpdate(context: Context, entry: Entry): Observable<File> = download(context, entry, true)
+
+        private fun download(context: Context, entry: Entry, updateOnly: Boolean): Observable<File> = Observable.fromCallable {
             entry.validate()
+            if (updateOnly) require(isSameSignerUpgrade(context, entry))
             val dir = File(context.filesDir, INSTALL_DIR).apply { deleteRecursively(); mkdirs() }
             val file = File(dir, "${entry.sha256}.apk")
             http.newCall(Request.Builder().url(requireNotNull(entry.apkUrl)).build()).execute().use { response ->
@@ -99,9 +120,21 @@ data class PluginIndex(val version: Int = 0, val plugins: List<Entry>? = null) {
             require(archive.packageName == entry.packageName)
             val signer = signers(archive).single()
             require(sha256(signer) == entry.normalizedSigner())
-            PluginLoadingPolicy.setPackageEnabled(archive.packageName, true, fingerprint(signer))
+            if (updateOnly) {
+                require(PackageInfoCompat.getLongVersionCode(archive) == entry.versionCode)
+                require(isSameSignerUpgrade(context, entry))
+            } else {
+                PluginLoadingPolicy.setPackageEnabled(archive.packageName, true, fingerprint(signer))
+            }
             file
         }.subscribeOn(Schedulers.io())
+
+        internal fun isSameSignerUpgrade(context: Context, entry: Entry): Boolean = runCatching {
+            val installed = context.packageManager.getPackageInfo(requireNotNull(entry.packageName), SIGNER_FLAGS)
+            val signer = signers(installed).single()
+            PackageInfoCompat.getLongVersionCode(installed) < entry.versionCode &&
+                sha256(signer) == entry.normalizedSigner()
+        }.getOrDefault(false)
 
         /** Asks Android to uninstall [packageName]. */
         fun uninstall(context: Context, packageName: String) {

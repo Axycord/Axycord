@@ -38,6 +38,19 @@
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="20dp" android:text="@string/updater_install_hint"
                     android:textColor="?attr/colorTextMuted" style="@style/UiKit.TextView" />
+                <LinearLayout android:id="@+id/updater_plugin" android:layout_marginTop="24dp"
+                    android:visibility="gone" style="@style/UiKit.ViewGroup.LinearLayout">
+                    <TextView android:id="@+id/updater_plugin_title" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/updater_plugin_title"
+                        style="@style/UiKit.TextView.Semibold" />
+                    <TextView android:id="@+id/updater_plugin_status" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite" style="@style/UiKit.TextView" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/updater_plugin_action"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:visibility="gone"
+                        android:text="@string/updater_plugin_action" style="@style/UiKit.Material.Button" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/updater_changes" android:layout_marginTop="24dp"
                     android:visibility="gone" style="@style/UiKit.ViewGroup.LinearLayout">
                     <TextView android:id="@+id/updater_notes_title" android:layout_width="match_parent"

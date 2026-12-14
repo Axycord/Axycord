@@ -8,6 +8,12 @@ contains the detailed development rules.
 
 ## Current baseline
 
+[Axycord v5.3](https://github.com/Axycord/Axycord/releases/tag/v5.3) adds a
+SuperPlugin update section to Settings → Updates. It reads the official catalog
+from GitHub rather than jsDelivr, checks the installed signer and version, and
+asks Android to confirm a verified update. The plugin release and catalog entry
+can be updated independently of the host app. Plugin API stays at level 3.
+
 [Axycord v5.2](https://github.com/Axycord/Axycord/releases/tag/v5.2) adds
 Discover Apps, Android share improvements, chat and attachment fixes, and
 backend-aware account and notification fixes. In native Add to Server, each
