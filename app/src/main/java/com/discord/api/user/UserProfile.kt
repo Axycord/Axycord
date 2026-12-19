@@ -90,14 +90,21 @@ data class UserProfile(
     data class ProfileWidget(
         val id: Long,
         val updatedAt: String? = null,
-        val data: ProfileWidgetData,
+        val data: ProfileWidgetData? = null,
     )
 
     data class ProfileWidgetData(
-        val type: String,
+        val type: String? = null,
         val games: List<ProfileWidgetGame>? = null,
         val applicationId: Long? = null,
-    )
+    ) {
+        fun isDisplayable(): Boolean = when (type) {
+            WIDGET_APPLICATION -> applicationId != null
+            WIDGET_FAVORITE_GAMES, WIDGET_CURRENT_GAMES, WIDGET_WANT_TO_PLAY_GAMES, WIDGET_PLAYED_GAMES ->
+                games.orEmpty().isNotEmpty()
+            else -> false
+        }
+    }
 
     data class ProfileWidgetGame(
         val gameId: Long,

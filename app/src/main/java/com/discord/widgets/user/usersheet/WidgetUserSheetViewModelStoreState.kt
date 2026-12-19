@@ -154,12 +154,12 @@ object WidgetUserSheetViewModelStoreState {
                     scopedGuildId.takeUnless { FeatureFlags.disableServerProfilesEnabled() },
                 ).switchMap { profile ->
                     val gameIds = profile.widgets.orEmpty().flatMapTo(linkedSetOf()) { widget ->
-                        widget.data.games.orEmpty().map(UserProfile.ProfileWidgetGame::gameId)
+                        widget.data?.games.orEmpty().map(UserProfile.ProfileWidgetGame::gameId)
                     }
-                    val applicationIds = profile.widgets.orEmpty().mapNotNullTo(linkedSetOf()) { it.data.applicationId }
+                    val applicationIds = profile.widgets.orEmpty().mapNotNullTo(linkedSetOf()) { it.data?.applicationId }
                     applicationIds.forEach(storeApplication::fetchIfNonexisting)
                     storeGame.fetchIfMissing(gameIds)
-                    if (profile.widgets.orEmpty().any { it.data.applicationId != null }) {
+                    if (applicationIds.isNotEmpty()) {
                         storeUserProfile.fetchApplicationIdentitiesIfMissing(user.id)
                     }
                     Observable.combineLatest(

@@ -100,11 +100,11 @@ class UserProfileContractsTest {
                 UserProfile::class.java,
             )
 
-        assertEquals(listOf("favorite_games", "application"), profile.widgets.orEmpty().map { it.data.type })
-        assertEquals(20L, profile.widgets.orEmpty().first().data.games.orEmpty().single().gameId)
-        assertEquals(listOf("expert", "open_to_teach"), profile.widgets.orEmpty().first().data.games.orEmpty().single().tags)
-        assertTrue(profile.widgets.orEmpty().last().data.games.orEmpty().isEmpty())
-        assertEquals(30L, profile.widgets.orEmpty().last().data.applicationId)
+        assertEquals(listOf("favorite_games", "application"), profile.widgets.orEmpty().map { requireNotNull(it.data).type })
+        assertEquals(20L, requireNotNull(profile.widgets.orEmpty().first().data).games.orEmpty().single().gameId)
+        assertEquals(listOf("expert", "open_to_teach"), requireNotNull(profile.widgets.orEmpty().first().data).games.orEmpty().single().tags)
+        assertTrue(requireNotNull(profile.widgets.orEmpty().last().data).games.orEmpty().isEmpty())
+        assertEquals(30L, requireNotNull(profile.widgets.orEmpty().last().data).applicationId)
     }
 
     @Test

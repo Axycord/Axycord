@@ -82,9 +82,10 @@ class UserProfileWidgetsView @JvmOverloads constructor(
         card.root.setCardBackgroundColor(cardColor)
         card.root.strokeColor = borderColor
         card.profileWidgetTitle.setTextColor(strongTextColor)
-        val data = widget.data
+        val data = widget.data ?: return
+        val type = data.type ?: return
         val application = data.applicationId?.let(applications::get)
-        card.profileWidgetTitle.text = title(data.type, application)
+        card.profileWidgetTitle.text = title(type, application)
         card.profileWidgetIcon.bind(application?.iconUrl())
         when (data.type) {
             UserProfile.WIDGET_FAVORITE_GAMES ->
@@ -318,14 +319,7 @@ class UserProfileWidgetsView @JvmOverloads constructor(
         else -> type.label()
     }
 
-    private fun isDisplayable(widget: UserProfile.ProfileWidget) = when (widget.data.type) {
-        UserProfile.WIDGET_APPLICATION -> widget.data.applicationId != null
-        UserProfile.WIDGET_FAVORITE_GAMES,
-        UserProfile.WIDGET_CURRENT_GAMES,
-        UserProfile.WIDGET_WANT_TO_PLAY_GAMES,
-        UserProfile.WIDGET_PLAYED_GAMES -> widget.data.games.orEmpty().isNotEmpty()
-        else -> false
-    }
+    private fun isDisplayable(widget: UserProfile.ProfileWidget) = widget.data?.isDisplayable() == true
 
     private fun VitoImageView.bind(url: String?) {
         visibility = if (url == null) GONE else VISIBLE

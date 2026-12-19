@@ -680,7 +680,7 @@ class WidgetUserSheet : AppBottomSheet() {
 
     private fun configureWidgets(state: WidgetUserSheetViewModel.ViewState.Loaded) {
         val widgets = state.userProfile.widgets.orEmpty().filter { widget ->
-            widget.data.applicationId != null || widget.data.games.orEmpty().isNotEmpty()
+            widget.data?.isDisplayable() == true
         }
         binding.userSheetWidgetsView.bind(widgets, state.applications, state.applicationIdentities, state.games)
         hasBoard = widgets.isNotEmpty()
