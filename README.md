@@ -48,38 +48,6 @@ APK integrity, package, version, and signing identity before installation.
 [Checksums](https://github.com/Axycord/Axycord/releases/download/v5.4/SHA256SUMS.txt) ·
 [Release history](https://github.com/Axycord/Axycord/releases)
 
-## What's new in 5.4
-
-- Keeps the voice overlay visible while switching voice channels and allows it to return on the next call after service teardown.
-- Keeps profiles usable when a Profile Board widget is missing information or uses an unsupported type. Axycord's Badge Directory and customization remain available.
-
-## What's new in 5.3
-
-- **Settings → Updates** checks for a newer version of the installed official SuperPlugin alongside Axycord. Tap **Update SuperPlugin** and confirm in Android; it never installs silently.
-- SuperPlugin update checks read the official GitHub publishing branch directly, so a stale plugin CDN response will not hide a published update.
-- To ship a SuperPlugin update without rebuilding Axycord, publish the signed APK to SuperPlugin Releases and update its entry in the official catalog. Keep the same package and signer, bump its version code, and let the catalog publish to `builds`.
-
-## What's new in 5.2
-
-### Chat and media
-
-- Fixed unread DM badges that could stay stuck after opening a conversation loaded late.
-- Kept the chat composer aligned during Smooth Keyboard animations and fixed the Jump to Present button's shadow on transparent themes.
-- Added **Tap to copy code** in Feature Flags for inline code and code blocks.
-- Added **More Reactions** and larger emoji to message quick actions.
-- Added direct image cropping from attachment previews.
-
-### Apps and sharing
-
-- Added an **Apps** tab to Discover and refreshed the Android share screen with recent destinations and emoji input.
-- In native **Add to Server** authorization, review and uncheck individual requested bot permissions, including **Administrator** and **Send Messages**. Only selected permissions are requested for a new install; existing roles and slash-command settings are unchanged.
-
-### Accounts and notifications
-
-- Improved account switching across backends, including backend-specific avatars and push registration.
-- Made the custom backend Web URL optional when it matches the API origin and highlighted the field with an invalid URL.
-- Improved notification handling when Axycord is closed.
-
 ## Features
 
 - **Messaging and communities.** Servers, channels, direct and group messages,
@@ -230,4 +198,4 @@ Axycord is independently maintained and is not affiliated with Discord Inc.
 
 ---
 
-<p align="center">Maintained by Maarij · README updated 13 December 2026</p>
+<p align="center">Maintained by Maarij · README updated 19 December 2026</p>
