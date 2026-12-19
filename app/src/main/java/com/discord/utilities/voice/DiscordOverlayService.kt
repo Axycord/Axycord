@@ -204,10 +204,18 @@ class DiscordOverlayService : OverlayService() {
         overlayManager.onOverlayBubbleRemoved = { view ->
             if (view is OverlayVoiceBubble) {
                 StoreStream.getAnalytics().onOverlayVoiceEvent(false)
-                dismissedThisCall = true
+                // Removing windows during teardown is not a manual dismissal.
+                if (!destroying) dismissedThisCall = true
             }
             if (overlayManager.activeBubbles.isEmpty()) launchForClose(this)
         }
+    }
+
+    private var destroying = false
+
+    override fun onDestroy() {
+        destroying = true
+        super.onDestroy()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

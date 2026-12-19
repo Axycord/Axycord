@@ -49,6 +49,13 @@ class VoiceEngineServiceControllerTest {
         assertFalse(VoiceEngineServiceController.endsService(notification(RtcConnection.State.RtcConnected, channelId = 7L)))
     }
 
+    @Test
+    fun overlayStaysThroughChannelSwitchButClosesOnLeave() {
+        assertFalse(VoiceEngineServiceController.shouldCloseOverlay(42L))
+        assertTrue(VoiceEngineServiceController.shouldCloseOverlay(0L))
+        assertTrue(VoiceEngineServiceController.shouldCloseOverlay(-1L))
+    }
+
     private fun notification(
         state: RtcConnection.State,
         streaming: Boolean = false,

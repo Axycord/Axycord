@@ -116,8 +116,11 @@ class VoiceEngineServiceController(
         ) { data ->
             if (endsService(data)) {
                 permissionDisconnectRequested = false
-                DiscordOverlayService.resetDismissal()
-                DiscordOverlayService.launchForClose(appContext)
+                // Switching channels ends the old connection while the next is already selected.
+                if (shouldCloseOverlay(voiceChannelSelectedStore.getSelectedVoiceChannelId())) {
+                    DiscordOverlayService.resetDismissal()
+                    DiscordOverlayService.launchForClose(appContext)
+                }
                 VoiceEngineForegroundService.stopForegroundAndUnbind(binding)
             } else if (!canRecordAudio()) {
                 if (!permissionDisconnectRequested) {
@@ -194,6 +197,8 @@ class VoiceEngineServiceController(
             val state = data.rtcConnectionState
             return state is RtcConnection.State.Disconnected && (!state.willReconnect || data.channelId <= 0L)
         }
+
+        internal fun shouldCloseOverlay(selectedChannelId: Long): Boolean = selectedChannelId <= 0L
 
         private val NOTIFICATION_DATA_DISCONNECTED = NotificationData(
             rtcConnectionState = RtcConnection.State.Disconnected(false),
