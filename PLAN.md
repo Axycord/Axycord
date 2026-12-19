@@ -8,6 +8,12 @@ contains the detailed development rules.
 
 ## Current baseline
 
+[Axycord v5.4](https://github.com/Axycord/Axycord/releases/tag/v5.4) keeps the
+voice overlay alive across channel changes and prevents normal service teardown
+from being treated as a dismissal. Incomplete Profile Board widgets are skipped
+without hiding the rest of the profile. Axycord badge features stay enabled.
+
+
 [Axycord v5.3](https://github.com/Axycord/Axycord/releases/tag/v5.3) adds a
 SuperPlugin update section to Settings → Updates. It reads the official catalog
 from GitHub rather than jsDelivr, checks the installed signer and version, and

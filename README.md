@@ -24,16 +24,16 @@ extensions. Built with Kotlin and Android Views, it is maintained by **Maarij**.
 
 ## Download
 
-**Current release:** [Axycord 5.3](https://github.com/Axycord/Axycord/releases/tag/v5.3)
-— released 12 December 2026. Requires **Android 6.0 or newer**.
+**Current release:** [Axycord 5.4](https://github.com/Axycord/Axycord/releases/tag/v5.4)
+— released 19 December 2026. Requires **Android 6.0 or newer**.
 
 | Build | Recommended for |
 | --- | --- |
-| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v5.3/app-universal-release.apk) | Any supported device; choose this if you are unsure |
-| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v5.3/app-arm64-v8a-release.apk) | Most current Android phones |
-| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v5.3/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
-| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v5.3/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
-| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v5.3/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
+| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v5.4/app-universal-release.apk) | Any supported device; choose this if you are unsure |
+| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v5.4/app-arm64-v8a-release.apk) | Most current Android phones |
+| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v5.4/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
+| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v5.4/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
+| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v5.4/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
 
 Download an APK, open it on your device, and follow Android's installation
 prompt. To update, install over your existing Axycord installation and restart
@@ -44,9 +44,14 @@ Axycord checks GitHub for stable updates and provides manual checks through its
 **Updates** screen. You control downloads and installation; the updater checks
 APK integrity, package, version, and signing identity before installation.
 
-[Release notes](https://github.com/Axycord/Axycord/releases/tag/v5.3) ·
-[Checksums](https://github.com/Axycord/Axycord/releases/download/v5.3/SHA256SUMS.txt) ·
+[Release notes](https://github.com/Axycord/Axycord/releases/tag/v5.4) ·
+[Checksums](https://github.com/Axycord/Axycord/releases/download/v5.4/SHA256SUMS.txt) ·
 [Release history](https://github.com/Axycord/Axycord/releases)
+
+## What's new in 5.4
+
+- Keeps the voice overlay visible while switching voice channels and allows it to return on the next call after service teardown.
+- Keeps profiles usable when a Profile Board widget is missing information or uses an unsupported type. Axycord's Badge Directory and customization remain available.
 
 ## What's new in 5.3
 
