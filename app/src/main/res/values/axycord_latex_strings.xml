@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_extra_axycord_only">Extra (Axycord Only)</string>
+    <string name="feature_latex_renderer">LaTeX Renderer</string>
+    <string name="feature_latex_renderer_description">Render LaTeX in chat code spans and blocks, including fractions, integrals and matrices.</string>
+</resources>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    >
+
+    <script>
+        window.MathJax = {
+            startup: {
+                typeset: false
+            },
+
+            tex: {
+                packages: ['base', 'ams'],
+
+                maxBuffer: 1536,
+
+                maxMacros: 300,
+
+                formatError: function (_jax, error) {
+                    throw error;
+                }
+            },
+
+            svg: {
+                fontCache: 'none'
+            },
+
+            options: {
+                enableMenu: false
+            }
+        };
+
+        window.axycordRenderLatex = function (
+            latex,
+            display,
+            color
+        ) {
+
+            if (
+                typeof MathJax.tex2svg !== 'function' ||
+                !MathJax.startup.document
+            ) {
+                return 'WAIT';
+            }
+
+            if (
+                /\\(?:def|gdef|edef|xdef|let|futurelet|newcommand|renewcommand|newenvironment|global|require|href|url|style|class|cssId|include|input)\b/.test(latex)
+            ) {
+                return null;
+            }
+
+            try {
+                const result = MathJax.tex2svg(
+                    latex,
+                    {
+                        display: display,
+                        em: 16,
+                        ex: 8
+                    }
+                );
+
+                if (
+                    result.querySelector(
+                        '[data-mml-node="merror"]'
+                    )
+                ) {
+                    return null;
+                }
+
+                const svg = result.querySelector('svg');
+
+                if (!svg) {
+                    return null;
+                }
+
+                return svg.outerHTML.replace(
+                    /currentColor/g,
+                    color
+                );
+
+            } catch (_) {
+                return null;
+            }
+        };
+    </script>
+
+    <script src="tex-svg.js"></script>
+
+</head>
+
+<body></body>
+</html>

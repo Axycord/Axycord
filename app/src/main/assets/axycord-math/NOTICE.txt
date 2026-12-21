@@ -1,0 +1,5 @@
+MathJax 3.2.2 (Apache-2.0) is bundled unmodified from mathjax@3.2.2/es5/tex-svg.js.
+Project: https://github.com/mathjax/MathJax/tree/3.2.2
+The license is in MathJax-LICENSE.txt. SVG drawing uses the existing AndroidSVG 1.4 dependency.
+LaTeX rendering was inspired by QuantumSoul's BetterDiscord LaTeX Renderer;
+no BetterDiscord plugin code is bundled.

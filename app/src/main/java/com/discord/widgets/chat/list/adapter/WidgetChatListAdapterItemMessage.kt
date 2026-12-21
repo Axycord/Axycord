@@ -65,6 +65,7 @@ import com.discord.utilities.textprocessing.DiscordParser
 import com.discord.utilities.textprocessing.MarkupEligibility
 import com.discord.utilities.textprocessing.MessagePreprocessor
 import com.discord.utilities.textprocessing.MessageRenderContext
+import com.discord.utilities.textprocessing.latex.ChatLatex
 import com.discord.utilities.textprocessing.node.SpoilerNode
 import com.discord.utilities.textprocessing.spans.SpoilerSpan
 import com.discord.utilities.time.TimeUtils
@@ -230,6 +231,7 @@ class WidgetChatListAdapterItemMessage(
 
     override fun onConfigure(position: Int, data: ChatListEntry) {
         super.onConfigure(position, data)
+        ChatLatex.unbind(itemText)
         pluginMessageHost.restoreDecorations()
         val entry = data as MessageEntry
 
@@ -292,6 +294,7 @@ class WidgetChatListAdapterItemMessage(
             pluginContext,
         )
         pluginMessageHost.decorate(pluginMessageViews, pluginContext)
+        if (spokenTextView === itemText) ChatLatex.bind(itemText, pluginContext.content)
         applyMessageCustomization()
     }
 
@@ -791,6 +794,8 @@ class WidgetChatListAdapterItemMessage(
      * an embed or attachment sat idle in a pooled row while the next message of that kind, in some
      * other row, inflated a fresh one inside the scrolling frame.
      */
+    internal fun releaseLatex() = ChatLatex.unbind(itemText)
+
     internal fun releaseAccessories() {
         val container = itemAttachments ?: return
         while (container.childCount > 0) releaseAccessory(container, container.childCount - 1)

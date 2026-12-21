@@ -11,18 +11,24 @@ object FeatureFlags {
     fun activeNowEnabled() = enabled(ClientSettings.activeNow)
     fun setActiveNowEnabled(enabled: Boolean) = setEnabled(ClientSettings.activeNow, enabled)
 
-    internal fun observeActiveNowEnabled(): Observable<Boolean> = Observable.defer {
+    internal fun observeActiveNowEnabled() = observeEnabled(ClientSettings.activeNow)
+
+    fun latexRendererEnabled() = enabled(ClientSettings.latexRenderer)
+    fun setLatexRendererEnabled(enabled: Boolean) = setEnabled(ClientSettings.latexRenderer, enabled)
+    internal fun observeLatexRendererEnabled() = observeEnabled(ClientSettings.latexRenderer)
+
+    private fun observeEnabled(setting: ClientSettings.BooleanSetting): Observable<Boolean> = Observable.defer {
         val preferences = SharedPreferencesProvider.getOrNull()
-        if (preferences == null) Observable.just(ClientSettings.activeNow.default)
+        if (preferences == null) Observable.just(setting.default)
         else Observable.create<Boolean> { subscriber ->
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (!subscriber.isUnsubscribed && (key == null || key == ClientSettings.activeNow.key)) {
-                    subscriber.onNext(ClientSettings.activeNow.get(preferences))
+                if (!subscriber.isUnsubscribed && (key == null || key == setting.key)) {
+                    subscriber.onNext(setting.get(preferences))
                 }
             }
             preferences.registerOnSharedPreferenceChangeListener(listener)
             subscriber.add(Subscriptions.create { preferences.unregisterOnSharedPreferenceChangeListener(listener) })
-            if (!subscriber.isUnsubscribed) subscriber.onNext(ClientSettings.activeNow.get(preferences))
+            if (!subscriber.isUnsubscribed) subscriber.onNext(setting.get(preferences))
         }
     }.distinctUntilChanged()
 

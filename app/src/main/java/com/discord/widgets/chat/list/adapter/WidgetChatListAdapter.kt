@@ -97,7 +97,7 @@ class WidgetChatListAdapter @JvmOverloads constructor(
                 captureVisibleMessageAnchor(field.list, value.list, evenIfUnmoved = false)
             } else if (newestGrew && pagingNewer) {
                 // The list holds its place by the bottom row, here the spinner, which the new page
-                // goes in above — it would follow the spinner down, land at the bottom again and
+                // goes in above ï¿½ it would follow the spinner down, land at the bottom again and
                 // fetch the next page, over and over until the present. Hold a message instead.
                 captureVisibleMessageAnchor(field.list, value.list, evenIfUnmoved = true)
             }
@@ -268,7 +268,10 @@ class WidgetChatListAdapter @JvmOverloads constructor(
 
     override fun onViewRecycled(holder: MGRecyclerViewHolder<*, ChatListEntry>) {
         super.onViewRecycled(holder)
-        (holder as? WidgetChatListAdapterItemMessage)?.releaseAccessories()
+        (holder as? WidgetChatListAdapterItemMessage)?.let {
+            it.releaseLatex()
+            it.releaseAccessories()
+        }
     }
 
     // region lifecycle
@@ -277,7 +280,21 @@ class WidgetChatListAdapter @JvmOverloads constructor(
      * Installs the touch, scroll and update handlers. Called from the host's `onResume`, because
      * the handlers publish into a store and must not keep doing so while the screen is away.
      */
+    private var latexFlagSubscription: rx.Subscription? = null
+    private var latexWasEnabled = com.discord.utilities.feature.FeatureFlags.latexRendererEnabled()
+
     fun setHandlers() {
+        if (latexFlagSubscription == null) {
+            latexFlagSubscription = com.discord.utilities.feature.FeatureFlags.observeLatexRendererEnabled().subscribe { enabled ->
+                if (enabled != latexWasEnabled) {
+                    latexWasEnabled = enabled
+                    recycler.post {
+                        if (!enabled) com.discord.utilities.textprocessing.latex.ChatLatex.close()
+                        notifyDataSetChanged()
+                    }
+                }
+            }
+        }
         if (pluginMessageRegistration == null) {
             pluginMessageRegistration = PluginUiRegistry.addMessageListener {
                 recycler.post(::notifyDataSetChanged)
@@ -347,6 +364,8 @@ class WidgetChatListAdapter @JvmOverloads constructor(
      * the difference between the loader idling and the loader paginating into a dead screen.
      */
     fun disposeHandlers() {
+        latexFlagSubscription?.unsubscribe()
+        latexFlagSubscription = null
         pluginMessageRegistration?.unregister()
         pluginMessageRegistration = null
         setOnUpdated { _, _ -> }

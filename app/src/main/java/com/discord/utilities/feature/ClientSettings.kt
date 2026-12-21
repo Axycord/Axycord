@@ -124,6 +124,7 @@ object ClientSettings {
     val gifUrlToInput = register(BooleanSetting("feature_gif_url_to_input"))
     val quickMessageActions = register(BooleanSetting("feature_quick_message_actions"))
     val copyInlineCode = register(BooleanSetting("feature_copy_inline_code"))
+    val latexRenderer = register(BooleanSetting("feature_latex_renderer", default = false))
     val mediaMosaic = register(BooleanSetting("feature_media_mosaic", true))
     val dataSaver = register(BooleanSetting("feature_data_saver"))
     val dataSaverMeteredOnly = register(BooleanSetting("feature_data_saver_metered_only"))

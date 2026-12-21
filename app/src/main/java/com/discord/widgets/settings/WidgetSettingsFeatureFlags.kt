@@ -55,24 +55,24 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         setActionBarDisplayHomeAsUpEnabled()
         val binding = WidgetSettingsFeatureFlagsBinding.bind(view).also { this.binding = it }
         bindPages(binding)
+        binding.settingsFeatureLatexRenderer.apply {
+            isChecked = FeatureFlags.latexRendererEnabled()
+            setOnCheckedListener(FeatureFlags::setLatexRendererEnabled)
+            setLabelTagText(R.string.feature_new_43)
+            setLabelTagVisibility(true)
+        }
         bindDoubleTapGestures(binding)
         binding.settingsFeatureLeftSwipeToReply.apply {
             isChecked = FeatureFlags.leftSwipeToReplyEnabled()
             setOnCheckedListener(FeatureFlags::setLeftSwipeToReplyEnabled)
-            setLabelTagText(R.string.feature_new_43)
-            setLabelTagVisibility(true)
         }
         binding.settingsFeatureFriendsChatShortcut.apply {
             isChecked = FeatureFlags.friendsChatShortcutEnabled()
             setOnCheckedListener(FeatureFlags::setFriendsChatShortcutEnabled)
-            setLabelTagText(R.string.feature_new_43)
-            setLabelTagVisibility(true)
         }
         binding.settingsFeatureFriendsCallShortcut.apply {
             isChecked = FeatureFlags.friendsCallShortcutEnabled()
             setOnCheckedListener(FeatureFlags::setFriendsCallShortcutEnabled)
-            setLabelTagText(R.string.feature_new_43)
-            setLabelTagVisibility(true)
         }
         binding.settingsFeatureComponentsV2Fix.apply {
             isChecked = FeatureFlags.componentsV2FixEnabled()
@@ -324,8 +324,6 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             )
         }
         refresh()
-        react.setLabelTagText(R.string.feature_new_43)
-        react.setLabelTagVisibility(true)
         react.setOnCheckedListener { enabled ->
             val turnOffTapTap = enabled && FeatureFlags.tapTapEnabled()
             FeatureFlags.setDoubleTapToReactEnabled(enabled)
@@ -384,6 +382,7 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             Triple(binding.featurePageMediaLink, binding.featurePageMedia, "Media"),
             Triple(binding.featurePageProfilesLink, binding.featurePageProfiles, "Profiles and Channels"),
             Triple(binding.featurePageAppearanceLink, binding.featurePageAppearance, "Appearance and Layout"),
+            Triple(binding.featurePageExtraLink, binding.featurePageExtra, getString(R.string.feature_extra_axycord_only)),
             Triple(binding.featurePageBackupLink, binding.featurePageBackup, "Cloud Backup"),
         ).forEach { (row, page, title) ->
             page.isVisible = page.id == selected

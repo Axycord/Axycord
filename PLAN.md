@@ -32,6 +32,10 @@ complete backend, device or feature parity.
 
 ### Integrations and feature gaps
 
+- Native LaTeX renders supported math in chat code spans offline. It defaults off
+  under Feature Flags → Extra (Axycord Only); its Boolean uses Cloud Backup.
+  Verify device rendering and cloud restore on a new build before release.
+
 - Verify Astro's end-to-end installation on an authorized test account. Exercise
   native account/server installs, permissions, cancellation, failed grants and
   legitimate browser handoffs without assuming every app supports native consent.

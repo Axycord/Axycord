@@ -16,6 +16,30 @@ class ClientPreferenceSnapshotTest {
     @After
     fun tearDown() = SharedPreferencesProvider.setInstanceForTesting(null)
 
+    @Test fun `native latex defaults off and restores both explicit states through cloud backup`() {
+        val source = preferences()
+        val destination = preferences()
+        val key = "prefs:default/feature_latex_renderer"
+        SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+        assertEquals(false, FeatureFlags.latexRendererEnabled())
+
+        for (enabled in listOf(true, false)) {
+            SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+            FeatureFlags.setLatexRendererEnabled(enabled)
+            val payload = ClientPreferenceSnapshot.capture(source)
+            assertEquals(enabled, payload.booleans[key])
+            val patch = AxycordSettingsBackupCodec.encodeForUpload("", payload)
+            val decoded = requireNotNull(AxycordSettingsBackupCodec.decode(patch.settings))
+            ClientPreferenceSnapshot.restore(destination, decoded)
+            SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+            assertEquals(enabled, FeatureFlags.latexRendererEnabled())
+        }
+
+        FeatureFlags.setLatexRendererEnabled(true)
+        ClientPreferenceSnapshot.restore(destination, Payload(emptyMap(), emptyMap()))
+        assertEquals(false, FeatureFlags.latexRendererEnabled())
+    }
+
     @Test fun `split status flags inherit legacy state and retain independent choices in new backups`() {
         val source = preferences()
         val prefs = source.getValue("default")
