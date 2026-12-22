@@ -3,9 +3,13 @@ package com.discord.widgets.servers
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.widget.AppCompatTextView
+import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
@@ -34,10 +38,15 @@ import com.discord.utilities.rx.ui
 import com.discord.utilities.view.extensions.getTextOrEmpty
 import com.discord.utilities.view.extensions.setTextAndVisibilityBy
 import com.discord.utilities.view.text.addBindedTextWatcher
+import com.discord.widgets.activenow.discordTypeface
+import com.discord.widgets.activenow.dp
+import com.discord.views.ThemedColor
 import com.discord.widgets.servers.settings.members.MembersCardRows
 import com.discord.widgets.settings.SettingsNavigation
 import com.discord.widgets.settings.SettingsStrings
 import com.discord.widgets.notice.WidgetNoticeDialog
+import java.text.NumberFormat
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import rx.Observable
 import rx.subjects.BehaviorSubject
@@ -62,6 +71,7 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
     private val modern by lazy { !FeatureFlags.legacyUiEnabled() }
 
     private var adapter: Adapter? = null
+    private var banCountView: TextView? = null
     private val filterPublisher = BehaviorSubject.create("")
     private val isSearching get() = filterPublisher.value.isNotBlank()
 
@@ -86,6 +96,22 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
         _binding = WidgetServerSettingsBansBinding.bind(view)
         setActionBarDisplayHomeAsUpEnabled()
         setActionBarTitle(R.string.bans)
+        appActivity?.toolbar?.let { toolbar ->
+            banCountView = AppCompatTextView(toolbar.context).apply {
+                textSize = 16f
+                typeface = context.discordTypeface(R.attr.font_primary_semibold, R.font.whitney_semibold)
+                setTextColor(ThemedColor.resolve(context, R.attr.colorHeaderPrimary, currentTextColor))
+                setPadding(context.dp(8), 0, context.dp(16), 0)
+                gravity = Gravity.CENTER_VERTICAL or Gravity.END
+                maxLines = 1
+                visibility = View.GONE
+                toolbar.addView(this, Toolbar.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.END or Gravity.CENTER_VERTICAL,
+                ))
+            }
+        }
 
         val recycler = binding.serverSettingsBansRecycler
         adapter = MGRecyclerAdapter.configure<Model.BanItem, Adapter>(Adapter(recycler, modern))
@@ -104,6 +130,8 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
     override fun onDestroyView() {
         binding.serverSettingsBansRecycler.adapter = null
         adapter = null
+        banCountView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        banCountView = null
         _binding = null
         super.onDestroyView()
     }
@@ -151,6 +179,22 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
         }
         // React Native titles the screen "Bans", without the guild underneath.
         if (!modern) setActionBarSubtitle(model.guildName)
+        banCountView?.let { countView ->
+            val count = formatBanHeaderCount(
+                model.totalBannedUsers,
+                model.isLoading,
+                model.isCountComplete,
+                LocaleManager().getPrimaryLocale(countView.context),
+            )
+            countView.text = count.orEmpty()
+            countView.contentDescription = count?.let { getString(R.string.bans) + ": " + it }
+            countView.visibility = if (count == null) View.GONE else View.VISIBLE
+        }
+        // Resolve the exact total while this screen is visible. Requests are sequential and
+        // stop with the last page; search or scrolling never creates duplicate requests.
+        if (isResumed && !model.isLoading && !model.isCountComplete) {
+            StoreStream.getBans().loadMoreBans(model.guildId)
+        }
         binding.serverSettingsBansViewFlipper.displayedChild = when {
             model.isLoading -> VIEW_INDEX_LOADING
             model.totalBannedUsers == 0 -> VIEW_INDEX_NO_BANS
@@ -235,6 +279,8 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
         val guildId: Long,
         val guildName: String?,
         val isLoading: Boolean,
+        val isCountComplete: Boolean = false,
+        val pageAfter: Long? = null,
     ) {
         data class BanItem(var ban: ModelBan? = null) : MGRecyclerDataPayload {
             override val type: Int = TYPE_BANNED_USER
@@ -265,9 +311,15 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
                     ban.user.globalName?.lowercase()?.let { fuzzyMatches(needle, it) } == true
             }
 
-            internal fun create(guild: Guild?, total: Int?, bans: List<BanItem>?): Model? =
+            internal fun create(
+                guild: Guild?,
+                total: Int?,
+                bans: List<BanItem>?,
+                isCountComplete: Boolean = false,
+                pageAfter: Long? = null,
+            ): Model? =
                 if (guild == null || total == null || bans == null) null
-                else Model(total, bans, guild.id, guild.name, false)
+                else Model(total, bans, guild.id, guild.name, false, isCountComplete, pageAfter)
 
             fun get(guildId: Long, searchPublisher: Observable<Search>): Observable<Model?> =
                 Observable.combineLatest(
@@ -283,7 +335,8 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
                     )
                 }.distinctUntilChanged().flatMap { canManage ->
                     if (!canManage) return@flatMap Observable.just(null)
-                    StoreStream.getBans().observeBans(guildId).flatMap { bans ->
+                    StoreStream.getBans().observeBanList(guildId).flatMap { snapshot ->
+                        val bans = snapshot.bans
                         if (bans == null) {
                             StoreStream.getGuilds().observeGuild(guildId).map { guild ->
                                 guild?.let { Model(0, emptyBansList, it.id, it.name, true) }
@@ -302,7 +355,9 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
                                         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.user.username })
                                         .map(::BanItem)
                                 },
-                            ) { guild, filtered -> create(guild, bans.size, filtered) }
+                            ) { guild, filtered ->
+                                create(guild, bans.size, filtered, snapshot.isComplete, snapshot.pageAfter)
+                            }
                         }
                     }
                 }.computationLatest().distinctUntilChanged()
@@ -337,6 +392,13 @@ class WidgetServerSettingsBans : AppFragment(R.layout.widget_server_settings_ban
 
         fun launch(context: Context, guildId: Long) = create(context, guildId)
     }
+}
+
+/** A partial list shows a lower bound; only a completed list may display an exact total. */
+internal fun formatBanHeaderCount(count: Int, loading: Boolean, complete: Boolean, locale: Locale): String? {
+    if (loading) return null
+    val formatted = NumberFormat.getIntegerInstance(locale).format(count)
+    return if (complete) formatted else "$formatted+"
 }
 
 /** Compatibility projection retained for the existing bans state unit test. */

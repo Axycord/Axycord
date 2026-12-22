@@ -5,8 +5,10 @@ import com.discord.models.domain.ModelBan
 import com.discord.models.guild.Guild
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class ServerSettingsBansViewModelTest {
 
@@ -25,6 +27,14 @@ class ServerSettingsBansViewModelTest {
         val filtered = state(guild, bans, "AL")
         assertEquals(2, filtered.totalBannedUsers)
         assertEquals(listOf("alpha"), filtered.bans.map { it.ban.user.username })
+    }
+
+    @Test
+    fun toolbarCountIsHiddenWhileLoadingAndExactAfterFinalPage() {
+        assertNull(formatBanHeaderCount(0, loading = true, complete = false, locale = Locale.US))
+        assertEquals("0", formatBanHeaderCount(0, loading = false, complete = true, locale = Locale.US))
+        assertEquals("1,000+", formatBanHeaderCount(1000, loading = false, complete = false, locale = Locale.US))
+        assertEquals("1,001", formatBanHeaderCount(1001, loading = false, complete = true, locale = Locale.US))
     }
 
     private fun state(
