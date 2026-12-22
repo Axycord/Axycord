@@ -183,7 +183,7 @@ class UserProfileNotesSuggestionsAffinitiesTest {
     }
 
     @Test
-    fun notesLoadOnceTrackGatewayAndSaveThenClearOnReadyAndLogout() {
+    fun notesLoadOnceTrackGatewayPreserveOnReconnectAndClearOnLogout() {
         val harness = Harness()
         var loads = 0
         lateinit var loaded: (ModelUserNote) -> Unit
@@ -211,7 +211,8 @@ class UserProfileNotesSuggestionsAffinitiesTest {
         assertEquals("saved", (store.getNotesByUserId()[2] as StoreUserNotes.UserNoteState.Loaded).note.note)
         harness.dispatcher.schedule { store.handleConnectionOpen() }
         harness.run()
-        assertTrue(store.getNotesByUserId().isEmpty())
+        // READY has no notes payload; reconnect must retain notes for the same account.
+        assertEquals("saved", (store.getNotesByUserId()[2] as StoreUserNotes.UserNoteState.Loaded).note.note)
         harness.dispatcher.schedule { store.handlePreLogout() }
         harness.run()
         assertTrue(store.getNotesByUserId().isEmpty())
