@@ -142,6 +142,21 @@ internal fun formulasIn(
         covered.fill(true, start, end)
     }
 
+    // Accept ordinary dollar-delimited math as well as math wrapped in Discord inline code.
+    // Do not reinterpret unrelated code blocks, spoilers, or a bare dollar amount.
+    val plainMath = Regex("""(?<![\\$])\$\$[^\r\n$]+\$\$(?![$])|(?<![\\$])\$[^\r\n$]+\$(?![$])""")
+    for (match in plainMath.findAll(text)) {
+        val start = match.range.first
+        val end = match.range.last + 1
+        if ((start until end).any { covered[it] }) continue
+        if (text.getSpans(start, end, EquationSpan::class.java).isNotEmpty()) continue
+        if (text.getSpans(start, end, CodeCopySpan::class.java).isNotEmpty()) continue
+        if (text.getSpans(start, end, BlockBackgroundSpan::class.java).isNotEmpty()) continue
+        val formula = parseFormula(match.value) ?: continue
+        if (!formula.display && formula.tex.none { it in "\\^_+=-*/<>[]{}()" }) continue
+        out.add(FormulaRange(start, end, formula))
+        covered.fill(true, start, end)
+    }
     return out.sortedBy(FormulaRange::start)
 }
 

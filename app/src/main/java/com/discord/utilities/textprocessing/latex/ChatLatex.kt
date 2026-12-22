@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.TextView
 import com.discord.plugins.PluginSettingsImpl
+import com.discord.plugins.PluginRuntime
 import com.discord.plugins.PluginUiRegistry
 import com.discord.utilities.feature.FeatureFlags
 import kotlin.math.roundToInt
@@ -104,7 +105,11 @@ internal class EquationQueue {
                     job.width
                 )
 
-                val hit = cache.get(key) ?: return key
+                val hit = cache.get(key)
+                if (hit == null) {
+                    applyReady(job, view, current)
+                    return key
+                }
 
                 hit.span?.let {
                     job.ready.add(range to it)
@@ -121,19 +126,21 @@ internal class EquationQueue {
                 jobs.addLast(job)
             }
 
-            if (job.ready.isNotEmpty()) {
-                val result = current as? Spannable ?: SpannableStringBuilder(current)
-
-                for ((range, span) in job.ready) {
-                    result.insertEquation(range, span)
-                }
-
-                job.ready.clear()
-                if (result !== current) view.text = result
-            }
+            applyReady(job, view, current)
         }
 
         return null
+    }
+
+    private fun applyReady(job: Job, view: TextView, current: Spanned) {
+        if (job.ready.isEmpty()) return
+        // Keep the existing Drawee-backed emoji/mention spans attached when possible.
+        val result = current as? Spannable ?: SpannableStringBuilder(current)
+        for ((range, span) in job.ready) result.insertEquation(range, span)
+        job.ready.clear()
+        if (result !== current) view.text = result
+        view.requestLayout()
+        view.invalidate()
     }
 
     fun clear() {
@@ -159,7 +166,7 @@ internal object ChatLatex {
 
     private var busy = false
 
-    private var failed = false
+    private var failedAt = 0L
 
     fun unbind(view: TextView) {
         queue.cancel(view)
@@ -171,7 +178,8 @@ internal object ChatLatex {
         // Keep Axycord's spoiler behavior intact.
         // Math inside spoilers is left as code.
         if (
-            !FeatureFlags.latexRendererEnabled() || failed ||
+            !FeatureFlags.latexRendererEnabled() ||
+            (failedAt != 0L && android.os.SystemClock.elapsedRealtime() - failedAt < 5_000L) ||
             raw.length > 8000 ||
             "||" in raw ||
             ('$' !in raw && '\\' !in raw)
@@ -182,6 +190,7 @@ internal object ChatLatex {
         val formulas = formulasIn(text)
 
         if (formulas.isEmpty() || superPluginRenders(view.context)) return
+        android.util.Log.d("AxycordLatex", "Queued " + formulas.size + " equation(s)")
 
         bindings[view] = Unit
 
@@ -282,6 +291,7 @@ internal object ChatLatex {
             ) {
                 if (view === web && url == MATH_PAGE) {
                     loaded = true
+                    android.util.Log.d("AxycordLatex", "Offline renderer page finished")
                     drain()
                 }
             }
@@ -293,7 +303,7 @@ internal object ChatLatex {
             if (renderer === web && !loaded) {
                 unavailable()
             }
-        }, 4500)
+        }, 15000)
     }
 
     private fun drain() {
@@ -338,12 +348,12 @@ internal object ChatLatex {
                 JSONTokener(raw ?: "null").nextValue() as? String
             }.getOrNull()
 
-            if (result == "WAIT" && retry < 15) {
+            if (result == "WAIT" && retry < 60) {
                 main.postDelayed({
                     if (renderer === web) {
                         evaluate(renderer, key, retry + 1)
                     }
-                }, 150)
+                }, 250)
 
                 return@evaluateJavascript
             }
@@ -361,6 +371,7 @@ internal object ChatLatex {
                 )
             }
 
+            android.util.Log.d("AxycordLatex", if (span != null) "Equation rendered" else "Equation could not be rendered")
             queue.complete(key, span)
 
             busy = false
@@ -378,6 +389,10 @@ internal object ChatLatex {
 
     // The private plugin and built-in renderer can coexist without decorating the same view twice.
     private fun superPluginRenders(context: Context): Boolean {
+        // SuperPlugin 4.4 has message decorators but no LaTeX implementation.
+        // Its persisted 4.5 test preference can survive a downgrade, so it cannot claim the renderer.
+        val plugin = PluginRuntime.manifest(SUPERPLUGIN_ID) ?: return false
+        if (plugin.versionCode < 12) return false
         if (PluginUiRegistry.messageDecorators().none { it.owner == SUPERPLUGIN_ID }) return false
         val settings = superPluginSettings ?: PluginSettingsImpl(context.applicationContext, SUPERPLUGIN_ID)
             .also { superPluginSettings = it }
@@ -386,7 +401,7 @@ internal object ChatLatex {
 
     private fun unavailable() {
         close()
-        failed = true
+        failedAt = android.os.SystemClock.elapsedRealtime()
     }
 
     fun close() {
@@ -400,7 +415,7 @@ internal object ChatLatex {
 
         loaded = false
         busy = false
-        failed = false
+        failedAt = 0L
 
         bindings.keys.toList().forEach(::strip)
 

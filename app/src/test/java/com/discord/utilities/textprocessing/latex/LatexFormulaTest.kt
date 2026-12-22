@@ -437,4 +437,12 @@ class LatexFormulaTest {
             )
         )
     }
+
+    @Test fun bareDollarMathRendersWithoutTreatingCurrencyOrCodeAsMath() {
+        val equation = "\$x^2\$"
+        val display = "\$\$a+b\$\$"
+        val ordinary = "\$12\$"
+        val input = SpannableString("$equation $display $ordinary")
+        assertEquals(listOf("x^2", "a+b"), formulasIn(input).map { it.formula.tex })
+    }
 }
