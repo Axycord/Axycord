@@ -478,7 +478,7 @@ class WidgetEditUserOrGuildMemberProfile : AppFragment(R.layout.widget_settings_
         binding.displayNameStylesHeader.visibility = View.VISIBLE
         binding.displayNameStylesCard.visibility = View.VISIBLE
         val member = loaded.guild?.id?.let { StoreStream.getGuilds().getMember(it, loaded.user.id) }
-        val styles = DisplayNameStyleUtils.resolve(loaded.user, member)
+        val styles = DisplayNameStyleUtils.resolveProfile(loaded.user, member, loaded.userProfile)
         binding.displayNameStylesRowPreview.text = loaded.user.getDisplayName(member?.nick)
         DisplayNameStyleRenderer.apply(
             binding.displayNameStylesRowPreview,

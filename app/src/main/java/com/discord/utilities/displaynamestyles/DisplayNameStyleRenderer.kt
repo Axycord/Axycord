@@ -72,7 +72,9 @@ object DisplayNameStyleRenderer {
         if (styles == null) return false
         if (!overrideSettings && !StoreStream.getAccessibility().isDisplayNameStylesEnabled()) return false
 
-        DisplayNameStyleFonts.typefaceFor(view.context, styles.fontId)?.let { view.typeface = it }
+        DisplayNameStyleFonts.typefaceFor(view.context, styles.fontId)?.let { selected ->
+            if (view is DisplayNameTextView) view.setNameTypeface(selected) else view.typeface = selected
+        }
         if (mode == Mode.FONT) return false
 
         val colors = styles.colors
@@ -146,7 +148,10 @@ object DisplayNameStyleRenderer {
         view.paint.style = Paint.Style.FILL
         view.paint.strokeWidth = 0f
         view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
-        (view as? DisplayNameTextView)?.clearNameLayers()
+        (view as? DisplayNameTextView)?.apply {
+            clearNameLayers()
+            setNameTypeface(null)
+        }
         view.typeface = defaultTypeface(view)
         view.setTextColor(defaultColor)
         (view.text as? Spannable)?.let { text ->

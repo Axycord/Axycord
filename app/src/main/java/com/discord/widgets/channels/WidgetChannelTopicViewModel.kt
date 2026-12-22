@@ -9,6 +9,7 @@ import com.discord.api.channel.getDMRecipient
 import com.discord.api.channel.getDisplayName
 import com.discord.api.channel.isGroup
 import com.discord.api.channel.isPrivate
+import com.discord.api.user.DisplayNameStyles
 import com.discord.api.role.GuildRole
 import com.discord.app.AppViewModel
 import com.discord.models.member.GuildMember
@@ -196,6 +197,7 @@ class WidgetChannelTopicViewModel(
         data class DM(
             val recipientName: String?,
             val recipientUserId: Long?,
+            val recipientStyle: DisplayNameStyles? = null,
             /** Per-guild nicknames for the recipient, shown by [UserAkaView] as "aka …". */
             val recipientNicknames: Set<String>,
             val guildMembers: List<GuildMember>,
@@ -311,6 +313,7 @@ class WidgetChannelTopicViewModel(
                     ViewState.DM(
                         recipientName = recipient?.let { nickOrUsername(it, storeState.channel) },
                         recipientUserId = recipientId,
+                        recipientStyle = recipient?.displayNameStyles,
                         recipientNicknames = members.mapNotNull { it.nick }.toSet(),
                         guildMembers = members,
                         channelId = storeState.channel.id,

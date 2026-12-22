@@ -266,9 +266,14 @@ class StoreUserProfile(
     private fun handleUser(user: User) {
         StoreThreadScheduler.assertCurrentThread()
         val profile = profiles[user.id] ?: return
-        profiles[user.id] = profile.copy(user = user)
+        fun updated(previous: User) = user.copy(
+            displayNameStyles = user.displayNameStyles ?: previous.displayNameStyles,
+        )
+        profiles[user.id] = profile.copy(user = updated(profile.user))
         profilesByScope.entries.forEach { entry ->
-            if (entry.key.userId == user.id) entry.setValue(entry.value.copy(user = user))
+            if (entry.key.userId == user.id) {
+                entry.setValue(entry.value.copy(user = updated(entry.value.user)))
+            }
         }
         markChanged()
     }

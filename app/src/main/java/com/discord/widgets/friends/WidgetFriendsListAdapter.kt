@@ -9,6 +9,8 @@ import androidx.annotation.StringRes
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.i18n.FormatUtils
 import com.discord.models.domain.ModelUserRelationship
 import com.discord.models.user.User
@@ -111,6 +113,7 @@ class WidgetFriendsListAdapter(recycler: RecyclerView) :
             name.text = item.user.getDisplayName(
                 StoreStream.getUserRelationships().getNickname(item.user.id),
             )
+            DisplayNameStyleRenderer.apply(name, DisplayNameStyleUtils.resolve(item.user), DisplayNameStyleRenderer.Mode.FONT)
             status.setPresence(item.presence)
             PresenceUtils.setStatusLineWithLeadingIcon(
                 item.presence,

@@ -6,6 +6,7 @@ import com.discord.api.user.Collectibles
 import com.discord.api.user.DisplayNameStyles
 import com.discord.api.user.User
 import com.discord.api.utcdatetime.UtcDateTime
+import com.discord.nullserializable.NullSerializable
 
 data class GuildMember(
     val guildId: Long,
@@ -23,6 +24,6 @@ data class GuildMember(
     val communicationDisabledUntil: UtcDateTime? = null,
     val avatarDecorationData: AvatarDecorationData? = null,
     val collectibles: Collectibles? = null,
-    val displayNameStyles: DisplayNameStyles? = null,
+    val displayNameStyles: NullSerializable<DisplayNameStyles>? = null,
     val flags: Int = 0,
 )

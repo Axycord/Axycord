@@ -5,6 +5,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
 import com.discord.i18n.I18nHooks
 import com.discord.i18n.i18nFormat
 import com.discord.i18n.i18nPlural
@@ -44,6 +45,7 @@ class WidgetChatListAdapterItemPrivateChannelStart(
         val channelName = entry.channelName.takeUnless(String::isBlank)
             ?: header.context.getString(R.string.unnamed)
         header.text = channelName
+        DisplayNameStyleRenderer.apply(header, entry.recipientStyle, DisplayNameStyleRenderer.Mode.FONT)
 
         IconUtils.setIcon(
             channelImage,

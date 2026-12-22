@@ -88,7 +88,7 @@ data class GuildMember(
                 bio = apiGuildMember.bio,
                 communicationDisabledUntil = apiGuildMember.communicationDisabledUntil,
                 collectibles = apiGuildMember.collectibles,
-                displayNameStyles = apiGuildMember.displayNameStyles,
+                displayNameStyles = apiGuildMember.displayNameStyles?.value,
                 avatarDecoration = apiGuildMember.avatarDecorationData,
                 flags = apiGuildMember.flags,
                 roleColors = colorRole?.colors?.takeIf { it.secondaryColor != null },

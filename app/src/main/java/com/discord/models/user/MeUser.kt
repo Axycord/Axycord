@@ -3,6 +3,7 @@ package com.discord.models.user
 import com.discord.api.premium.PremiumTier
 import com.discord.api.user.AvatarDecorationData
 import com.discord.api.user.Collectibles
+import com.discord.api.user.DisplayNameStyles
 import com.discord.api.user.NsfwAllowance
 import com.discord.api.user.Phone
 import com.discord.api.user.PrimaryGuild
@@ -33,6 +34,7 @@ data class MeUser(
     val storeCountry: UserStoreCountry? = null,
     override val primaryGuild: PrimaryGuild? = null,
     override val typingIndicatorStyle: com.discord.api.user.TypingIndicatorStyle? = null,
+    override val displayNameStyles: DisplayNameStyles? = null,
 ) : User {
     constructor(user: com.discord.api.user.User) : this(
         id = user.id,
@@ -59,6 +61,7 @@ data class MeUser(
         storeCountry = user.storeCountry,
         primaryGuild = user.primaryGuild,
         typingIndicatorStyle = user.typingIndicatorStyle?.value,
+        displayNameStyles = user.displayNameStyles?.value?.cacheSafe(),
     )
 
     val hasBirthday = nsfwAllowance != NsfwAllowance.UNKNOWN

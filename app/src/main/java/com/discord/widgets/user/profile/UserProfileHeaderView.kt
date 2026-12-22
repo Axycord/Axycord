@@ -197,7 +197,7 @@ class UserProfileHeaderView(context: Context, attrs: AttributeSet) : LinearLayou
         // The profile is where a style is meant to be seen, so this is one of the few surfaces
         // that draws the colour and effect rather than only the font.
         binding.userProfileHeaderPrimaryName.setDisplayNameStyles(
-            DisplayNameStyleUtils.resolve(user, member),
+            DisplayNameStyleUtils.resolveProfile(user, member, state.userProfile),
         )
         // Reference: the username and pronouns share one line, joined by a divider dot.
         // The aka row already names the account, so only the pronouns survive alongside it.

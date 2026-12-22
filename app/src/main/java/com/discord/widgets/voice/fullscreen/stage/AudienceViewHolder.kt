@@ -5,6 +5,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.utilities.icon.IconUtils
 import com.discord.views.CutoutView
 import com.discord.views.VitoImageView
@@ -38,6 +40,9 @@ class AudienceViewHolder(adapter: StageCallAdapter) :
         raisedHand.isActivated = voiceUser.isInvitedToSpeak
 
         name.text = voiceUser.displayName
+        DisplayNameStyleRenderer.apply(
+            name, DisplayNameStyleUtils.resolve(voiceUser.user, voiceUser.guildMember), DisplayNameStyleRenderer.Mode.FONT,
+        )
         val blockedBadge = if (item.isBlocked) {
             ContextCompat.getDrawable(name.context, R.drawable.ic_blocked_12dp)?.apply {
                 setTint(ContextCompat.getColor(name.context, R.color.status_red_500))

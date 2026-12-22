@@ -15,6 +15,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.app.AppScreenRouter
 import com.discord.models.guild.Guild
 import com.discord.models.presence.Presence
@@ -104,10 +106,12 @@ class WidgetUserMutualFriends : AppFragment(R.layout.widget_user_mutual_friends)
         fun bind(friend: Friend) {
             itemView.setOnClickListener { WidgetUserSheet.show(parentFragmentManager, friend.user.id) }
             itemView.contentDescription = friend.user.username
-            itemView.findViewById<TextView>(R.id.user_profile_adapter_item_friend_user_name).text =
-                friend.user.getDisplayName(
+            itemView.findViewById<TextView>(R.id.user_profile_adapter_item_friend_user_name).apply {
+                text = friend.user.getDisplayName(
                     StoreStream.getUserRelationships().getNickname(friend.user.id),
                 )
+                DisplayNameStyleRenderer.apply(this, DisplayNameStyleUtils.resolve(friend.user), DisplayNameStyleRenderer.Mode.FONT)
+            }
             itemView.findViewById<StatusView>(R.id.user_profile_adapter_item_friend_status).setPresence(friend.presence)
             itemView.findViewById<SimpleDraweeSpanTextView>(R.id.user_profile_adapter_item_friend_user_game).apply {
                 PresenceUtils.setStatusLineWithLeadingIcon(friend.presence, friend.isApplicationStreaming == true, this, true)

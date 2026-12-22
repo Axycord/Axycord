@@ -11,6 +11,8 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.stores.StoreStream
 import com.discord.api.channel.Channel
 import com.discord.api.channel.getDisplayNameOrDefault
 import com.discord.app.AppFragment
@@ -172,6 +174,10 @@ class WidgetChannelTopic : AppFragment(R.layout.widget_channel_topic) {
         channelTopicTitle.isVisible = !renderedTopic.topic.isNullOrBlank() && !isDmState
         configureEllipsis()
         channelName.text = renderedTopic.channelName
+        val nameStyle = (viewState as? ViewState.DM)?.let { dm ->
+            dm.recipientUserId?.let { StoreStream.getUsers().getUsers()[it]?.displayNameStyles } ?: dm.recipientStyle
+        }
+        DisplayNameStyleRenderer.apply(channelName, nameStyle, DisplayNameStyleRenderer.Mode.FONT)
         moreIcon.setOnClickListener { onClickMore(viewState) }
     }
 

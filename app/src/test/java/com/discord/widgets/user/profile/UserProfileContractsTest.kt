@@ -24,6 +24,25 @@ import org.junit.Test
 
 class UserProfileContractsTest {
     @Test
+    fun displayNameStyleResolvesProfileResponseAndGuildPrecedence() {
+        val account = com.discord.api.user.DisplayNameStyles(3, 3, listOf(0x00FFFF))
+        val guild = com.discord.api.user.DisplayNameStyles(8, 2, listOf(0x123456, 0x654321))
+        val fresh = com.discord.api.user.User(2, "target", displayNameStyles = NullSerializable.Value(account))
+        val profile = UserProfile(user = fresh)
+        val stale = CoreUser(id = 2, username = "target")
+        val member = GuildMember().copy(userId = 2, guildId = 10, displayNameStyles = guild)
+        val resolve = com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
+        assertEquals(account, resolve.resolveProfile(stale, null, profile, false))
+        assertEquals(guild, resolve.resolveProfile(stale, member, profile, false))
+        assertEquals(account, resolve.resolveProfile(stale, member, profile, true))
+        assertEquals(account, MeUser(fresh).displayNameStyles)
+        assertEquals(account, resolve.resolveProfile(CoreUser(fresh), null, UserProfile(), false))
+        assertNull(resolve.resolveProfile(stale, null, profile.copy(user = fresh.copy(id = 3)), false))
+        assertNull(resolve.resolveProfile(CoreUser(fresh), null,
+            profile.copy(user = fresh.copy(displayNameStyles = NullSerializable.Null())), false))
+    }
+
+    @Test
     fun parsesModernProfileThemeMetadata() {
         val profile = GsonBuilder()
             .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)

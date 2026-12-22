@@ -265,7 +265,11 @@ class StoreGuilds(
         val computedMembers = guildMembersComputed.getOrPut(guildId) { HashMap() }
         val old = members[userId]
         val stored = if (!isFullGuildMember && old != null) {
-            member.copy(bio = old.bio, banner = old.banner)
+            member.copy(
+                bio = old.bio,
+                banner = old.banner,
+                displayNameStyles = member.displayNameStyles ?: old.displayNameStyles,
+            )
         } else {
             member
         }

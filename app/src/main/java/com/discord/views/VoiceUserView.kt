@@ -15,6 +15,8 @@ import android.widget.LinearLayout
 import androidx.annotation.DimenRes
 import androidx.annotation.MainThread
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.databinding.ViewVoiceUserBinding
 import com.discord.api.user.AvatarDecorationData
 import com.discord.stores.StoreVoiceParticipants
@@ -136,6 +138,9 @@ class VoiceUserView @JvmOverloads constructor(
             })
         }
         binding.voiceUserNameDisplay.text = voiceUser.displayName
+        DisplayNameStyleRenderer.apply(
+            binding.voiceUserNameDisplay, DisplayNameStyleUtils.resolve(voiceUser.user, voiceUser.guildMember), DisplayNameStyleRenderer.Mode.FONT,
+        )
         setVoiceState(voiceDisplayState(voiceUser))
         updateStatusIndicators(voiceUser)
     }

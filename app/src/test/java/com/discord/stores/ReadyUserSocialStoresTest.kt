@@ -92,6 +92,52 @@ class ReadyUserSocialStoresTest {
     }
 
     @Test
+    fun displayNameStylesSurviveReadyAndSparseUpdatesAndClearExplicitly() {
+        val scheduler = TestScheduler()
+        val deck = ObservationDeck()
+        val dispatcher = Dispatcher(scheduler)
+        val cache = Persister("test-name-style-${System.nanoTime()}", StoreUser.EMPTY_ME_USER)
+        val store = StoreUser(dispatcher, deck, cache)
+        dispatcher.registerDispatchHandlers(StoreV2DispatchHandler(listOf(store), deck))
+        val initial = com.discord.api.user.DisplayNameStyles(3, 3, listOf(0x00FFFF))
+        val changed = com.discord.api.user.DisplayNameStyles(8, 2, listOf(0x123456, 0x654321))
+        val payload = readyPayload().apply {
+            me = requireNotNull(me).copy(displayNameStyles = NullSerializable.Value(initial))
+        }
+        dispatcher.schedule {
+            store.handleConnectionOpen(payload)
+            store.handleFriendSuggestionCreate(ApiUser(77, "friend", displayNameStyles = NullSerializable.Value(initial)))
+        }
+        scheduler.triggerActions()
+        assertEquals(initial, store.getMe().displayNameStyles)
+        assertEquals(initial, store.getUsers()[42L]?.displayNameStyles)
+        assertEquals(initial, store.getUsers()[77L]?.displayNameStyles)
+        dispatcher.schedule {
+            store.handleUserUpdated(ApiUser(42, "me", displayNameStyles = NullSerializable.Value(changed)))
+            store.handleUserUpdated(ApiUser(77, "friend", displayNameStyles = NullSerializable.Value(changed)))
+            store.handleUserUpdated(ApiUser(42, "me"))
+            store.handleUserUpdated(ApiUser(77, "friend"))
+        }
+        scheduler.triggerActions()
+        assertEquals(changed, store.getMe().displayNameStyles)
+        assertEquals(changed, store.getUsers()[77L]?.displayNameStyles)
+        assertTrue(cache.persistNow())
+        val restored = StoreUser(dispatcher, deck, Persister(cache.key, StoreUser.EMPTY_ME_USER))
+        dispatcher.registerDispatchHandlers(StoreV2DispatchHandler(listOf(restored), deck))
+        dispatcher.schedule { restored.restore() }
+        scheduler.triggerActions()
+        assertEquals(changed, restored.getMe().displayNameStyles)
+        dispatcher.registerDispatchHandlers(StoreV2DispatchHandler(listOf(store), deck))
+        dispatcher.schedule {
+            store.handleUserUpdated(ApiUser(42, "me", displayNameStyles = NullSerializable.Null()))
+            store.handleUserUpdated(ApiUser(77, "friend", displayNameStyles = NullSerializable.Null()))
+        }
+        scheduler.triggerActions()
+        assertNull(store.getMe().displayNameStyles)
+        assertNull(store.getUsers()[77L]?.displayNameStyles)
+    }
+
+    @Test
     fun sparseUsersMergeAndMissingRequestsAreDeduplicatedAndSerialized() {
         val scheduler = TestScheduler()
         val deck = ObservationDeck()

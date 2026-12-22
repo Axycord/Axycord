@@ -8,6 +8,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.api.channel.Channel
 import com.discord.api.channel.isGuildTextyChannel
 import com.discord.api.channel.isGuildVocalChannel
@@ -74,6 +76,7 @@ class AutocompleteItemViewHolder(
         val displayName = item.user.getDisplayName(item.nickname)
         val accountName = item.user.getUserNameWithDiscriminator()
         name.text = displayName
+        DisplayNameStyleRenderer.apply(name, DisplayNameStyleUtils.resolve(item.user, item.guildMember), DisplayNameStyleRenderer.Mode.FONT)
         nameRight.visibility = if (accountName.toString() == displayName) View.GONE else View.VISIBLE
         nameRight.text = accountName
         avatar.visibility = View.VISIBLE
@@ -168,6 +171,7 @@ class AutocompleteItemViewHolder(
         nameRight.visibility = View.GONE
         name.text = null
         name.setTextColor(defaultItemTextColor)
+        DisplayNameStyleRenderer.apply(name, null, DisplayNameStyleRenderer.Mode.FONT, defaultItemTextColor)
         description.text = null
         description.visibility = View.GONE
         emojiView.text = null

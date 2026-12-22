@@ -97,6 +97,7 @@ data class WidgetChatListModelTop(val item: ChatListEntry) {
                     channelIcon = IconUtils.getForChannel(channel),
                     isSystemDM = channel.isSystemDM(),
                 avatarDecoration = channel.getDMRecipient()?.avatarDecoration,
+                recipientStyle = channel.getDMRecipient()?.displayNameStyles,
                     mutualGuilds = inputs.mutualGuilds,
                 )
             }

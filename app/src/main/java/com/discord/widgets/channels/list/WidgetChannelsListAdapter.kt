@@ -1194,7 +1194,7 @@ class WidgetChannelsListAdapter(
             name.setTextColor(textColor(item))
             DisplayNameStyleRenderer.apply(
                 name,
-                DisplayNameStyleUtils.resolve(channel.getDMRecipient()),
+                DisplayNameStyleUtils.resolve(channel.recipients?.singleOrNull()?.takeIf { channel.type == Channel.DM }),
                 if (item.selected) DisplayNameStyleRenderer.Mode.FULL else DisplayNameStyleRenderer.Mode.FONT,
                 textColor(item),
             )

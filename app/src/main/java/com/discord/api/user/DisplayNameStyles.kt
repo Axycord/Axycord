@@ -23,6 +23,10 @@ data class DisplayNameStyles(
     val colors: List<Int> = emptyList(),
 ) : Serializable {
 
+    /** Kryo cannot reconstruct the fixed-size and singleton lists made by listOf. */
+    internal fun cacheSafe(): DisplayNameStyles =
+        if (colors is ArrayList<*>) this else copy(colors = ArrayList(colors.orEmpty()))
+
     companion object {
         const val FONT_BANGERS = 1
         const val FONT_BIO_RHYME = 2

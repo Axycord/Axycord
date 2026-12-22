@@ -306,6 +306,7 @@ object ChatListRows {
                 channelIcon = IconUtils.getForChannel(channel),
                 isSystemDM = channel.isSystemDM(),
                 avatarDecoration = channel.getDMRecipient()?.avatarDecoration,
+                recipientStyle = channel.getDMRecipient()?.displayNameStyles,
                 // Mutual guilds come from `StoreUserMutualGuilds`, which does not exist yet.
                 mutualGuilds = emptyList(),
             )

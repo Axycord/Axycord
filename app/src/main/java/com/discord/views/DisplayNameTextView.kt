@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.util.AttributeSet
 import androidx.annotation.ColorInt
 import com.discord.utilities.view.text.SimpleDraweeSpanTextView
@@ -26,6 +27,23 @@ class DisplayNameTextView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : SimpleDraweeSpanTextView(context, attrs, defStyleAttr) {
+
+    // A selected display-name font takes precedence over text appearance or app-wide font changes.
+    private var nameTypeface: Typeface? = null
+
+    fun setNameTypeface(typeface: Typeface?) {
+        nameTypeface = typeface
+        if (typeface != null) super.setTypeface(typeface)
+    }
+
+    override fun setTypeface(tf: Typeface?) {
+        super.setTypeface(nameTypeface ?: tf)
+    }
+
+    override fun setTypeface(tf: Typeface?, style: Int) {
+        val selected = nameTypeface
+        if (selected != null) super.setTypeface(selected) else super.setTypeface(tf, style)
+    }
 
     /** An outline drawn under the fill, in its own colour. */
     private var strokeColor: Int? = null

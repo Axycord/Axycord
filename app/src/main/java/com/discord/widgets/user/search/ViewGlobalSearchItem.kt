@@ -17,6 +17,8 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import com.discord.api.channel.getDisplayName
 import com.discord.R
+import com.discord.utilities.displaynamestyles.DisplayNameStyleRenderer
+import com.discord.utilities.displaynamestyles.DisplayNameStyleUtils
 import com.discord.api.channel.Channel
 import com.discord.models.user.User
 import com.discord.utilities.color.ColorCompat
@@ -61,6 +63,7 @@ class ViewGlobalSearchItem @JvmOverloads constructor(
     }
 
     fun configure(data: WidgetGlobalSearchModel.ItemDataPayload) {
+        DisplayNameStyleRenderer.apply(name, null, DisplayNameStyleRenderer.Mode.FONT)
         guildIcon.visibility = View.GONE
         icon.visibility = View.VISIBLE
         mentions.setTextAndVisibility(data.mentions.takeIf { it > 0 }?.toString())
@@ -97,6 +100,7 @@ class ViewGlobalSearchItem @JvmOverloads constructor(
                 description.isAllCaps = false
             }
             Channel.DM -> {
+                DisplayNameStyleRenderer.apply(name, DisplayNameStyleUtils.resolve(data.channel.recipients?.firstOrNull()), DisplayNameStyleRenderer.Mode.FONT)
                 description.setTextAndVisibility(data.presence?.activities.orEmpty().firstOrNull()?.let { it.state ?: it.details ?: it.name })
                 description.isAllCaps = false
                 val recipient = data.channel.recipients?.firstOrNull()
@@ -131,6 +135,7 @@ class ViewGlobalSearchItem @JvmOverloads constructor(
         icon.setImageURI(userAvatar(data.user))
         group.text = if (data.isFriend) context.getText(R.string.friends) else null
         name.text = styledText(data.matchedResult, data.matchedResult.value.toString())
+        DisplayNameStyleRenderer.apply(name, DisplayNameStyleUtils.resolve(data.user), DisplayNameStyleRenderer.Mode.FONT)
         name.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         group.setTextAndVisibility(data.aliases.firstOrNull())
         description.isAllCaps = false

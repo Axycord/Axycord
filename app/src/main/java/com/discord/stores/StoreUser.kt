@@ -270,6 +270,7 @@ class StoreUser(
         avatarDecoration = merge(old.avatarDecoration, new.avatarDecorationData),
         primaryGuild = new.primaryGuild ?: old.primaryGuild,
         typingIndicatorStyle = merge(old.typingIndicatorStyle, new.typingIndicatorStyle),
+        displayNameStyles = merge(old.displayNameStyles, new.displayNameStyles)?.cacheSafe(),
     )
 
     private fun mergeMe(old: MeUser, new: ApiUser) = old.copy(
@@ -295,6 +296,7 @@ class StoreUser(
         avatarDecoration = merge(old.avatarDecoration, new.avatarDecorationData),
         primaryGuild = new.primaryGuild ?: old.primaryGuild,
         typingIndicatorStyle = merge(old.typingIndicatorStyle, new.typingIndicatorStyle),
+        displayNameStyles = merge(old.displayNameStyles, new.displayNameStyles)?.cacheSafe(),
     )
 
     private fun <T> merge(old: T?, new: NullSerializable<T>?): T? = when (new) {
@@ -304,7 +306,8 @@ class StoreUser(
     }
 
     companion object {
-        const val ME_CACHE_KEY = "STORE_USERS_ME_V14"
+        // Only the user presentation cache changes layout; authentication storage is independent.
+        const val ME_CACHE_KEY = "STORE_USERS_ME_V15"
         private const val URGENT_MESSAGE_USER_FLAG = 8192
         @JvmField val MeUpdate = object : ObservationDeck.UpdateSource {}
         @JvmField val UsersUpdate = object : ObservationDeck.UpdateSource {}
