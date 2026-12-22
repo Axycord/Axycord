@@ -20,10 +20,10 @@ final class QuestArtwork {
         layout.setMarginEnd(margin);
         view.setLayoutParams(layout);
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(fillColor);
-        view.setBackground(circle);
+        GradientDrawable tile = new GradientDrawable();
+        tile.setCornerRadius(size * 0.20f);
+        tile.setColor(fillColor);
+        view.setBackground(tile);
         view.setClipToOutline(true);
         view.setImageDrawable(placeholder);
         view.getHierarchy().setActualImageScaleType(ScalingUtils.ScaleType.CENTER_CROP);

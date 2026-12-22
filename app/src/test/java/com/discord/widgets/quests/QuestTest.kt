@@ -79,6 +79,28 @@ class QuestTest {
         assertFalse(completed.isCurrent(completed.rewardEndsAt!!))
     }
 
+    @Test fun videoCatalogHidesDesktopConsoleAndRequiredMixedTasks() {
+        val quest = readQuests(FIXTURE).quests.single()
+        val mobile = quest.tasks.single()
+        val desktop = mobile.copy(type = "PLAY_ON_DESKTOP")
+        val console = mobile.copy(type = "PLAY_ON_XBOX")
+        val browser = mobile.copy(type = "WATCH_VIDEO")
+        val mobileOnly = quest.copy(id = "1")
+        val pcOnly = quest.copy(id = "2", tasks = listOf(desktop))
+        val consoleOnly = quest.copy(id = "3", tasks = listOf(console))
+        val browserOnly = quest.copy(id = "4", tasks = listOf(browser))
+        val alternative = quest.copy(id = "5", requiresAll = false, tasks = listOf(desktop, mobile))
+        val required = alternative.copy(id = "6", requiresAll = true)
+        val expired = mobileOnly.copy(id = "7", endsAt = 1L)
+        val claimed = mobileOnly.copy(id = "8", claimed = true)
+        val list = QuestList(listOf(mobileOnly, pcOnly, consoleOnly, browserOnly, alternative, required, expired, claimed), null)
+        assertEquals(listOf(mobileOnly, alternative), list.mobileVideoQuests(false, 2L))
+        assertEquals(listOf(mobileOnly, alternative, expired, claimed), list.mobileVideoQuests(true, 2L))
+        assertEquals(listOf(mobile), alternative.mobileVideoTasks)
+        assertFalse(required.isMobileVideoQuest)
+        assertFalse(browserOnly.isMobileVideoQuest)
+    }
+
     @Test
     fun unreadableThemeColorsFallBackToReadableInk() {
         val dark = 0xFF202024.toInt()

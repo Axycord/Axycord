@@ -45,6 +45,15 @@ internal data class Quest(
         else -> endsAt == null || now < endsAt
     }
 
+    // The Android player only supports mobile video tasks. A mixed OR quest is
+    // eligible when its mobile video alone suffices; a required desktop/console
+    // task must never be hidden inside an apparently completable video quest.
+    val isMobileVideoQuest: Boolean
+        get() = tasks.any { it.isMobileVideo } && (!requiresAll || tasks.all { it.isMobileVideo })
+
+    val mobileVideoTasks: List<QuestTask>
+        get() = visibleTasks.filter { it.isMobileVideo }
+
     val visibleTasks: List<QuestTask>
         get() = if (completed && !requiresAll) {
             tasks.filter { it.target > 0 && it.progress >= it.target }.ifEmpty { tasks }
@@ -61,6 +70,7 @@ internal data class QuestTask(
     val progress: Int,
     val videos: List<QuestVideo>,
 ) {
+    val isMobileVideo: Boolean get() = type == "WATCH_VIDEO_ON_MOBILE"
     val isTimed: Boolean get() = type in TIMED_TASKS
     val label: String get() = title ?: when (type) {
         "WATCH_VIDEO" -> "Watch on desktop or browser"
@@ -82,6 +92,10 @@ internal data class QuestTask(
         "PLAY_ACTIVITY", "ACHIEVEMENT_IN_ACTIVITY" -> "Tracked by the activity"
         else -> null
     }
+}
+
+internal fun QuestList.mobileVideoQuests(history: Boolean, now: Long): List<Quest> = quests.filter {
+    it.isMobileVideoQuest && (history || it.isCurrent(now))
 }
 
 internal data class QuestVideo(val url: String, val hls: Boolean)

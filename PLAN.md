@@ -97,6 +97,9 @@ complete backend, device or feature parity.
 - Orbs Shop catalog rows now recycle in a bounded viewport. Show More appends rows;
   static artwork requests use tile dimensions and release on detach. Measure scrolling
   FPS and memory with expanded Effects and Frames on approved hardware.
+- Quests shows mobile video tasks only in Current and Claimed, excluding quests
+  requiring desktop or console tasks. Verify the refreshed cards, theme contrast
+  and genuine mobile playback/claim flow on approved hardware.
 - Verify Shop/Quest previews, animation cleanup, account/flag cancellation,
   redemption/playback progress and Server Boost transfers on approved hardware
   and accounts. Paid or destructive operations require explicit authorization.
