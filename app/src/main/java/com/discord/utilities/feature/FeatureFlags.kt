@@ -22,7 +22,7 @@ object FeatureFlags {
         ClientSettings.iconPackSelection.set(SharedPreferencesProvider.get(), normalizeIconPack(selection))
     fun activeIconPack(): String? = iconPackSelection().takeIf { iconPackEnabled() && it != "default" }
     fun minimalIconsEnabled() = activeIconPack() == "minimal"
-    internal val iconPackSelections = listOf("default", "minimal", "duotone", "solid")
+    internal val iconPackSelections = listOf("default", "minimal", "duotone", "solid", "rounded")
     internal fun normalizeIconPack(selection: String?): String =
         selection?.takeIf(iconPackSelections::contains) ?: "default"
 

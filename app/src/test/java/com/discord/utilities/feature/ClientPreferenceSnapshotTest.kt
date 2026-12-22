@@ -79,7 +79,7 @@ class ClientPreferenceSnapshotTest {
     @Test fun allIconPackSelectionsRoundTripThroughCloudBackup() {
         val source = preferences()
         val destination = preferences()
-        val choices = listOf("default", "minimal", "duotone", "solid")
+        val choices = listOf("default", "minimal", "duotone", "solid", "rounded")
         assertEquals(choices, FeatureFlags.iconPackSelections)
         for (choice in choices) {
             SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
