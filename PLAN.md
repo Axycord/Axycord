@@ -32,6 +32,16 @@ complete backend, device or feature parity.
 
 ### Integrations and feature gaps
 
+- Optional Minimal icon pack: default-off Feature Flags > Extra (Axycord
+  Only), with an inline gear for Default/Minimal. Both the toggle and selection
+  use the native cloud-backup registry. The existing API 30+ theme resource
+  loader replaces 476 mapped vector resource names using bundled Lucide
+  0.468.0 geometry (license included); unmapped, multicolored, decorative,
+  brand, and status assets fall back to their original drawables. The feature
+  does not replace original files. The maintainer verified the replacement
+  icons on a OnePlus 8T; the selector now uses the Discord font and active
+  theme text color. Full device-wide icon coverage remains unverified.
+
 - Custom Typing Indicator uses the observed Discord account PATCH and TYPING_START
   event. Confirm save/reset, full Nitro eligibility, multi-typer fallback, emoji
   permissions, experimental words and account switching on a private test build.

@@ -13,6 +13,16 @@ object FeatureFlags {
 
     internal fun observeActiveNowEnabled() = observeEnabled(ClientSettings.activeNow)
 
+    fun iconPackEnabled() = enabled(ClientSettings.iconPackEnabled)
+    fun setIconPackEnabled(enabled: Boolean) = setEnabled(ClientSettings.iconPackEnabled, enabled)
+    fun iconPackSelection(): String = normalizeIconPack(
+        SharedPreferencesProvider.getOrNull()?.let(ClientSettings.iconPackSelection::get),
+    )
+    fun setIconPackSelection(selection: String) =
+        ClientSettings.iconPackSelection.set(SharedPreferencesProvider.get(), normalizeIconPack(selection))
+    fun minimalIconsEnabled() = iconPackEnabled() && iconPackSelection() == "minimal"
+    internal fun normalizeIconPack(selection: String?): String = if (selection == "minimal") "minimal" else "default"
+
     fun latexRendererEnabled() = enabled(ClientSettings.latexRenderer)
     fun setLatexRendererEnabled(enabled: Boolean) = setEnabled(ClientSettings.latexRenderer, enabled)
     internal fun observeLatexRendererEnabled() = observeEnabled(ClientSettings.latexRenderer)

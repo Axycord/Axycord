@@ -42,7 +42,10 @@ internal class ThemeTableBuilder(
         tintMode = android.R.attr.tintMode,
     )
 
-    fun build(resolved: ThemeResolver.Resolved, fonts: Map<String, File>, raws: Map<String, File>): Table {
+    fun build(
+        resolved: ThemeResolver.Resolved, fonts: Map<String, File>, raws: Map<String, File>,
+        minimalIcons: List<String> = emptyList(),
+    ): Table {
         warnings += resolved.warnings
         outDir.mkdirs()
         val items = LinkedHashMap<Int, Int>()
@@ -59,8 +62,13 @@ internal class ThemeTableBuilder(
                 else -> entries += entry(id, ArscWriter.Value.Color(color))
             }
         }
-        if (resolved.tints.isNotEmpty()) {
-            ZipFile(apkPath).use { apk -> resolved.tints.forEach { (name, color) -> tint(apk, name, color) } }
+        if (resolved.tints.isNotEmpty() || minimalIcons.isNotEmpty()) {
+            ZipFile(apkPath).use { apk ->
+                val replaced = minimalIcons.filterTo(hashSetOf()) { name ->
+                    replaceMinimalIcon(apk, name, resolved.tints[name])
+                }
+                resolved.tints.forEach { (name, color) -> if (name !in replaced) tint(apk, name, color) }
+            }
         }
         fileEntries("font", fonts)
         fileEntries("raw", raws)
@@ -82,6 +90,25 @@ internal class ThemeTableBuilder(
         }
         val copy = writeAsset("$type-$name$extension", file.readBytes())
         entries += entry(id, ArscWriter.Value.File(copy))
+    }
+
+    private fun replaceMinimalIcon(apk: ZipFile, name: String, tintColor: Int?): Boolean {
+        val id = resources.getIdentifier(name, "drawable", packageName)
+        val replacement = resources.getIdentifier("axycord_minimal_$name", "drawable", packageName)
+        if (id == 0 || replacement == 0) {
+            warnings += "Missing Minimal icon $name"
+            return false
+        }
+        val value = TypedValue()
+        resources.getValue(replacement, value, true)
+        val source = value.string?.toString() ?: return false
+        val zipEntry = apk.getEntry(source) ?: return false
+        val bytes = apk.getInputStream(zipEntry).use { it.readBytes() }
+        // Apply the user's custom-theme tint to the replacement geometry, if specified.
+        val result = if (tintColor != null) BinaryXml.tint(bytes, tintColor, ids) { null } ?: bytes else bytes
+        val path = writeAsset("minimal-$name.xml", result)
+        entries += entry(id, ArscWriter.Value.File(path), ArscWriter.ANY_DENSITY_CONFIGS)
+        return true
     }
 
     private fun tint(apk: ZipFile, name: String, color: Int) {

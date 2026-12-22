@@ -233,6 +233,7 @@ object ClientPreferenceSnapshot {
                     require(emoji.isNotEmpty() && emoji.length <= 128 && emoji.none { it.isWhitespace() || it.isISOControl() })
                 }
             }
+            ClientSettings.iconPackSelection.key -> require(value == "default" || value == "minimal")
             ClientSettings.roleColorMode.key -> require(RoleColorMode.entries.any { it.name == value })
             ClientSettings.proxyType.key -> require(ClientProxy.Type.entries.any { it.id == value })
             ClientSettings.proxyHost.key -> require(value.isNotBlank() && value == value.trim() &&

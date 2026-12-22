@@ -17,6 +17,7 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.WorkerThread
 import com.discord.R
 import com.discord.app.AppLog
+import com.discord.utilities.feature.FeatureFlags
 import com.discord.models.domain.ModelUserSettings
 import java.io.File
 import java.security.MessageDigest
@@ -79,6 +80,7 @@ object ThemeRuntime {
 
     @Volatile
     private var overlayActive = false
+    private var iconPackActive = false
     private var app: Application? = null
     private var backend: Backend? = null
     private var healthCheckPosted = false
@@ -100,20 +102,33 @@ object ThemeRuntime {
                 store.previewRestore = null
             }
             val ids = store.activeIds
-            if (ids.isEmpty() && store.clientTheme == null) return
+            if (ids.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) return
             val unconfirmed = store.unconfirmedLaunches
             if (unconfirmed >= MAX_UNCONFIRMED_LAUNCHES) {
                 // The last themed launches never got as far as confirmHealthy.
                 store.unconfirmedLaunches = 0
-                store.activeIds = emptyList()
-                store.clientTheme = null
-                store.markDisabledByGuard()
-                AppLog.w("ThemeRuntime", "Previous launches with a custom theme did not survive; themes disabled")
-                return
+                if (FeatureFlags.minimalIconsEnabled()) {
+                    // Try the prior theme with the default icons before disabling that theme.
+                    FeatureFlags.setIconPackEnabled(false)
+                    AppLog.w("ThemeRuntime", "Previous launches with Minimal icons did not survive; icon pack disabled")
+                    if (ids.isEmpty() && store.clientTheme == null) return
+                } else {
+                    store.activeIds = emptyList()
+                    store.clientTheme = null
+                    store.markDisabledByGuard()
+                    AppLog.w("ThemeRuntime", "Previous launches with a custom theme did not survive; themes disabled")
+                    return
+                }
             }
             activate(application, store, ids)
         } catch (e: Throwable) {
             AppLog.e("ThemeRuntime", "Could not apply the custom theme at startup", e)
+            if (FeatureFlags.minimalIconsEnabled()) {
+                FeatureFlags.setIconPackEnabled(false)
+                deactivate()
+                if (store.activeIds.isEmpty() && store.clientTheme == null) return
+                if (runCatching { activate(application, store, store.activeIds) }.isSuccess) return
+            }
             store.activeIds = emptyList()
             store.clientTheme = null
             deactivate()
@@ -131,7 +146,7 @@ object ThemeRuntime {
     fun enable(context: Context, ids: List<String>) {
         if (!isSupported) throw IllegalStateException("Custom themes need Android 11")
         val store = store(context)
-        if (ids.isEmpty() && store.clientTheme == null) {
+        if (ids.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) {
             store.activeIds = emptyList()
             deactivate()
         } else {
@@ -145,6 +160,19 @@ object ThemeRuntime {
                 throw e
             }
             store.activeIds = ids
+        }
+        generation++
+    }
+
+    /** Rebuild the existing theme table with the new icon selection, without changing theme settings. */
+    @MainThread
+    fun refreshIconPack(context: Context) {
+        if (!isSupported) return
+        val store = store(context)
+        if (store.activeIds.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) {
+            deactivate()
+        } else {
+            activate(context.applicationContext, store, store.activeIds)
         }
         generation++
     }
@@ -191,7 +219,7 @@ object ThemeRuntime {
      */
     @MainThread
     fun onActivityCreated(context: Context) {
-        if (!isSupported || launchCounted || activeBase == null) return
+        if (!isSupported || launchCounted || (activeBase == null && !iconPackActive)) return
         launchCounted = true
         val store = store(context)
         store.unconfirmedLaunches = store.unconfirmedLaunches + 1
@@ -211,7 +239,7 @@ object ThemeRuntime {
     /** Called when an activity resumes; ends the probation of a themed launch once it has stayed up. */
     @MainThread
     fun confirmHealthy(context: Context) {
-        if (!isSupported || healthCheckPosted || activeBase == null) return
+        if (!isSupported || healthCheckPosted || (activeBase == null && !iconPackActive)) return
         val store = store(context)
         if (store.unconfirmedLaunches == 0) return
         healthCheckPosted = true
@@ -262,7 +290,8 @@ object ThemeRuntime {
         // Only now that this build is in use can the older ones go.
         cacheDir(context).listFiles()?.forEach { if (it != dir) it.deleteRecursively() }
         overlayActive = meta.hasOverlay
-        activeBase = meta.base
+        activeBase = meta.base.takeIf { texts.isNotEmpty() }
+        iconPackActive = FeatureFlags.minimalIconsEnabled()
         lastWarnings = meta.warnings
         ThemeWallpaper.set(File(dir, WALLPAPER).takeIf { it.isFile }, meta.transparency)
     }
@@ -272,6 +301,7 @@ object ThemeRuntime {
         backend?.clear()
         overlayActive = false
         activeBase = null
+        iconPackActive = false
         lastWarnings = emptyList()
         ThemeWallpaper.set(null, ThemeDefinition.Transparency.NONE)
     }
@@ -306,6 +336,7 @@ object ThemeRuntime {
         val apk = File(context.applicationInfo.sourceDir)
         val digest = MessageDigest.getInstance("SHA-256")
         texts.forEach { digest.update(it.toByteArray()); digest.update(0) }
+        digest.update(if (FeatureFlags.minimalIconsEnabled()) 1.toByte() else 0.toByte())
         digest.update("${AliucordMapping.VERSION}|${ArscWriter.VERSION}|${apk.lastModified()}|${apk.length()}".toByteArray())
         ThemeAssets.dir(context).listFiles()?.sortedBy { it.name }?.forEach { digest.update("${it.name}:${it.length()}|".toByteArray()) }
         if (texts.any { SYSTEM_COLOR in it || MATERIAL_YOU_BASE in it }) SystemColors.all(context).forEach { digest.update(it.toString().toByteArray()) }
@@ -318,7 +349,8 @@ object ThemeRuntime {
      * contain a theme, since the build copies the APK's own drawables and colors.
      */
     private fun build(context: Context, texts: List<String>, dir: File): Meta {
-        val theme = ThemeDefinition.layer(texts.map { ThemeJson.parse(it).theme })
+        val theme = (if (texts.isEmpty()) ThemeDefinition(ThemeDefinition.Manifest("Icon Pack"))
+            else ThemeDefinition.layer(texts.map { ThemeJson.parse(it).theme }))
             .withSystemColors { SystemColors.resolve(context, it) }
         val staging = File(dir.parentFile, dir.name + ".tmp")
         staging.deleteRecursively()
@@ -329,8 +361,15 @@ object ThemeRuntime {
         }.toMap()
         val raws = theme.raws.filterKeys { it in ThemeDefinition.SOUNDS }
             .mapNotNull { (name, reference) -> ThemeAssets.local(context, reference)?.let { name to it } }.toMap()
+        val minimal = if (FeatureFlags.minimalIconsEnabled()) {
+            context.assets.open("axycord-icon-pack/minimal.txt").bufferedReader().useLines { lines ->
+                lines.map(String::trim).filter(String::isNotEmpty).toList()
+            }
+        } else emptyList()
+        val resolved = if (texts.isEmpty()) ThemeResolver.Resolved(emptyMap(), emptyMap(), emptyList())
+            else ThemeLinks.link(ThemeResolver.resolve(theme), ThemeLinks.readBaseColors(context, theme.base))
         val built = ThemeTableBuilder(context.resources, context.packageName, context.applicationInfo.sourceDir, File(staging, FILES))
-            .build(ThemeLinks.link(ThemeResolver.resolve(theme), ThemeLinks.readBaseColors(context, theme.base)), fonts, raws)
+            .build(resolved, fonts, raws, minimal)
         File(staging, TABLE).writeBytes(built.bytes)
         val transparency = theme.background
             ?.let { background -> ThemeAssets.local(context, background.url)?.let { background to it } }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_icon_pack">Icon Pack</string>
+    <string name="feature_icon_pack_description">Change interface icons with an optional icon style.</string>
+    <string name="feature_icon_pack_default">Default</string>
+    <string name="feature_icon_pack_minimal">Minimal</string>
+    <string name="feature_icon_pack_failed">Could not apply the icon pack. Your previous choice was restored.</string>
+    <string name="feature_icon_pack_unsupported">Icon packs require Android 11 or later.</string>
+</resources>

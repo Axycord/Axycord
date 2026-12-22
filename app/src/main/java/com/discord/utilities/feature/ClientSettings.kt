@@ -125,6 +125,8 @@ object ClientSettings {
     val quickMessageActions = register(BooleanSetting("feature_quick_message_actions"))
     val copyInlineCode = register(BooleanSetting("feature_copy_inline_code"))
     val latexRenderer = register(BooleanSetting("feature_latex_renderer", default = false))
+    val iconPackEnabled = register(BooleanSetting("feature_icon_pack", default = false))
+    val iconPackSelection = register(StringSetting("feature_icon_pack_selection", default = "default"))
     val mediaMosaic = register(BooleanSetting("feature_media_mosaic", true))
     val dataSaver = register(BooleanSetting("feature_data_saver"))
     val dataSaverMeteredOnly = register(BooleanSetting("feature_data_saver_metered_only"))

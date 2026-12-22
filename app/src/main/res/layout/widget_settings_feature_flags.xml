@@ -72,6 +72,7 @@
             </com.discord.widgets.chat.list.actions.MessageMenuGroup>
             <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_extra" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_latex_renderer" app:cs_text="@string/feature_latex_renderer" app:cs_subtext="@string/feature_latex_renderer_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
+                <com.discord.views.CheckedSetting android:id="@+id/settings_feature_icon_pack" app:cs_text="@string/feature_icon_pack" app:cs_subtext="@string/feature_icon_pack_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>
             </com.discord.widgets.chat.list.actions.MessageMenuGroup>
             <com.discord.widgets.chat.list.actions.MessageMenuGroup android:id="@+id/feature_page_backup" android:visibility="gone" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <com.discord.views.CheckedSetting android:id="@+id/settings_feature_cloud_backup" app:cs_text="@string/cloud_settings_title" app:cs_subtext="@string/cloud_settings_description" app:cs_view_type="switchview" style="@style/UiKit.CheckedSetting.Themed"/>

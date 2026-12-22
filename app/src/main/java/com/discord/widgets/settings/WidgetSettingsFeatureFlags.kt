@@ -7,6 +7,8 @@ import android.view.View
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ArrayAdapter
+import android.widget.TextView
 import android.util.TypedValue
 import android.content.res.ColorStateList
 import androidx.appcompat.widget.AppCompatImageButton
@@ -25,6 +27,8 @@ import com.discord.plugins.PluginUiRegistry
 import com.discord.stores.StoreStream
 import com.discord.utilities.display.setMaximumRefreshRate
 import com.discord.utilities.feature.FeatureFlags
+import com.discord.utilities.theme.ThemeRuntime
+import androidx.appcompat.app.AlertDialog
 import com.discord.utilities.feature.NativeFeature
 import com.discord.utilities.feature.AxycordSettingsBackup
 import com.discord.utilities.feature.AxycordSettingsBackupCodec
@@ -34,6 +38,7 @@ import com.discord.utilities.rx.appSubscribe
 import com.discord.utilities.rx.restSubscribeOn
 import com.discord.utilities.rx.ui
 import com.discord.widgets.notice.WidgetNoticeDialog
+import com.discord.widgets.activenow.discordTypeface
 import com.google.android.material.snackbar.Snackbar
 import java.util.concurrent.CancellationException
 import rx.Subscription
@@ -58,9 +63,22 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
         binding.settingsFeatureLatexRenderer.apply {
             isChecked = FeatureFlags.latexRendererEnabled()
             setOnCheckedListener(FeatureFlags::setLatexRendererEnabled)
+            setLabelTagVisibility(false)
+        }
+        binding.settingsFeatureIconPack.apply {
             setLabelTagText(R.string.feature_new_43)
             setLabelTagVisibility(true)
         }
+        bindCustomizable(binding.settingsFeatureIconPack, R.string.feature_icon_pack,
+            FeatureFlags.iconPackEnabled(), { enabled ->
+                if (!ThemeRuntime.isSupported) {
+                    binding.settingsFeatureIconPack.isChecked = false
+                    Snackbar.make(binding.root, R.string.feature_icon_pack_unsupported, Snackbar.LENGTH_LONG).show()
+                } else {
+                    updateIconPack(enabled, FeatureFlags.iconPackSelection())
+                }
+            }) { showIconPackPicker() }
+        binding.settingsFeatureIconPack.isEnabled = ThemeRuntime.isSupported
         bindDoubleTapGestures(binding)
         binding.settingsFeatureLeftSwipeToReply.apply {
             isChecked = FeatureFlags.leftSwipeToReplyEnabled()
@@ -335,6 +353,53 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             FeatureFlags.setTapTapEnabled(enabled)
             refresh()
             if (turnOffReact) showConflict(R.string.axycord_tap_tap_conflict)
+        }
+    }
+
+    private fun showIconPackPicker() {
+        if (!ThemeRuntime.isSupported || !FeatureFlags.iconPackEnabled()) return
+        val values = arrayOf("default", "minimal")
+        val labels = arrayOf(getString(R.string.feature_icon_pack_default), getString(R.string.feature_icon_pack_minimal))
+        val selected = values.indexOf(FeatureFlags.iconPackSelection()).coerceAtLeast(0)
+        val host = requireContext()
+        val builder = AlertDialog.Builder(host).setTitle(R.string.feature_icon_pack)
+        val foreground = ColorCompat.getThemedColorStateListDefault(host, R.attr.colorTextNormal)
+        val font = host.discordTypeface(R.attr.font_primary_normal, R.font.whitney_medium)
+        val adapter = object : ArrayAdapter<String>(
+            builder.context, androidx.appcompat.R.layout.select_dialog_singlechoice_material, android.R.id.text1, labels,
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+                super.getView(position, convertView, parent).apply {
+                    findViewById<TextView>(android.R.id.text1).apply {
+                        typeface = font
+                        setTextColor(foreground)
+                    }
+                }
+        }
+        builder
+            .setSingleChoiceItems(adapter, selected) { dialog, index ->
+                dialog.dismiss()
+                updateIconPack(true, values[index])
+            }
+            .show()
+    }
+
+    private fun updateIconPack(enabled: Boolean, selection: String) {
+        val previousEnabled = FeatureFlags.iconPackEnabled()
+        val previousSelection = FeatureFlags.iconPackSelection()
+        val wasMinimal = FeatureFlags.minimalIconsEnabled()
+        FeatureFlags.setIconPackSelection(selection)
+        FeatureFlags.setIconPackEnabled(enabled)
+        if (wasMinimal == FeatureFlags.minimalIconsEnabled()) return
+        try {
+            ThemeRuntime.refreshIconPack(requireContext())
+            requireActivity().recreate()
+        } catch (error: Exception) {
+            FeatureFlags.setIconPackSelection(previousSelection)
+            FeatureFlags.setIconPackEnabled(previousEnabled)
+            runCatching { ThemeRuntime.refreshIconPack(requireContext()) }
+            binding?.root?.let { Snackbar.make(it, R.string.feature_icon_pack_failed, Snackbar.LENGTH_LONG).show() }
+            requireActivity().recreate()
         }
     }
 

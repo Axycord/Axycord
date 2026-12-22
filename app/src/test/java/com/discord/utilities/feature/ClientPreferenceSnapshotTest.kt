@@ -16,6 +16,38 @@ class ClientPreferenceSnapshotTest {
     @After
     fun tearDown() = SharedPreferencesProvider.setInstanceForTesting(null)
 
+    @Test fun `icon pack flag and selection restore independently with safe defaults`() {
+        val source = preferences()
+        val destination = preferences()
+        SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+        assertEquals(false, FeatureFlags.iconPackEnabled())
+        assertEquals("default", FeatureFlags.iconPackSelection())
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        FeatureFlags.setIconPackEnabled(true)
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        FeatureFlags.setIconPackSelection("minimal")
+        assertEquals(true, FeatureFlags.minimalIconsEnabled())
+        FeatureFlags.setIconPackEnabled(false)
+        assertEquals("minimal", FeatureFlags.iconPackSelection())
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        val payload = ClientPreferenceSnapshot.capture(source)
+        assertEquals(false, payload.booleans["prefs:default/feature_icon_pack"])
+        assertEquals("minimal", payload.strings["prefs:default/feature_icon_pack_selection"])
+        ClientPreferenceSnapshot.restore(destination, requireNotNull(
+            AxycordSettingsBackupCodec.decode(AxycordSettingsBackupCodec.encodeForUpload("", payload).settings),
+        ))
+        SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        FeatureFlags.setIconPackEnabled(true)
+        assertEquals(true, FeatureFlags.minimalIconsEnabled())
+        FeatureFlags.setIconPackSelection("unknown-pack")
+        assertEquals("default", FeatureFlags.iconPackSelection())
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        ClientPreferenceSnapshot.restore(destination, Payload(emptyMap(), emptyMap()))
+        assertEquals(false, FeatureFlags.iconPackEnabled())
+        assertEquals("default", FeatureFlags.iconPackSelection())
+    }
+
     @Test fun `native latex defaults off and restores both explicit states through cloud backup`() {
         val source = preferences()
         val destination = preferences()
