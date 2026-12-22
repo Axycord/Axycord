@@ -7,6 +7,7 @@
     <string name="feature_icon_pack_duotone">Duotone</string>
     <string name="feature_icon_pack_solid">Solid</string>
     <string name="feature_icon_pack_rounded">Rounded</string>
+    <string name="feature_icon_pack_glass">Glass</string>
     <string name="feature_icon_pack_failed">Could not apply the icon pack. Your previous choice was restored.</string>
     <string name="feature_icon_pack_unsupported">Icon packs require Android 11 or later.</string>
 </resources>

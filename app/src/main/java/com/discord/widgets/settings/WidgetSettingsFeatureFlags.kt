@@ -371,6 +371,7 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
                 "duotone" -> R.string.feature_icon_pack_duotone
                 "solid" -> R.string.feature_icon_pack_solid
                 "rounded" -> R.string.feature_icon_pack_rounded
+                "glass" -> R.string.feature_icon_pack_glass
                 else -> R.string.feature_icon_pack_default
             })
         }.toTypedArray()
