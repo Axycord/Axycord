@@ -358,8 +358,8 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
 
     private fun showIconPackPicker() {
         if (!ThemeRuntime.isSupported || !FeatureFlags.iconPackEnabled()) return
-        val values = arrayOf("default", "minimal")
-        val labels = arrayOf(getString(R.string.feature_icon_pack_default), getString(R.string.feature_icon_pack_minimal))
+        val values = arrayOf("default", "minimal", "duotone")
+        val labels = arrayOf(getString(R.string.feature_icon_pack_default), getString(R.string.feature_icon_pack_minimal), getString(R.string.feature_icon_pack_duotone))
         val selected = values.indexOf(FeatureFlags.iconPackSelection()).coerceAtLeast(0)
         val host = requireContext()
         val builder = AlertDialog.Builder(host).setTitle(R.string.feature_icon_pack)
@@ -387,10 +387,10 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
     private fun updateIconPack(enabled: Boolean, selection: String) {
         val previousEnabled = FeatureFlags.iconPackEnabled()
         val previousSelection = FeatureFlags.iconPackSelection()
-        val wasMinimal = FeatureFlags.minimalIconsEnabled()
+        val previousPack = FeatureFlags.activeIconPack()
         FeatureFlags.setIconPackSelection(selection)
         FeatureFlags.setIconPackEnabled(enabled)
-        if (wasMinimal == FeatureFlags.minimalIconsEnabled()) return
+        if (previousPack == FeatureFlags.activeIconPack()) return
         try {
             ThemeRuntime.refreshIconPack(requireContext())
             requireActivity().recreate()

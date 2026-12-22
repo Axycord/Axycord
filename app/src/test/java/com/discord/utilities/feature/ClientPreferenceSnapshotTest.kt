@@ -48,6 +48,34 @@ class ClientPreferenceSnapshotTest {
         assertEquals("default", FeatureFlags.iconPackSelection())
     }
 
+    @Test fun `duotone and minimal select independent overlay identities and survive backup`() {
+        val source = preferences()
+        val destination = preferences()
+        SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+        assertEquals(null, FeatureFlags.activeIconPack())
+        FeatureFlags.setIconPackEnabled(true)
+        FeatureFlags.setIconPackSelection("minimal")
+        assertEquals("minimal", FeatureFlags.activeIconPack())
+        FeatureFlags.setIconPackSelection("duotone")
+        assertEquals("duotone", FeatureFlags.activeIconPack())
+        assertEquals(false, FeatureFlags.minimalIconsEnabled())
+        val enabled = ClientPreferenceSnapshot.capture(source)
+        ClientPreferenceSnapshot.restore(destination, requireNotNull(
+            AxycordSettingsBackupCodec.decode(AxycordSettingsBackupCodec.encodeForUpload("", enabled).settings),
+        ))
+        SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+        assertEquals("duotone", FeatureFlags.activeIconPack())
+        FeatureFlags.setIconPackEnabled(false)
+        assertEquals(null, FeatureFlags.activeIconPack())
+        assertEquals("duotone", FeatureFlags.iconPackSelection())
+        FeatureFlags.setIconPackEnabled(true)
+        assertEquals("duotone", FeatureFlags.activeIconPack())
+        FeatureFlags.setIconPackSelection("default")
+        assertEquals(null, FeatureFlags.activeIconPack())
+        FeatureFlags.setIconPackSelection("minimal")
+        assertEquals("minimal", FeatureFlags.activeIconPack())
+    }
+
     @Test fun `native latex defaults off and restores both explicit states through cloud backup`() {
         val source = preferences()
         val destination = preferences()

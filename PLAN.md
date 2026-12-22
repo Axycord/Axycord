@@ -42,6 +42,15 @@ complete backend, device or feature parity.
   icons on a OnePlus 8T; the selector now uses the Discord font and active
   theme text color. Full device-wide icon coverage remains unverified.
 
+- Optional Duotone icon pack: add a third choice alongside Default and
+  Minimal. Reuse the existing 476 mapped drawable IDs with Phosphor 2.1.1
+  Duotone artwork (MIT license and mapping included). Distinct opacity layers
+  survive tinting; switching pack identity refreshes the overlay and cache.
+  Default remains the original icons. Cloud backup stores and validates all
+  three choices. All 26 focused tests passed; the signed test APK contains
+  476 Minimal and 476 Duotone vectors including video. Device visual
+  coverage remains unverified; maintainer approved committing the test build.
+
 - Custom Typing Indicator uses the observed Discord account PATCH and TYPING_START
   event. Confirm save/reset, full Nitro eligibility, multi-typer fallback, emoji
   permissions, experimental words and account switching on a private test build.

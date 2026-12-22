@@ -20,8 +20,12 @@ object FeatureFlags {
     )
     fun setIconPackSelection(selection: String) =
         ClientSettings.iconPackSelection.set(SharedPreferencesProvider.get(), normalizeIconPack(selection))
-    fun minimalIconsEnabled() = iconPackEnabled() && iconPackSelection() == "minimal"
-    internal fun normalizeIconPack(selection: String?): String = if (selection == "minimal") "minimal" else "default"
+    fun activeIconPack(): String? = iconPackSelection().takeIf { iconPackEnabled() && it != "default" }
+    fun minimalIconsEnabled() = activeIconPack() == "minimal"
+    internal fun normalizeIconPack(selection: String?): String = when (selection) {
+        "minimal", "duotone" -> selection
+        else -> "default"
+    }
 
     fun latexRendererEnabled() = enabled(ClientSettings.latexRenderer)
     fun setLatexRendererEnabled(enabled: Boolean) = setEnabled(ClientSettings.latexRenderer, enabled)

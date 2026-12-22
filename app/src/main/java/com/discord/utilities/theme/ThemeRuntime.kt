@@ -102,15 +102,15 @@ object ThemeRuntime {
                 store.previewRestore = null
             }
             val ids = store.activeIds
-            if (ids.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) return
+            if (ids.isEmpty() && store.clientTheme == null && FeatureFlags.activeIconPack() == null) return
             val unconfirmed = store.unconfirmedLaunches
             if (unconfirmed >= MAX_UNCONFIRMED_LAUNCHES) {
                 // The last themed launches never got as far as confirmHealthy.
                 store.unconfirmedLaunches = 0
-                if (FeatureFlags.minimalIconsEnabled()) {
+                if (FeatureFlags.activeIconPack() != null) {
                     // Try the prior theme with the default icons before disabling that theme.
                     FeatureFlags.setIconPackEnabled(false)
-                    AppLog.w("ThemeRuntime", "Previous launches with Minimal icons did not survive; icon pack disabled")
+                    AppLog.w("ThemeRuntime", "Previous launches with the icon pack did not survive; icon pack disabled")
                     if (ids.isEmpty() && store.clientTheme == null) return
                 } else {
                     store.activeIds = emptyList()
@@ -123,7 +123,7 @@ object ThemeRuntime {
             activate(application, store, ids)
         } catch (e: Throwable) {
             AppLog.e("ThemeRuntime", "Could not apply the custom theme at startup", e)
-            if (FeatureFlags.minimalIconsEnabled()) {
+            if (FeatureFlags.activeIconPack() != null) {
                 FeatureFlags.setIconPackEnabled(false)
                 deactivate()
                 if (store.activeIds.isEmpty() && store.clientTheme == null) return
@@ -146,7 +146,7 @@ object ThemeRuntime {
     fun enable(context: Context, ids: List<String>) {
         if (!isSupported) throw IllegalStateException("Custom themes need Android 11")
         val store = store(context)
-        if (ids.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) {
+        if (ids.isEmpty() && store.clientTheme == null && FeatureFlags.activeIconPack() == null) {
             store.activeIds = emptyList()
             deactivate()
         } else {
@@ -169,7 +169,7 @@ object ThemeRuntime {
     fun refreshIconPack(context: Context) {
         if (!isSupported) return
         val store = store(context)
-        if (store.activeIds.isEmpty() && store.clientTheme == null && !FeatureFlags.minimalIconsEnabled()) {
+        if (store.activeIds.isEmpty() && store.clientTheme == null && FeatureFlags.activeIconPack() == null) {
             deactivate()
         } else {
             activate(context.applicationContext, store, store.activeIds)
@@ -291,7 +291,7 @@ object ThemeRuntime {
         cacheDir(context).listFiles()?.forEach { if (it != dir) it.deleteRecursively() }
         overlayActive = meta.hasOverlay
         activeBase = meta.base.takeIf { texts.isNotEmpty() }
-        iconPackActive = FeatureFlags.minimalIconsEnabled()
+        iconPackActive = FeatureFlags.activeIconPack() != null
         lastWarnings = meta.warnings
         ThemeWallpaper.set(File(dir, WALLPAPER).takeIf { it.isFile }, meta.transparency)
     }
@@ -336,7 +336,7 @@ object ThemeRuntime {
         val apk = File(context.applicationInfo.sourceDir)
         val digest = MessageDigest.getInstance("SHA-256")
         texts.forEach { digest.update(it.toByteArray()); digest.update(0) }
-        digest.update(if (FeatureFlags.minimalIconsEnabled()) 1.toByte() else 0.toByte())
+        digest.update(("icon-pack:" + (FeatureFlags.activeIconPack() ?: "default")).toByteArray())
         digest.update("${AliucordMapping.VERSION}|${ArscWriter.VERSION}|${apk.lastModified()}|${apk.length()}".toByteArray())
         ThemeAssets.dir(context).listFiles()?.sortedBy { it.name }?.forEach { digest.update("${it.name}:${it.length()}|".toByteArray()) }
         if (texts.any { SYSTEM_COLOR in it || MATERIAL_YOU_BASE in it }) SystemColors.all(context).forEach { digest.update(it.toString().toByteArray()) }
@@ -361,15 +361,16 @@ object ThemeRuntime {
         }.toMap()
         val raws = theme.raws.filterKeys { it in ThemeDefinition.SOUNDS }
             .mapNotNull { (name, reference) -> ThemeAssets.local(context, reference)?.let { name to it } }.toMap()
-        val minimal = if (FeatureFlags.minimalIconsEnabled()) {
-            context.assets.open("axycord-icon-pack/minimal.txt").bufferedReader().useLines { lines ->
+        val pack = FeatureFlags.activeIconPack()
+        val icons = pack?.let { active ->
+            context.assets.open("axycord-icon-pack/$active.txt").bufferedReader().useLines { lines ->
                 lines.map(String::trim).filter(String::isNotEmpty).toList()
             }
-        } else emptyList()
+        }.orEmpty()
         val resolved = if (texts.isEmpty()) ThemeResolver.Resolved(emptyMap(), emptyMap(), emptyList())
             else ThemeLinks.link(ThemeResolver.resolve(theme), ThemeLinks.readBaseColors(context, theme.base))
         val built = ThemeTableBuilder(context.resources, context.packageName, context.applicationInfo.sourceDir, File(staging, FILES))
-            .build(resolved, fonts, raws, minimal)
+            .build(resolved, fonts, raws, icons, pack ?: "default")
         File(staging, TABLE).writeBytes(built.bytes)
         val transparency = theme.background
             ?.let { background -> ThemeAssets.local(context, background.url)?.let { background to it } }
