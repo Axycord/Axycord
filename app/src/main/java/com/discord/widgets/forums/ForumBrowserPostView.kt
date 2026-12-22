@@ -39,6 +39,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import kotlin.math.max
 import com.discord.utilities.user.UserUtils.getDisplayName
+import com.discord.views.typing.TypingIndicatorPresentation
 
 class ForumBrowserPostView @JvmOverloads constructor(
     context: Context,
@@ -63,11 +64,13 @@ class ForumBrowserPostView @JvmOverloads constructor(
         configureReadState(post)
         val isTyping = post.typingUsers.isNotEmpty()
         if (isTyping) configureTyping(post)
-        binding.timestamp.text = ForumUtils.getActiveAgoTimestamp(context, post.mostRecentMessageTimestamp)
-        binding.timestamp.visibility = if (isTyping || binding.timestamp.text == null) View.GONE else View.VISIBLE
+        val custom = isTyping && post.typingUsers.size == 1 && post.customTypingSuggestion != 0
+        binding.timestamp.text = if (custom) TypingIndicatorPresentation.shortStatus(context, post.customTypingSuggestion)
+            else ForumUtils.getActiveAgoTimestamp(context, post.mostRecentMessageTimestamp)
+        binding.timestamp.visibility = if (custom || !isTyping && binding.timestamp.text != null) View.VISIBLE else View.GONE
         binding.typingUserSummary.visibility = if (isTyping) View.VISIBLE else View.GONE
-        binding.typingIndicator.visibility = if (isTyping) View.VISIBLE else View.GONE
-        if (!isTyping) binding.typingIndicator.stop()
+        binding.typingIndicator.visibility = if (isTyping && !custom) View.VISIBLE else View.GONE
+        if (!isTyping || custom) binding.typingIndicator.stop()
         binding.pinnedIcon.visibility = if (post.isPinned) View.VISIBLE else View.GONE
         if (Build.VERSION.SDK_INT >= 23) foreground = themedDrawable(R.attr.bg_pressed_highlight)
     }

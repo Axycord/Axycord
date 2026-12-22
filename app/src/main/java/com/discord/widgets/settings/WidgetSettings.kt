@@ -99,7 +99,7 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
         }
 
         for (row in listOf(binding.account, binding.privacy, binding.authorizedApps, binding.sessions,
-            binding.voice, binding.notifications, binding.textImagesSettings, binding.appearance,
+            binding.voice, binding.notifications, binding.textImagesSettings, binding.appearance, binding.settingsTypingIndicator,
             binding.accessibility, binding.behavior, binding.language, binding.activityStatus,
             binding.backend, binding.proxy, binding.featureFlags, binding.plugins,
             binding.developerOptions, binding.updates)) {
@@ -258,6 +258,7 @@ class WidgetSettings : AppFragment(R.layout.widget_settings) {
             R.id.notifications to ::WidgetSettingsNotifications,
             R.id.text_images_settings to ::WidgetSettingsMedia,
             R.id.appearance to ::WidgetSettingsAppearance,
+            R.id.settings_typing_indicator to ::WidgetSettingsTypingIndicator,
             R.id.accessibility to ::WidgetSettingsAccessibility,
             R.id.behavior to ::WidgetSettingsBehavior,
             R.id.language to ::WidgetSettingsLanguage,

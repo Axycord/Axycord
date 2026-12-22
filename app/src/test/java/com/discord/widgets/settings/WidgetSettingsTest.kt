@@ -43,6 +43,7 @@ class WidgetSettingsTest {
             com.discord.R.id.sessions,
             com.discord.R.id.text_images_settings,
             com.discord.R.id.appearance,
+            com.discord.R.id.settings_typing_indicator,
             com.discord.R.id.language,
             com.discord.R.id.accessibility,
             com.discord.R.id.behavior,

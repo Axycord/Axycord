@@ -28,6 +28,12 @@ class SettingsSectionsLayoutTest {
         assertEquals("settings_switch_accounts", ids[ids.indexOf("account") + 1])
     }
 
+    @Test fun typingIndicatorIsImmediatelyBelowAppearance() {
+        val ids = elements("layout/widget_settings.xml").map { it.id() }
+        assertEquals("settings_typing_indicator", ids[ids.indexOf("appearance") + 1])
+        assertTrue(com.discord.R.id.settings_typing_indicator in WidgetSettings.implementedRouteIds)
+    }
+
     @Test fun toolbarContainsOnlySearchAndDebugIsLastAccessibilityRow() {
         assertEquals(listOf("menu_settings_search"), elements("menu/menu_settings.xml").filter { it.tagName == "item" }.map { it.id() })
         val rows = elements("layout/widget_settings_accessibility.xml").filter { it.tagName == "TextView" }

@@ -128,6 +128,18 @@ class StoreUser(
         }
     }
 
+    /** Only publish the confirmed field; never replace unrelated account data with a partial PATCH response. */
+    internal fun applyConfirmedTypingStyle(
+        userId: Long,
+        expectedToken: String,
+        style: com.discord.api.user.TypingIndicatorStyle?,
+    ) = dispatcher.schedule {
+        if (me.id != userId || StoreStream.getAuthentication().getAuthState()?.token != expectedToken) return@schedule
+        me = me.copy(typingIndicatorStyle = style)
+        users[me.id] = me
+        markChanged(MeUpdate, UsersUpdate)
+    }
+
     fun fetchUsers(userIds: List<Long>) = dispatcher.schedule {
         fetchMissing(userIds, users.keys)
     }
@@ -257,6 +269,7 @@ class StoreUser(
         collectibles = merge(old.collectibles, new.collectibles),
         avatarDecoration = merge(old.avatarDecoration, new.avatarDecorationData),
         primaryGuild = new.primaryGuild ?: old.primaryGuild,
+        typingIndicatorStyle = merge(old.typingIndicatorStyle, new.typingIndicatorStyle),
     )
 
     private fun mergeMe(old: MeUser, new: ApiUser) = old.copy(
@@ -281,6 +294,7 @@ class StoreUser(
         collectibles = merge(old.collectibles, new.collectibles),
         avatarDecoration = merge(old.avatarDecoration, new.avatarDecorationData),
         primaryGuild = new.primaryGuild ?: old.primaryGuild,
+        typingIndicatorStyle = merge(old.typingIndicatorStyle, new.typingIndicatorStyle),
     )
 
     private fun <T> merge(old: T?, new: NullSerializable<T>?): T? = when (new) {
@@ -290,7 +304,7 @@ class StoreUser(
     }
 
     companion object {
-        const val ME_CACHE_KEY = "STORE_USERS_ME_V13"
+        const val ME_CACHE_KEY = "STORE_USERS_ME_V14"
         private const val URGENT_MESSAGE_USER_FLAG = 8192
         @JvmField val MeUpdate = object : ObservationDeck.UpdateSource {}
         @JvmField val UsersUpdate = object : ObservationDeck.UpdateSource {}

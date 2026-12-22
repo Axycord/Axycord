@@ -1,6 +1,7 @@
 package com.discord.stores
 
 import com.discord.api.user.TypingUser
+import com.discord.api.user.TypingIndicatorStyle
 import com.discord.restapi.RestAPIInterface
 import com.discord.restapi.RestAPIParams
 import com.discord.stores.updates.ObservationDeck
@@ -33,9 +34,10 @@ class StoreUsersTyping(
     private val onCooldown: (channelId: Long, cooldownMs: Long, type: StoreSlowMode.Type) -> Unit =
         { _, _, _ -> },
 ) : StoreV2() {
-    private val typingUsers = HashMap<Long, MutableSet<Long>>()
+    private val typingUsers = HashMap<Long, MutableMap<Long, TypingIndicatorStyle?>>()
     private val removalTasks = HashMap<Long, MutableMap<Long, TypingCancellable>>()
     private var typingUsersSnapshot: Map<Long, Set<Long>> = emptyMap()
+    private var typingEntriesSnapshot: Map<Long, Map<Long, TypingIndicatorStyle?>> = emptyMap()
 
     // Kept until StoreStream wiring can be changed in its own slice.
     constructor(@Suppress("UNUSED_PARAMETER") clock: Clock) : this(
@@ -59,7 +61,11 @@ class StoreUsersTyping(
             }
         }
         channelTasks[event.userId] = task
-        if (typingUsers.getOrPut(event.channelId, ::HashSet).add(event.userId)) markChanged()
+        val entries = typingUsers.getOrPut(event.channelId, ::HashMap)
+        val style = event.typingIndicatorStyle?.normalized()?.takeIf { it.hasCustomization }
+        val changed = !entries.containsKey(event.userId) || entries[event.userId] != style
+        entries[event.userId] = style
+        if (changed) markChanged()
         publishStandalone()
     }
 
@@ -101,6 +107,14 @@ class StoreUsersTyping(
     fun observeTypingUsers(channelId: Long): Observable<Set<Long>> =
         observationDeck.connectRx(this) { typingUsersSnapshot[channelId].orEmpty() }.distinctUntilChanged()
 
+    /** The channel's event payload is authoritative: never recover suppressed custom emojis
+     * from a cached user object. This snapshot also changes when an existing typer changes style. */
+    fun observeTypingEntries(channelId: Long): Observable<Map<Long, TypingIndicatorStyle?>> =
+        observationDeck.connectRx(this) { typingEntriesSnapshot[channelId].orEmpty() }.distinctUntilChanged()
+
+    fun observeTypingEntriesForChannels(channelIds: Set<Long>): Observable<Map<Long, Map<Long, TypingIndicatorStyle?>>> =
+        observationDeck.connectRx(this) { typingEntriesSnapshot.filterKeys(channelIds::contains) }.distinctUntilChanged()
+
     /** Channels someone other than the current user is typing in; empty channels are dropped from the map. */
     fun observeTypingChannelIds(): Observable<Set<Long>> =
         observationDeck.connectRx(this) { typingUsersSnapshot.keys }.distinctUntilChanged()
@@ -123,13 +137,15 @@ class StoreUsersTyping(
     @StoreThread fun reset() = clear()
 
     override fun snapshotData() {
-        typingUsersSnapshot = typingUsers.mapValues { (_, users) -> users.toSet() }
+        typingEntriesSnapshot = typingUsers.mapValues { (_, users) -> users.toMap() }
+        typingUsersSnapshot = typingEntriesSnapshot.mapValues { (_, entries) -> entries.keys }
     }
 
     @StoreThread
     private fun remove(channelId: Long, userId: Long) {
         val users = typingUsers[channelId] ?: return
-        if (!users.remove(userId)) return
+        if (!users.containsKey(userId)) return
+        users.remove(userId)
         if (users.isEmpty()) typingUsers.remove(channelId)
         markChanged()
     }

@@ -2433,7 +2433,10 @@ class StoreStream private constructor(
         }
         dispatchSubscribe(events.sessionsReplace, "streamSessionsReplace", presences::handleSessionsReplace)
         dispatchSubscribe(events.typingStart, "streamTypingStart") { typing ->
-            typing.member?.let { member -> guilds.handleGuildMember(member, typing.guildId) }
+            typing.member?.let { member ->
+                users.handleGuildMemberAdd(member)
+                guilds.handleGuildMember(member, typing.guildId)
+            }
             usersTyping.handleTypingStart(typing)
         }
 

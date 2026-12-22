@@ -36,6 +36,7 @@ data class User(
     val avatarDecorationData: NullSerializable<AvatarDecorationData>? = null,
     val storeCountry: UserStoreCountry? = null,
     val primaryGuild: PrimaryGuild? = null,
+    val typingIndicatorStyle: NullSerializable<TypingIndicatorStyle>? = null,
 ) : Serializable {
     override fun toString() =
         "User(id=$id, username=$username, avatar=$avatar, banner=$banner, discriminator=$discriminator, " +

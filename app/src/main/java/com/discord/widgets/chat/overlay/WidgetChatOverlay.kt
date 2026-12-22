@@ -33,6 +33,8 @@ import com.discord.i18n.I18nSpans
 import com.discord.utilities.color.ColorCompat
 import com.discord.widgets.chat.input.AppFlexInputViewModel
 import com.discord.widgets.user.usersheet.WidgetUserSheet
+import com.discord.views.typing.TypingIndicatorPresentation
+import com.discord.widgets.settings.WidgetTypingIndicatorInfoSheet
 
 class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
     data class State(
@@ -127,6 +129,7 @@ class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
     override fun onStop() {
         subscriptions.unsubscribe()
         binding.chatOverlayTypingDots.stop()
+        binding.chatCustomTypingEmojis.bind(null)
         super.onStop()
     }
 
@@ -155,6 +158,7 @@ class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
         val typing = typingModel as? ChatTypingModel.Typing
         if (!shouldShowStatusBar(typingModel.showsBar, messageLimitCounter.visible)) {
             binding.chatOverlayTypingDots.stop()
+            binding.chatCustomTypingEmojis.bind(null)
             binding.chatOverlayTyping.visibility = View.GONE
             return
         }
@@ -162,16 +166,24 @@ class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
         val users = typing?.typingUsers.orEmpty()
         val hasTyping = users.isNotEmpty()
         binding.chatOverlayTyping.visibility = View.VISIBLE
+        val custom = typing?.customStyle?.takeIf { users.size == 1 }
+        val showCustomEmojis = binding.chatCustomTypingEmojis.bind(custom)
         binding.chatOverlayTypingDots.apply {
-            visibility = if (hasTyping) View.VISIBLE else View.GONE
-            if (hasTyping) start() else stop()
+            visibility = if (hasTyping && !showCustomEmojis) View.VISIBLE else View.GONE
+            if (visibility == View.VISIBLE) start() else stop()
         }
+        val showCustomInfo = {
+            if (custom != null && users.size == 1) {
+                WidgetTypingIndicatorInfoSheet.show(parentFragmentManager, users.single().getNickOrUserName().toString(), custom)
+            }
+        }
+        binding.chatCustomTypingEmojis.setOnClickListener(if (custom != null) View.OnClickListener { showCustomInfo() } else null)
         binding.chatTypingUsersTyping.apply {
-            if (hasTyping) setDraweeSpanStringBuilder(typingText(users))
+            if (hasTyping) setDraweeSpanStringBuilder(typingText(users, custom?.suggestion ?: 0, if (custom != null) showCustomInfo else null))
             visibility = if (hasTyping) View.VISIBLE else View.INVISIBLE
             // Past three the bar stops naming people, so the names move to a sheet.
-            setOnClickListener { WidgetTypingUsersSheet.show(parentFragmentManager) }
-            isClickable = users.size > 3
+            setOnClickListener { if (custom != null) showCustomInfo() else WidgetTypingUsersSheet.show(parentFragmentManager) }
+            isClickable = custom != null || users.size > 3
         }
         val slowmodeText = when {
             typing != null && typing.cooldownSecs > 0 ->
@@ -199,9 +211,11 @@ class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
         }
     }
 
-    private fun typingText(users: List<UserGuildMember>): DraweeSpanStringBuilder {
+    private fun typingText(users: List<UserGuildMember>, suggestion: Int = 0, onCustomClick: (() -> Unit)? = null): DraweeSpanStringBuilder {
         val names = users.map { it.getNickOrUserName() }
-        val rendered = I18nSpans.render(
+        val rendered = if (suggestion != 0 && names.size == 1) {
+            TypingIndicatorPresentation.status(requireContext(), names.single().toString(), suggestion)
+        } else I18nSpans.render(
             formatTypingText(
                 getString(
                     when (users.size) {
@@ -225,7 +239,7 @@ class WidgetChatOverlay : AppFragment(R.layout.widget_chat_overlay) {
             if (position < 0) return@forEachIndexed
             val userId = users[index].user.id
             builder.setSpan(
-                ClickableSpan(color = null, underline = false) { openProfile(userId) },
+                ClickableSpan(color = null, underline = false) { if (onCustomClick != null) onCustomClick() else openProfile(userId) },
                 position,
                 position + names[index].length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,

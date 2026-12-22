@@ -34,11 +34,12 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val choosingDefault = argumentsOrDefault.getBoolean(ARG_DEFAULT_REACTION)
+        val typingSlot = argumentsOrDefault.getInt(ARG_TYPING_SLOT, -1)
         val picker = WidgetEmojiPicker.create(
-            if (choosingDefault) EmojiPickerContextType.Global else EmojiPickerContextType.Chat,
+            if (choosingDefault || typingSlot in 0..2) EmojiPickerContextType.Global else EmojiPickerContextType.Chat,
             EmojiPickerMode.BOTTOM_SHEET,
             forReaction = choosingDefault || forReaction,
-            globalReactionPreference = choosingDefault,
+            globalReactionPreference = choosingDefault || typingSlot in 0..2,
         ).apply {
             onPicked = picked@{ emoji ->
                 if (choosingDefault) {
@@ -51,6 +52,15 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
                         Bundle().apply { putString(DEFAULT_REACTION_LABEL, label) },
                     )
                     AppToast.show(this@WidgetEmojiPickerSheet, getString(R.string.feature_double_tap_emoji_selected, label))
+                } else if (typingSlot in 0..2) {
+                    if (!QuickReactionPreference.canPick(emoji)) return@picked
+                    val reaction = emoji.toReactionEmoji()
+                    parentFragmentManager.setFragmentResult(TYPING_EMOJI_RESULT, Bundle().apply {
+                        putInt(TYPING_EMOJI_SLOT, typingSlot)
+                        putString(TYPING_EMOJI_ID, reaction.id)
+                        putString(TYPING_EMOJI_NAME, reaction.name)
+                        putBoolean(TYPING_EMOJI_ANIMATED, reaction.animated == true)
+                    })
                 } else {
                     textListener?.invoke(emoji) ?: listener?.invoke(emoji.toReactionEmoji())
                 }
@@ -71,6 +81,19 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
     companion object {
         private const val SHEET_HEIGHT_RATIO = 0.9
         private const val ARG_DEFAULT_REACTION = "default_reaction"
+        private const val ARG_TYPING_SLOT = "typing_slot"
+        internal const val TYPING_EMOJI_RESULT = "axycord_typing_emoji_result"
+        internal const val TYPING_EMOJI_SLOT = "slot"
+        internal const val TYPING_EMOJI_ID = "custom_id"
+        internal const val TYPING_EMOJI_NAME = "name"
+        internal const val TYPING_EMOJI_ANIMATED = "animated"
+
+        internal fun showForTypingIndicator(manager: FragmentManager, slot: Int) {
+            require(slot in 0..2)
+            WidgetEmojiPickerSheet().apply {
+                arguments = Bundle().apply { putInt(ARG_TYPING_SLOT, slot) }
+            }.show(manager, WidgetEmojiPickerSheet::class.java.simpleName)
+        }
         internal const val DEFAULT_REACTION_RESULT = "axycord_default_reaction_result"
         internal const val DEFAULT_REACTION_LABEL = "label"
 

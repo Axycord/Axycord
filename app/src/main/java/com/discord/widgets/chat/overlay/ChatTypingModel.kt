@@ -15,6 +15,7 @@ sealed class ChatTypingModel {
         val typingUsers: List<UserGuildMember>,
         val channelRateLimit: Int,
         val cooldownSecs: Int,
+        val customStyle: com.discord.api.user.TypingIndicatorStyle? = null,
     ) : ChatTypingModel()
 
     /** Whether the bar is on screen. The chat list reserves its height so the last message clears it. */
@@ -43,7 +44,7 @@ sealed class ChatTypingModel {
                             typingUsers(channel),
                             StoreStream.getSlowMode()
                                 .observeCooldownSecs(channel.id, StoreSlowMode.Type.MessageSend),
-                        ) { users, cooldown -> Typing(users, channel.rateLimitPerUser, cooldown) }
+                        ) { users, cooldown -> Typing(users.first, channel.rateLimitPerUser, cooldown, users.second) }
                     }
                 }
 
@@ -52,13 +53,19 @@ sealed class ChatTypingModel {
                 .observeCooldownSecs(channel.id, StoreSlowMode.Type.ThreadCreate)
                 .map { Typing(emptyList(), channel.rateLimitPerUser, it) }
 
-        private fun typingUsers(channel: com.discord.api.channel.Channel): Observable<List<UserGuildMember>> =
-            StoreStream.getUsersTyping().observeTypingUsers(channel.id).switchMap { userIds ->
+        internal fun singleTypingStyle(
+            entries: Map<Long, com.discord.api.user.TypingIndicatorStyle?>, resolvedCount: Int,
+        ) = entries.values.singleOrNull()?.takeIf { entries.size == 1 && resolvedCount == 1 }
+
+        private fun typingUsers(channel: com.discord.api.channel.Channel): Observable<Pair<List<UserGuildMember>, com.discord.api.user.TypingIndicatorStyle?>> =
+            StoreStream.getUsersTyping().observeTypingEntries(channel.id).switchMap { entries ->
+                val userIds = entries.keys
                 Observable.combineLatest(
-                    StoreStream.getUsers().observeUsers(userIds),
+                    StoreStream.getUsers().observeUsers(userIds, fetchMissing = true),
                     StoreStream.getGuilds().observeComputed(channel.guildId, userIds),
                 ) { users, members ->
-                    users.values.map { user -> UserGuildMember(user, members[user.id]) }.take(4)
+                    val typing = users.values.map { user -> UserGuildMember(user, members[user.id]) }.take(4)
+                    typing to singleTypingStyle(entries, typing.size)
                 }
             }.distinctUntilChanged()
     }

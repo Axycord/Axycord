@@ -170,8 +170,7 @@ class WidgetForumBrowserViewModel(
             .toMap()
         val typingUsers = state.typingUsers[channel.id].orEmpty().mapNotNull { userId ->
             val user = state.users[userId] ?: return@mapNotNull null
-            val member = state.guildMembers[userId] ?: return@mapNotNull null
-            UserGuildMember(user, member)
+            UserGuildMember(user, state.guildMembers[userId])
         }.take(MAX_TYPING_USERS)
         return PostData(
             channel = channel,
@@ -193,6 +192,7 @@ class WidgetForumBrowserViewModel(
             unreadCount = state.forumPostUnreadCounts[channel.id],
             typingUsers = typingUsers,
             isMediaPost = state.channel.isGuildMediaChannel(),
+            customTypingSuggestion = state.typingStyles[channel.id]?.values?.singleOrNull()?.suggestion ?: 0,
         )
     }
 
@@ -240,6 +240,7 @@ class WidgetForumBrowserViewModel(
             val forumPostUnreadCounts: Map<Long, Int>,
             val typingUsers: Map<Long, Set<Long>>,
             val searchState: ArchivedThreadsStore.ThreadListingState? = null,
+            val typingStyles: Map<Long, Map<Long, com.discord.api.user.TypingIndicatorStyle?>> = emptyMap(),
         ) : StoreState()
     }
 
@@ -265,7 +266,7 @@ class WidgetForumBrowserViewModel(
     private data class ReadState(
         val readStates: Map<Long, ForumPostReadState>,
         val unreadCounts: Map<Long, Int>,
-        val typing: Map<Long, Set<Long>>,
+        val typing: Map<Long, Map<Long, com.discord.api.user.TypingIndicatorStyle?>>,
     )
 
     companion object {
@@ -319,7 +320,7 @@ class WidgetForumBrowserViewModel(
             val reads = Observable.combineLatest(
                 ForumPostReadStateManager.observeForumPostReadStates(channel.guildId, channel.id),
                 StoreStream.getForumPostReadStates().observeThreadUnreadCounts(),
-                StoreStream.getUsersTyping().observeTypingUsersForChannels(active.keys),
+                StoreStream.getUsersTyping().observeTypingEntriesForChannels(active.keys),
             ) { readStates, unreadCounts, typing ->
                 ReadState(readStates, unreadCounts, typing)
             }
@@ -328,8 +329,9 @@ class WidgetForumBrowserViewModel(
                     b.me, b.users, b.archived, active, g.members, g.roles, b.names, channel,
                     g.firstMessages, g.counts, m.blocked, m.canCreate, m.recentIds,
                     m.emojis.emojiIndex, r.readStates, r.unreadCounts,
-                    r.typing.filterKeys(active::containsKey),
+                    r.typing.filterKeys(active::containsKey).mapValues { it.value.keys },
                     searchState = b.search,
+                    typingStyles = r.typing.filterKeys(active::containsKey),
                 ) as StoreState
             }
         }

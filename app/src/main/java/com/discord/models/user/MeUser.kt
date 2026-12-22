@@ -32,6 +32,7 @@ data class MeUser(
     override val avatarDecoration: AvatarDecorationData? = null,
     val storeCountry: UserStoreCountry? = null,
     override val primaryGuild: PrimaryGuild? = null,
+    override val typingIndicatorStyle: com.discord.api.user.TypingIndicatorStyle? = null,
 ) : User {
     constructor(user: com.discord.api.user.User) : this(
         id = user.id,
@@ -57,6 +58,7 @@ data class MeUser(
         avatarDecoration = user.avatarDecorationData?.value,
         storeCountry = user.storeCountry,
         primaryGuild = user.primaryGuild,
+        typingIndicatorStyle = user.typingIndicatorStyle?.value,
     )
 
     val hasBirthday = nsfwAllowance != NsfwAllowance.UNKNOWN

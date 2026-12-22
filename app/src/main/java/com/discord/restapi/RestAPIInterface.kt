@@ -448,6 +448,13 @@ interface RestAPIInterface : AxycordFeatureRoutes, GuildGuideAPI {
     @PATCH("users/@me")
     fun patchUser(@Body patchUserBody: PatchUserBody): Observable<User>
 
+    @GET("users/@me")
+    fun getTypingIndicatorAccount(@Header("Authorization") authorization: String): retrofit2.Call<User>
+
+    @PATCH("users/@me")
+    fun patchTypingIndicator(@Header("Authorization") authorization: String,
+        @Body body: PatchUserBody): retrofit2.Call<User>
+
     @GET("users/@me/avatars")
     fun getRecentAvatars(): Observable<RecentAvatars>
 

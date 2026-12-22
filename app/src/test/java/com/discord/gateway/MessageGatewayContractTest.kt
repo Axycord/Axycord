@@ -91,6 +91,15 @@ class MessageGatewayContractTest {
     }
 
     @Test
+    fun parsesCustomTypingStyleFromGatewayRatherThanGuessingFromUser() {
+        val event = parse("TYPING_START", """{"channel_id":202,"user_id":404,"typing_indicator_style":{"emojis":[{"unicode_emoji":"⭐"},{"custom_emoji_id":"42","animated":true},{"unicode_emoji":"✨"}],"animation":2,"typing_suggestion":5}}""") as TypingUser
+        assertEquals(3, event.typingIndicatorStyle!!.displayEmojis.size)
+        assertEquals(2, event.typingIndicatorStyle.motion)
+        assertEquals(5, event.typingIndicatorStyle.suggestion)
+        assertEquals("42", event.typingIndicatorStyle.displayEmojis[1].customEmojiId)
+    }
+
+    @Test
     fun parsesChannelPinsUpdate() {
         val parsed = parser.parse(
             """{"op":0,"s":7,"t":"CHANNEL_PINS_UPDATE","d":{"guild_id":303,"channel_id":202,"last_pin_timestamp":"2024-01-02T03:04:05.000000+00:00"}}""",

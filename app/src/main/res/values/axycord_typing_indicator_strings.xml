@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="axycord_typing_indicator_title">Typing Indicator</string>
+    <string name="axycord_typing_indicator_intro">Make your typing indicator your own. This shows when you are the only person typing.</string>
+    <string name="axycord_typing_preview">Preview</string>
+    <string name="axycord_typing_emojis">Emojis</string>
+    <string name="axycord_typing_animation">Animation</string>
+    <string name="axycord_typing_text">Text</string>
+    <string name="axycord_typing_choose_emoji">Choose emoji %1$d</string>
+    <string name="axycord_typing_surprise">Surprise Me</string>
+    <string name="axycord_typing_reset">Reset</string>
+    <string name="axycord_typing_apply">Apply</string>
+    <string name="axycord_typing_retry">Refresh</string>
+    <string name="axycord_typing_none">None</string>
+    <string name="axycord_typing_pulse">Pulse</string>
+    <string name="axycord_typing_ring">Ring</string>
+    <string name="axycord_typing_wave">Wave</string>
+    <string name="axycord_typing_word_typing">typing</string>
+    <string name="axycord_typing_word_yapping">yapping</string>
+    <string name="axycord_typing_word_venting">venting</string>
+    <string name="axycord_typing_word_oversharing">oversharing</string>
+    <string name="axycord_typing_word_barking">barking</string>
+    <string name="axycord_typing_word_babbling">babbling</string>
+    <string name="axycord_typing_word_daydreaming">daydreaming</string>
+    <string name="axycord_typing_word_meowing">meowing</string>
+    <string name="axycord_typing_word_purring">purring</string>
+    <string name="axycord_typing_word_chirping">chirping</string>
+    <string name="axycord_typing_word_keysmashing">keysmashing</string>
+    <string name="axycord_typing_word_thinking">thinking</string>
+    <string name="axycord_typing_word_squeaking">squeaking</string>
+    <string name="axycord_typing_status">%1$s is %2$s…</string>
+    <string name="axycord_typing_short_status">is %1$s…</string>
+    <string name="axycord_typing_premium">Preview any style. Full Nitro is required to save it to your Discord account.</string>
+    <string name="axycord_typing_loading">Loading your typing indicator…</string>
+    <string name="axycord_typing_saved">Typing indicator saved.</string>
+    <string name="axycord_typing_error">Discord could not confirm the change. Refresh or try again.</string>
+    <string name="axycord_typing_session_ended">This account session changed. Reopen Typing Indicator from Settings.</string>
+    <string name="axycord_typing_unsupported">Custom typing indicators can only be saved on the Discord backend.</string>
+    <string name="axycord_typing_emoji_duplicate">Choose a different emoji for this slot.</string>
+    <string name="axycord_typing_emoji_unavailable">That emoji is not available to this account.</string>
+    <string name="axycord_typing_verification">Discord requires account verification before changing this setting.</string>
+    <string name="axycord_typing_rate_limit">Discord is rate limiting this change. Try again later.</string>
+    <string name="axycord_typing_other_title">Custom Typing Indicator</string>
+    <string name="axycord_typing_other_description">Personalize the typing status, emoji and animation people see when you type.</string>
+    <string name="axycord_typing_check_out">Check it out</string>
+</resources>

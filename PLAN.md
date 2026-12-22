@@ -32,9 +32,19 @@ complete backend, device or feature parity.
 
 ### Integrations and feature gaps
 
+- Custom Typing Indicator uses the observed Discord account PATCH and TYPING_START
+  event. Confirm save/reset, full Nitro eligibility, multi-typer fallback, emoji
+  permissions, experimental words and account switching on a private test build.
+  The editor includes live emoji previews, permitted server-emoji randomization,
+  and power-of-two CDN sizing independent of viewer guild membership. The
+  maintainer approved the private build after feedback; 25 focused checks passed.
+  Broader cross-account and permission combinations remain unverified.
 - Native LaTeX renders supported math in chat code spans offline. It defaults off
   under Feature Flags → Extra (Axycord Only); its Boolean uses Cloud Backup.
-  Verify device rendering and cloud restore on a new build before release.
+  Native rendering no longer skips when an older SuperPlugin lacks LaTeX;
+  completed spans display incrementally, startup tolerates slow initialization,
+  and ordinary dollar-delimited math is also recognized. Eight focused LaTeX
+  checks and four offline MathJax samples passed. Cloud restore remains to verify.
 
 - Verify Astro's end-to-end installation on an authorized test account. Exercise
   native account/server installs, permissions, cancellation, failed grants and

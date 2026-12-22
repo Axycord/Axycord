@@ -27,6 +27,7 @@ data class CoreUser(
     override val avatarDecoration: AvatarDecorationData? = null,
     override val isWebhook: Boolean = false,
     override val primaryGuild: PrimaryGuild? = null,
+    override val typingIndicatorStyle: com.discord.api.user.TypingIndicatorStyle? = null,
 ) : User {
     constructor(user: com.discord.api.user.User) : this(
         user.id,
@@ -47,6 +48,7 @@ data class CoreUser(
         user.avatarDecorationData?.value,
         user.bot == true && user.discriminator == IconUtils.WEBHOOK_DISCRIMINATOR,
         user.primaryGuild,
+        user.typingIndicatorStyle?.value,
     )
 
     companion object {
@@ -69,6 +71,7 @@ data class CoreUser(
             avatarDecoration = mergeNullSerializable(oldUser.avatarDecoration, newUser.avatarDecorationData),
             isWebhook = newUser.bot == true && newUser.discriminator == IconUtils.WEBHOOK_DISCRIMINATOR,
             primaryGuild = newUser.primaryGuild ?: oldUser.primaryGuild,
+            typingIndicatorStyle = mergeNullSerializable(oldUser.typingIndicatorStyle, newUser.typingIndicatorStyle),
         )
 
         private fun <T> mergeNullSerializable(old: T?, new: NullSerializable<T>?): T? = when (new) {

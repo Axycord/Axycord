@@ -23,6 +23,7 @@ interface User : Serializable {
     val displayNameStyles: DisplayNameStyles? get() = null
     val avatarDecoration: AvatarDecorationData? get() = null
     val primaryGuild: PrimaryGuild? get() = null
+    val typingIndicatorStyle: com.discord.api.user.TypingIndicatorStyle? get() = null
     val isBot: Boolean
     val premiumTier: PremiumTier
 

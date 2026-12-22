@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/axycord_typing_other_title"
+        android:textSize="20sp" android:textStyle="bold" android:textColor="?attr/colorHeaderPrimary" style="@style/UiKit.TextView"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical">
+        <com.discord.views.typing.TypingDots android:id="@+id/typing_info_dots" android:layout_width="wrap_content" android:layout_height="28dp"/>
+        <com.discord.views.typing.TypingIndicatorEmojiRow android:id="@+id/typing_info_emoji" android:layout_width="wrap_content" android:layout_height="28dp" android:visibility="gone"/>
+        <TextView android:id="@+id/typing_info_text" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"
+            android:textColor="?attr/colorTextNormal" style="@style/UiKit.TextView"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/axycord_typing_other_description"
+        android:textColor="?attr/colorTextMuted" style="@style/UiKit.TextView"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/typing_info_check" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:minHeight="48dp" android:text="@string/axycord_typing_check_out" style="@style/UiKit.Material.Button.Fit"/>
+</LinearLayout></LinearLayout>

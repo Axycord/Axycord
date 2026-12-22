@@ -7,4 +7,5 @@ data class TypingUser(
     val guildId: Long,
     val channelId: Long,
     val member: GuildMember?,
+    val typingIndicatorStyle: TypingIndicatorStyle? = null,
 )
