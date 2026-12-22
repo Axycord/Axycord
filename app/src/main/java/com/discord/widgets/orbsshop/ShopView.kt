@@ -14,6 +14,9 @@ import com.google.android.material.textfield.TextInputEditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.discord.utilities.view.recycler.BounceEdgeEffectFactory
 import com.discord.stores.StoreStream
 import androidx.fragment.app.FragmentManager
 import rx.subscriptions.CompositeSubscription
@@ -23,7 +26,7 @@ internal class ShopView(
     private val session: ShopSession,
     private val icons: ShopIcons,
     private val dialogs: FragmentManager,
-) : LinearLayout(context) {
+) : RecyclerView(context) {
     private val ui = context
     private val style = ShopStyle(ui)
     private val wallet = ui.label("Orbs balance unavailable", 16, style.text, true).apply {
@@ -49,7 +52,6 @@ internal class ShopView(
         pad(14, 10)
     }
     private val filters = linkedMapOf<CosmeticKind?, MaterialButton>()
-    private val gallery = ui.column()
     private var state = ShopState()
     private var subscription = CompositeSubscription()
     private var filter: CosmeticKind? = null
@@ -57,17 +59,25 @@ internal class ShopView(
     private var visibleLimit = PAGE_SIZE
     private var detail: ShopDetail? = null
 
+    private val header = ui.column()
+    private val gallery = ShopGalleryAdapter(::renderRow)
+
     init {
-        orientation = VERTICAL
-        addLine(overview())
-        addLine(searchRow(), 14)
-        addLine(filterRail(), 10)
-        addLine(status, 10)
-        addLine(gallery)
-        setPadding(0, 0, 0, ui.dp(16))
+        header.addLine(overview())
+        header.addLine(searchRow(), 14)
+        header.addLine(filterRail(), 10)
+        header.addLine(status, 10)
+        layoutManager = LinearLayoutManager(ui)
+        adapter = gallery
+        itemAnimator = null
+        setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(32))
+        clipToPadding = false
+        setHasFixedSize(true)
+        BounceEdgeEffectFactory.installAll(this)
         isFocusableInTouchMode = true
         descendantFocusability = FOCUS_BEFORE_DESCENDANTS
         paintFilters()
+        renderGallery()
     }
 
     override fun onAttachedToWindow() {
@@ -96,8 +106,8 @@ internal class ShopView(
                 renderGallery()
             }
         }
-        addView(field, LayoutParams(0, ui.dp(48), 1f))
-        addView(refresh, LayoutParams(ui.dp(48), ui.dp(48)).apply { marginStart = ui.dp(4) })
+        addView(field, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+        addView(refresh, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)).apply { marginStart = ui.dp(4) })
     }
 
     private fun filterRail() = HorizontalScrollView(ui).apply {
@@ -120,7 +130,7 @@ internal class ShopView(
                     pad(11, 4)
                 }
                 filters[kind] = tab
-                addView(tab, LayoutParams(-2, ui.dp(48)).apply { if (index > 0) marginStart = ui.dp(6) })
+                addView(tab, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { if (index > 0) marginStart = ui.dp(6) })
             }
         })
     }
@@ -157,57 +167,39 @@ internal class ShopView(
         detail?.update(state)
     }
 
-    private fun renderGallery() {
-        gallery.removeAllViews()
-        val products = state.products
-        if (products == null) {
-            if (state.busy) {
-                val placeholders = ui.row()
-                repeat(2) { index ->
-                    placeholders.addView(View(ui).apply {
-                        background = ui.shape(style.panel, 15, style.line)
-                    }, LayoutParams(0, ui.dp(160), 1f).apply { if (index == 1) marginStart = ui.dp(10) })
-                }
-                gallery.addLine(placeholders, 12)
-            }
-            return
-        }
-        val visible = products.filter { product ->
-            (filter == null || product.kind == filter) &&
-                (product.name.contains(query, ignoreCase = true) ||
-                    product.variants.any { it.name.contains(query, ignoreCase = true) ||
-                        it.colour?.contains(query, ignoreCase = true) == true })
-        }
-        if (visible.isEmpty()) {
-            val message = if (query.isNotEmpty()) "No cosmetics match your search."
-                else "No Orbs items are available in this category."
-            gallery.addLine(ui.label(message, 15, style.muted).apply { pad(0, 20) })
-            return
-        }
+    private fun renderGallery(append: Boolean = false) {
+        gallery.submit(shopGalleryRows(state, filter, query, visibleLimit), append)
+    }
 
-        val featured = if (query.isBlank() && filter == null && visible.size >= 3) {
-            visible.take(16).firstOrNull { it.kind == CosmeticKind.AVATAR }
-        } else null
-        featured?.let { gallery.addLine(featuredTile(it), 16) }
-        val grid = if (featured == null) visible else visible - featured
-        val caption = filter?.filter ?: "All cosmetics"
-        gallery.addLine(ui.label(caption, 19, style.text, true).apply {
-            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-        }, if (featured != null) 22 else 14)
-        grid.take(visibleLimit).chunked(2).forEach { pair ->
-            val row = ui.row()
-            pair.forEachIndexed { index, family ->
-                row.addView(tile(family), LayoutParams(0, -1, 1f).apply {
+    private fun renderRow(entry: ShopGalleryRow): View = when (entry) {
+        ShopGalleryRow.Header -> header
+        ShopGalleryRow.Loading -> ui.row().apply {
+            repeat(2) { index ->
+                addView(View(ui).apply {
+                    background = ui.shape(style.panel, 15, style.line)
+                }, LinearLayout.LayoutParams(0, ui.dp(160), 1f).apply {
                     if (index == 1) marginStart = ui.dp(10)
                 })
             }
-            if (pair.size == 1) {
-                row.addView(View(ui), LayoutParams(0, 1, 1f).apply { marginStart = ui.dp(10) })
-            }
-            gallery.addLine(row, 10)
         }
-        if (grid.size > visibleLimit) {
-            gallery.addLine(ui.button("Show more", style) { visibleLimit += PAGE_SIZE; renderGallery() }, 14)
+        is ShopGalleryRow.Empty -> ui.label(entry.message, 15, style.muted).apply { pad(0, 20) }
+        is ShopGalleryRow.Featured -> featuredTile(entry.family)
+        is ShopGalleryRow.Caption -> ui.label(entry.text, 19, style.text, true).apply {
+            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        }
+        is ShopGalleryRow.Products -> ui.row().apply {
+            entry.families.forEachIndexed { index, family ->
+                addView(tile(family), LinearLayout.LayoutParams(0, -1, 1f).apply {
+                    if (index == 1) marginStart = ui.dp(10)
+                })
+            }
+            if (entry.families.size == 1) {
+                addView(View(ui), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = ui.dp(10) })
+            }
+        }
+        ShopGalleryRow.More -> ui.button("Show more", style) {
+            visibleLimit += PAGE_SIZE
+            renderGallery(append = true)
         }
     }
 
@@ -223,9 +215,9 @@ internal class ShopView(
                 addLine(priceLabel(family), 8)
                 addLine(ui.label("Try on ›", 14, style.accent, true), 12)
             }
-            addView(details, LayoutParams(0, -2, 1.08f))
+            addView(details, LinearLayout.LayoutParams(0, -2, 1.08f))
             addView(avatarShowcase(ui, style, StoreStream.getUsers().getMe(), offer),
-                LayoutParams(0, ui.dp(132), 1f))
+                LinearLayout.LayoutParams(0, ui.dp(132), 1f))
             isFocusable = true
             setOnClickListener { open(family) }
         }
@@ -247,13 +239,13 @@ internal class ShopView(
             }, 5)
             addLine(ui.row().apply {
                 gravity = Gravity.CENTER_VERTICAL
-                addView(priceLabel(family), LayoutParams(0, -2, 1f))
+                addView(priceLabel(family), LinearLayout.LayoutParams(0, -2, 1f))
                 val colours = family.variants.mapNotNull { it.swatch?.let { _ -> it.tint(style.accent) } }.distinct()
                 colours.take(3).forEach { colour ->
                     addView(View(ui).apply {
                         background = ui.shape(colour, 6, style.line)
                         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }, LayoutParams(ui.dp(8), ui.dp(8)).apply { marginStart = ui.dp(3) })
+                    }, LinearLayout.LayoutParams(ui.dp(8), ui.dp(8)).apply { marginStart = ui.dp(3) })
                 }
                 if (family.variants.size > 1) {
                     contentDescription = "${priceText(family)}, ${family.variants.size} colours"

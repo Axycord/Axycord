@@ -94,6 +94,9 @@ complete backend, device or feature parity.
 - Verify badge Nitro-specific dragging and isolation across two live accounts;
   cloud backup/rollback across accounts; plugin variant installs, rendering and
   third-party service behavior. Fixture coverage is not live-account evidence.
+- Orbs Shop catalog rows now recycle in a bounded viewport. Show More appends rows;
+  static artwork requests use tile dimensions and release on detach. Measure scrolling
+  FPS and memory with expanded Effects and Frames on approved hardware.
 - Verify Shop/Quest previews, animation cleanup, account/flag cancellation,
   redemption/playback progress and Server Boost transfers on approved hardware
   and accounts. Paid or destructive operations require explicit authorization.

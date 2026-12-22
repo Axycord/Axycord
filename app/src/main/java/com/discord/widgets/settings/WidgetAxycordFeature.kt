@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import com.google.android.material.appbar.AppBarLayout
 import com.discord.R
 import com.discord.app.AppFragment
 import com.discord.databinding.WidgetAxycordFeatureBinding
@@ -31,6 +34,7 @@ class WidgetAxycordFeature : AppFragment(R.layout.widget_axycord_feature) {
     private var binding: WidgetAxycordFeatureBinding? = null
     private var session: NativeFeatureSession? = null
     private var shop: ShopSession? = null
+    private var shopView: ShopView? = null
     private var accountSubscription: Subscription? = null
     private var preferences: SharedPreferences? = null
     private var accountChanged = false
@@ -110,7 +114,19 @@ class WidgetAxycordFeature : AppFragment(R.layout.widget_axycord_feature) {
             }
         }
         bound.axycordFeatureStatus.visibility = View.GONE
-        bound.axycordFeatureContent.addView(content)
+        if (content is ShopView) {
+            // A RecyclerView needs a bounded viewport; nesting it in the page scroll view
+            // would measure every product and defeat recycling.
+            val pageScroll = bound.axycordFeatureContent.parent as View
+            val parent = pageScroll.parent as CoordinatorLayout
+            pageScroll.visibility = View.GONE
+            shopView = content
+            parent.addView(content, CoordinatorLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+            ).apply { behavior = AppBarLayout.ScrollingViewBehavior() })
+        } else {
+            bound.axycordFeatureContent.addView(content)
+        }
     }
 
     private fun clearContent() {
@@ -118,7 +134,10 @@ class WidgetAxycordFeature : AppFragment(R.layout.widget_axycord_feature) {
         session = null
         shop?.stop()
         shop = null
+        shopView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        shopView = null
         binding?.axycordFeatureContent?.let { content ->
+            (content.parent as View).visibility = View.VISIBLE
             while (content.childCount > 1) content.removeViewAt(1)
         }
     }

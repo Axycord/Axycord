@@ -238,16 +238,15 @@ private val collectibleJson = GsonBuilder()
 
 internal fun productArt(ui: Context, style: ShopStyle, offer: Offer): View = FrameLayout(ui).apply {
     background = ui.artBackground(style, offer, 0)
-    val product = offer.model()
     val art = when (offer.kind) {
         CosmeticKind.AVATAR -> offer.previewDecoration()?.imageUrls(animate = false)?.firstOrNull()
-        CosmeticKind.EFFECT -> product?.profileEffectThumbnail()
+        CosmeticKind.EFFECT -> offer.model()?.profileEffectThumbnail()
         CosmeticKind.NAMEPLATE -> offer.previewNameplate()?.staticImageUrl()
-        CosmeticKind.FRAME -> product?.profileFrame()?.topStaples()?.firstOrNull()?.assetUrl(offer.sku)
+        CosmeticKind.FRAME -> offer.model()?.profileFrame()?.topStaples()?.firstOrNull()?.assetUrl(offer.sku)
     } ?: offer.product.obj("preview_assets")?.string("fg_static")
     val artwork = if (offer.kind == CosmeticKind.AVATAR) {
-        cosmeticAvatar(ui, style, StoreStream.getUsers().getMe(), art, 80)
-    } else ui.artwork(art)
+        cosmeticAvatar(ui, style, StoreStream.getUsers().getMe(), art, 80, catalog = true)
+    } else CatalogThumbnail(ui, art)
     place(artwork, -1, -1, Gravity.CENTER)
 }
 
@@ -302,19 +301,20 @@ internal fun avatarShowcase(ui: Context, style: ShopStyle, me: MeUser, offer: Of
         place(View(ui).apply { background = ui.shape(blend(style.ink, tint, 0.10f), 60, blend(style.line, tint, 0.35f)) },
             112, 112, Gravity.CENTER)
         val art = offer.previewDecoration()?.imageUrls(animate = false)?.firstOrNull()
-        place(cosmeticAvatar(ui, style, me, art, 80), -1, -1, Gravity.FILL)
+        place(cosmeticAvatar(ui, style, me, art, 80, catalog = true), -1, -1, Gravity.FILL)
     }
 
 internal fun cosmeticAvatar(ui: Context, style: ShopStyle, me: MeUser, art: String?, size: Int,
-    avatarBackground: Int = style.panel): View =
+    avatarBackground: Int = style.panel, catalog: Boolean = false): View =
     FrameLayout(ui).apply {
-        val avatar = ui.artwork(null).apply {
-            show(listOfNotNull(IconUtils.getForUser(me, size = 128)), autoPlay = false)
+        val avatarUrl = IconUtils.getForUser(me, size = 128)
+        val avatar = (if (catalog) CatalogThumbnail(ui, avatarUrl, allowResource = true)
+            else ui.artwork(null).apply { show(listOfNotNull(avatarUrl), autoPlay = false) }).apply {
             background = ui.shape(avatarBackground, size)
             clipToOutline = true
             scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
         }
         place(avatar, size, size, Gravity.CENTER)
         val overlay = (size * 1.2f).toInt()
-        place(ui.artwork(art), overlay, overlay, Gravity.CENTER)
+        place(if (catalog) CatalogThumbnail(ui, art) else ui.artwork(art), overlay, overlay, Gravity.CENTER)
     }
