@@ -8,6 +8,12 @@ contains the detailed development rules.
 
 ## Current baseline
 
+[Axycord v6.0](https://github.com/Axycord/Axycord/releases/tag/v6.0) adds
+optional native LaTeX, customizable typing indicators, Minimal and Duotone
+icon packs, a refreshed video-only Quests screen, and recycled Orbs Shop
+catalog rows. See the release notes for the full changes and the priorities
+below for remaining device and backend verification.
+
 [Axycord v5.4](https://github.com/Axycord/Axycord/releases/tag/v5.4) keeps the
 voice overlay alive across channel changes and prevents normal service teardown
 from being treated as a dismissal. Incomplete Profile Board widgets are skipped
