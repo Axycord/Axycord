@@ -1,23 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
-  <path android:pathData="M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#774f545c" />
-        <item android:offset="0.24" android:color="#534f545c" />
-        <item android:offset="0.48" android:color="#314f545c" />
-        <item android:offset="1" android:color="#0f4f545c" />
-      </gradient>
-    </aapt:attr>
-  </path>
-  <path android:pathData="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#994f545c" />
-        <item android:offset="0.18" android:color="#964f545c" />
-        <item android:offset="0.42" android:color="#844f545c" />
-        <item android:offset="1" android:color="#564f545c" />
-      </gradient>
-    </aapt:attr>
-  </path>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
+  <path android:pathData="M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z" android:fillColor="@drawable/axycord_icon_glass_gradient_d677f9aa085f271b">
+    </path>
+  <path android:pathData="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Z" android:fillColor="@drawable/axycord_icon_glass_gradient_e7d7089c7e1f9051">
+    </path>
 </vector>

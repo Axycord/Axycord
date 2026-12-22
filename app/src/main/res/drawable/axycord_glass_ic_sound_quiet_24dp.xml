@@ -1,23 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
-  <path android:pathData="M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#c7000000" />
-        <item android:offset="0.24" android:color="#8a000000" />
-        <item android:offset="0.48" android:color="#52000000" />
-        <item android:offset="1" android:color="#1a000000" />
-      </gradient>
-    </aapt:attr>
-  </path>
-  <path android:pathData="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55ZM208,128a39.93,39.93,0,0,1-10,26.46,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.58A40,40,0,0,1,208,128Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#ff000000" />
-        <item android:offset="0.18" android:color="#fa000000" />
-        <item android:offset="0.42" android:color="#db000000" />
-        <item android:offset="1" android:color="#8f000000" />
-      </gradient>
-    </aapt:attr>
-  </path>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
+  <path android:pathData="M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z" android:fillColor="@drawable/axycord_icon_glass_gradient_7846646ebf7edef0">
+    </path>
+  <path android:pathData="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55ZM208,128a39.93,39.93,0,0,1-10,26.46,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.58A40,40,0,0,1,208,128Z" android:fillColor="@drawable/axycord_icon_glass_gradient_3c85c81d9c171e24">
+    </path>
 </vector>

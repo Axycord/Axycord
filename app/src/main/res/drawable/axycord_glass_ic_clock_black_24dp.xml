@@ -1,23 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
-  <path android:pathData="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#c7000000" />
-        <item android:offset="0.24" android:color="#8a000000" />
-        <item android:offset="0.48" android:color="#52000000" />
-        <item android:offset="1" android:color="#1a000000" />
-      </gradient>
-    </aapt:attr>
-  </path>
-  <path android:pathData="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#ff000000" />
-        <item android:offset="0.18" android:color="#fa000000" />
-        <item android:offset="0.42" android:color="#db000000" />
-        <item android:offset="1" android:color="#8f000000" />
-      </gradient>
-    </aapt:attr>
-  </path>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
+  <path android:pathData="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" android:fillColor="@drawable/axycord_icon_glass_gradient_7846646ebf7edef0">
+    </path>
+  <path android:pathData="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z" android:fillColor="@drawable/axycord_icon_glass_gradient_3c85c81d9c171e24">
+    </path>
 </vector>

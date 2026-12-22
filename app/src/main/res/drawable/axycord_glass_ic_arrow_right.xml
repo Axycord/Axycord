@@ -1,23 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
-  <path android:pathData="M216,128l-72,72V56Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#c7b9bbbe" />
-        <item android:offset="0.24" android:color="#8ab9bbbe" />
-        <item android:offset="0.48" android:color="#52b9bbbe" />
-        <item android:offset="1" android:color="#1ab9bbbe" />
-      </gradient>
-    </aapt:attr>
-  </path>
-  <path android:pathData="M221.66,122.34l-72-72A8,8,0,0,0,136,56v64H40a8,8,0,0,0,0,16h96v64a8,8,0,0,0,13.66,5.66l72-72A8,8,0,0,0,221.66,122.34ZM152,180.69V75.31L204.69,128Z">
-    <aapt:attr name="android:fillColor">
-      <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="166.4" android:endY="256">
-        <item android:offset="0" android:color="#ffb9bbbe" />
-        <item android:offset="0.18" android:color="#fab9bbbe" />
-        <item android:offset="0.42" android:color="#dbb9bbbe" />
-        <item android:offset="1" android:color="#8fb9bbbe" />
-      </gradient>
-    </aapt:attr>
-  </path>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="256" android:viewportHeight="256">
+  <path android:pathData="M216,128l-72,72V56Z" android:fillColor="@drawable/axycord_icon_glass_gradient_0a230b757c8aed7f">
+    </path>
+  <path android:pathData="M221.66,122.34l-72-72A8,8,0,0,0,136,56v64H40a8,8,0,0,0,0,16h96v64a8,8,0,0,0,13.66,5.66l72-72A8,8,0,0,0,221.66,122.34ZM152,180.69V75.31L204.69,128Z" android:fillColor="@drawable/axycord_icon_glass_gradient_84b6bbd030526fcb">
+    </path>
 </vector>
