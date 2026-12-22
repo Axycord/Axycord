@@ -19,6 +19,26 @@ class TypingIndicatorEditorTest {
         assertEquals(2, edited.motion)
     }
 
+    @Test fun typingEmojiEligibilityUsesRealNitroGuildAndRolesInsteadOfReactionUsability() {
+        val tier = PremiumTier.TIER_2
+        assertTrue(TypingIndicatorEditor.canUseCustom(tier, true, true, emptyList(), emptyList()))
+        assertTrue(TypingIndicatorEditor.canUseCustom(tier, null, true, listOf(7L), listOf(7L, 8L)))
+        assertFalse(TypingIndicatorEditor.canUseCustom(tier, false, true, emptyList(), emptyList()))
+        assertFalse(TypingIndicatorEditor.canUseCustom(tier, true, false, emptyList(), emptyList()))
+        assertFalse(TypingIndicatorEditor.canUseCustom(tier, true, true, listOf(7L), listOf(8L)))
+        assertFalse(TypingIndicatorEditor.canUseCustom(PremiumTier.TIER_1, true, true, emptyList(), emptyList()))
+    }
+
+    @Test fun manualEditingCanSetEachSlotWithoutReplacingTheOtherTwo() {
+        val first = TypingIndicatorEmoji(customEmojiId = "11")
+        val second = TypingIndicatorEmoji(customEmojiId = "22", animated = true)
+        val third = TypingIndicatorEmoji(unicodeEmoji = "\u2728")
+        val filled = TypingIndicatorEditor.withEmoji(TypingIndicatorStyle.DEFAULT, 0, first)
+        val edited = TypingIndicatorEditor.withEmoji(TypingIndicatorEditor.withEmoji(filled, 1, second), 2, third)
+        assertEquals(listOf(first, second, third), edited.displayEmojis)
+        assertEquals(listOf(first, second, third).map(TypingIndicatorEmoji::forRequest), edited.forRequest().emojis)
+    }
+
     @Test fun unsupportedOrSuppressedEmojiPayloadFallsBackToDotsAndKeepsWord() {
         val style = TypingIndicatorStyle(listOf(TypingIndicatorEmoji(customEmojiId = "-1")), 42, 6)
         assertTrue(style.displayEmojis.isEmpty())

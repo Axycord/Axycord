@@ -10,6 +10,16 @@ import com.discord.nullserializable.NullSerializable
 internal object TypingIndicatorEditor {
     fun canSave(tier: PremiumTier) = tier == PremiumTier.TIER_2
 
+    /** Global typing customization has its own eligibility; chat reaction usability is irrelevant. */
+    fun canUseCustom(
+        tier: PremiumTier,
+        available: Boolean?,
+        guildPresent: Boolean,
+        requiredRoles: List<Long>,
+        memberRoles: List<Long>,
+    ): Boolean = canSave(tier) && available != false && guildPresent &&
+        (requiredRoles.isEmpty() || requiredRoles.any(memberRoles::contains))
+
     fun withEmoji(style: TypingIndicatorStyle, index: Int, emoji: TypingIndicatorEmoji): TypingIndicatorStyle {
         if (index !in 0..2 || !emoji.valid) return style
         val existing = style.displayEmojis

@@ -94,9 +94,16 @@ class WidgetSettingsTypingIndicator : AppFragment(R.layout.widget_settings_typin
                 isFocusable = true
                 contentDescription = getString(R.string.axycord_typing_choose_emoji, index + 1)
                 addView(emoji, FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER))
-                setOnClickListener {
-                    if (request == null && sessionActive()) WidgetEmojiPickerSheet.showForTypingIndicator(parentFragmentManager, index)
+                val openPicker = {
+                    if (request == null && sessionActive()) {
+                        WidgetEmojiPickerSheet.showForTypingIndicator(childFragmentManager, index)
+                    }
                 }
+                setOnClickListener { openPicker() }
+                // Tapping the rendered emoji must work exactly like tapping the slot border.
+                emoji.setOnClickListener { openPicker() }
+                emoji.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             }
             bound.typingSlots.addView(box, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
                 if (index > 0) marginStart = dp(8)
@@ -129,7 +136,10 @@ class WidgetSettingsTypingIndicator : AppFragment(R.layout.widget_settings_typin
                 select(draft.copy(typingSuggestion = value))
             }
         }
-        setFragmentResultListener(WidgetEmojiPickerSheet.TYPING_EMOJI_RESULT) { _, result ->
+        childFragmentManager.setFragmentResultListener(
+            WidgetEmojiPickerSheet.TYPING_EMOJI_RESULT,
+            viewLifecycleOwner,
+        ) { _, result ->
             if (request != null || !sessionActive()) return@setFragmentResultListener
             val slot = result.getInt(WidgetEmojiPickerSheet.TYPING_EMOJI_SLOT, -1)
             val id = result.getString(WidgetEmojiPickerSheet.TYPING_EMOJI_ID)
@@ -174,33 +184,13 @@ class WidgetSettingsTypingIndicator : AppFragment(R.layout.widget_settings_typin
     }
 
     /** Surprise Me prefers genuine server emoji rather than the fixed Unicode sample pool. */
-    private fun chooseSurpriseEmojis(): List<TypingIndicatorEmoji> {
-        val me = StoreStream.getUsers().getMeWithoutDeveloperOverrides()
-        val customs = if (TypingIndicatorEditor.canSave(me.premiumTier)) {
-            StoreStream.getCustomEmojis().getAllGuildEmoji().values.asSequence().flatMap { it.values.asSequence() }
-                .filter { custom -> canUseCustom(custom, me.id) }
-                .map { TypingIndicatorEmoji(customEmojiId = it.id.toString(), animated = it.isAnimated) }
-                .distinctBy { it.customEmojiId }.toList()
-        } else emptyList()
-        return TypingIndicatorEditor.surpriseEmojis(customs,
+    private fun chooseSurpriseEmojis(): List<TypingIndicatorEmoji> =
+        TypingIndicatorEditor.surpriseEmojis(TypingIndicatorEmojiSelection.surprisePool(),
             RANDOM_EMOJIS.map { TypingIndicatorEmoji(unicodeEmoji = it) })
-    }
 
-    private fun canUseCustom(custom: com.discord.models.domain.emoji.ModelEmojiCustom, userId: Long): Boolean {
-        if (custom.available == false || StoreStream.getGuilds().getGuild(custom.guildId) == null) return false
-        return custom.roles.isEmpty() || StoreStream.getGuilds().getMembers()[custom.guildId]?.get(userId)
-            ?.getRoles().orEmpty().any(custom.roles::contains)
-    }
-
-    private fun isAvailable(emoji: TypingIndicatorEmoji): Boolean {
-        if (!emoji.valid) return false
-        val id = emoji.customEmojiId?.toLongOrNull() ?: return true
-        val me = StoreStream.getUsers().getMeWithoutDeveloperOverrides()
-        if (me.id != ownerId || !TypingIndicatorEditor.canSave(me.premiumTier)) return false
-        // Fake Nitro's local availability and promo override are never authorization to save an emoji.
-        val custom = StoreStream.getCustomEmojis().getAllGuildEmoji().values.firstNotNullOfOrNull { it[id] } ?: return false
-        return canUseCustom(custom, me.id)
-    }
+    private fun isAvailable(emoji: TypingIndicatorEmoji): Boolean =
+        StoreStream.getUsers().getMeWithoutDeveloperOverrides().id == ownerId &&
+            TypingIndicatorEmojiSelection.isAvailable(emoji)
 
     private fun select(value: TypingIndicatorStyle) {
         if (request != null || !sessionActive()) return
@@ -325,6 +315,7 @@ class WidgetSettingsTypingIndicator : AppFragment(R.layout.widget_settings_typin
         slots.forEachIndexed { index, slot -> slot.bind(emoji.getOrNull(index), false, 34) }
         slotContainers.forEachIndexed { index, box ->
             box.isEnabled = enabled
+            slots[index].isEnabled = enabled
             val selection = emoji.getOrNull(index)
             box.contentDescription = getString(R.string.axycord_typing_choose_emoji, index + 1) +
                 (selection?.unicodeEmoji?.let { ": $it" } ?: selection?.customEmojiId?.let { ": custom emoji" }.orEmpty())

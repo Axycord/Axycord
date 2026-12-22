@@ -27,6 +27,7 @@ import com.discord.utilities.textprocessing.node.EmojiNode
 import com.discord.widgets.emoji.WidgetEmojiSheet
 import com.discord.widgets.notice.WidgetNoticeDialog
 import com.discord.widgets.settings.premium.WidgetSettingsPremium
+import com.discord.widgets.settings.TypingIndicatorEmojiSelection
 
 /**
  * The emoji grid, its category rail and its search box.
@@ -47,6 +48,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
     private var _binding: WidgetEmojiPickerBinding? = null
     private var forReaction = false
     private var globalReactionPreference = false
+    private var typingIndicatorPreference = false
     private val binding get() = requireNotNull(_binding)
     private lateinit var viewModel: EmojiPickerViewModel
     private lateinit var emojiAdapter: WidgetEmojiAdapter
@@ -69,7 +71,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
 
     private val emojiSelectedListener = object : OnEmojiSelectedListener {
         override fun onEmojiSelected(emoji: Emoji) {
-            if (!(if (globalReactionPreference) QuickReactionPreference.canPick(emoji) else emoji.isUsable())) {
+            if (!canPickEmoji(emoji)) {
                 showNitroUpsell()
                 return
             }
@@ -88,6 +90,12 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
             WidgetEmojiSheet.show(parentFragmentManager, identity)
             view?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
+    }
+
+    private fun canPickEmoji(emoji: Emoji): Boolean = when {
+        typingIndicatorPreference -> TypingIndicatorEmojiSelection.canPick(emoji)
+        globalReactionPreference -> QuickReactionPreference.canPick(emoji)
+        else -> emoji.isUsable()
     }
 
     private fun showNitroUpsell() {
@@ -113,6 +121,7 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
             ?: EmojiPickerContextType.Chat
         forReaction = arguments?.getBoolean(ARG_FOR_REACTION) == true
         globalReactionPreference = arguments?.getBoolean(ARG_GLOBAL_REACTION_PREFERENCE) == true
+        typingIndicatorPreference = arguments?.getBoolean(ARG_TYPING_INDICATOR_PREFERENCE) == true
 
         viewModel = ViewModelProvider(
             this,
@@ -123,13 +132,13 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
                         requireContext().applicationContext,
                         contextType,
                         forReaction,
-                        keepLockedItems = globalReactionPreference,
+                        keepLockedItems = globalReactionPreference || typingIndicatorPreference,
                     ) as T
             },
         ).get(EmojiPickerViewModel::class.java)
 
         emojiAdapter = WidgetEmojiAdapter(emojiSelectedListener,
-            if (globalReactionPreference) QuickReactionPreference::canPick else null)
+            if (globalReactionPreference || typingIndicatorPreference) ::canPickEmoji else null)
         categoryAdapter = EmojiCategoryAdapter(::onCategorySelected)
 
         setUpEmojiRecycler()
@@ -302,7 +311,13 @@ class WidgetEmojiPicker : AppFragment(R.layout.widget_emoji_picker) {
         private const val FLIPPER_EMPTY = 1
         private const val BACKSPACE_REPEAT_MS = 50L
         private const val ARG_GLOBAL_REACTION_PREFERENCE = "global_reaction_preference"
+        private const val ARG_TYPING_INDICATOR_PREFERENCE = "typing_indicator_preference"
         private const val NITRO_UPSELL_LOCATION = "Emoji Picker Locked Item"
+
+        /** Uses the same global catalog as reactions, but the typing indicator's own policy. */
+        internal fun createForTypingIndicator(): WidgetEmojiPicker =
+            create(EmojiPickerContextType.Global, EmojiPickerMode.BOTTOM_SHEET, forReaction = true)
+                .apply { requireArguments().putBoolean(ARG_TYPING_INDICATOR_PREFERENCE, true) }
 
         /** Restricts the picker to [contextType]; the default is the whole of the user's emoji. */
         fun create(

@@ -11,6 +11,7 @@ import com.discord.models.domain.emoji.Emoji
 import com.discord.models.domain.emoji.ModelEmojiCustom
 import com.discord.stores.StoreStream
 import com.discord.utilities.user.UserUtils.isPremiumTier2
+import com.discord.widgets.settings.TypingIndicatorEmojiSelection
 
 /**
  * The emoji picker presented over the current screen, e.g. for choosing a reaction.
@@ -35,12 +36,13 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
         super.onViewCreated(view, savedInstanceState)
         val choosingDefault = argumentsOrDefault.getBoolean(ARG_DEFAULT_REACTION)
         val typingSlot = argumentsOrDefault.getInt(ARG_TYPING_SLOT, -1)
-        val picker = WidgetEmojiPicker.create(
-            if (choosingDefault || typingSlot in 0..2) EmojiPickerContextType.Global else EmojiPickerContextType.Chat,
+        val picker = (if (typingSlot in 0..2) WidgetEmojiPicker.createForTypingIndicator()
+        else WidgetEmojiPicker.create(
+            if (choosingDefault) EmojiPickerContextType.Global else EmojiPickerContextType.Chat,
             EmojiPickerMode.BOTTOM_SHEET,
             forReaction = choosingDefault || forReaction,
-            globalReactionPreference = choosingDefault || typingSlot in 0..2,
-        ).apply {
+            globalReactionPreference = choosingDefault,
+        )).apply {
             onPicked = picked@{ emoji ->
                 if (choosingDefault) {
                     if (!QuickReactionPreference.canPick(emoji)) return@picked
@@ -53,7 +55,7 @@ class WidgetEmojiPickerSheet : AppBottomSheet() {
                     )
                     AppToast.show(this@WidgetEmojiPickerSheet, getString(R.string.feature_double_tap_emoji_selected, label))
                 } else if (typingSlot in 0..2) {
-                    if (!QuickReactionPreference.canPick(emoji)) return@picked
+                    if (!TypingIndicatorEmojiSelection.canPick(emoji)) return@picked
                     val reaction = emoji.toReactionEmoji()
                     parentFragmentManager.setFragmentResult(TYPING_EMOJI_RESULT, Bundle().apply {
                         putInt(TYPING_EMOJI_SLOT, typingSlot)
