@@ -76,6 +76,28 @@ class ClientPreferenceSnapshotTest {
         assertEquals("minimal", FeatureFlags.activeIconPack())
     }
 
+    @Test fun allIconPackSelectionsRoundTripThroughCloudBackup() {
+        val source = preferences()
+        val destination = preferences()
+        val choices = listOf("default", "minimal", "duotone", "solid")
+        assertEquals(choices, FeatureFlags.iconPackSelections)
+        for (choice in choices) {
+            SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+            FeatureFlags.setIconPackEnabled(true)
+            FeatureFlags.setIconPackSelection(choice)
+            val payload = ClientPreferenceSnapshot.capture(source)
+            assertEquals(choice, payload.strings["prefs:default/feature_icon_pack_selection"])
+            ClientPreferenceSnapshot.restore(destination, requireNotNull(
+                AxycordSettingsBackupCodec.decode(AxycordSettingsBackupCodec.encodeForUpload("", payload).settings),
+            ))
+            SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+            assertEquals(choice, FeatureFlags.iconPackSelection())
+            assertEquals(choice.takeUnless { it == "default" }, FeatureFlags.activeIconPack())
+        }
+        FeatureFlags.setIconPackSelection("unknown")
+        assertEquals("default", FeatureFlags.iconPackSelection())
+    }
+
     @Test fun syntaxHighlightingDefaultsOffAndRoundTripsThroughBackup() {
         val source = preferences()
         val destination = preferences()

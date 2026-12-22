@@ -71,7 +71,10 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             setLabelTagText(R.string.feature_new_43)
             setLabelTagVisibility(true)
         }
-        binding.settingsFeatureIconPack.setLabelTagVisibility(false)
+        binding.settingsFeatureIconPack.apply {
+            setLabelTagText(R.string.feature_new_43)
+            setLabelTagVisibility(true)
+        }
         bindCustomizable(binding.settingsFeatureIconPack, R.string.feature_icon_pack,
             FeatureFlags.iconPackEnabled(), { enabled ->
                 if (!ThemeRuntime.isSupported) {
@@ -361,8 +364,15 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
 
     private fun showIconPackPicker() {
         if (!ThemeRuntime.isSupported || !FeatureFlags.iconPackEnabled()) return
-        val values = arrayOf("default", "minimal", "duotone")
-        val labels = arrayOf(getString(R.string.feature_icon_pack_default), getString(R.string.feature_icon_pack_minimal), getString(R.string.feature_icon_pack_duotone))
+        val values = FeatureFlags.iconPackSelections
+        val labels = values.map { selection ->
+            getString(when (selection) {
+                "minimal" -> R.string.feature_icon_pack_minimal
+                "duotone" -> R.string.feature_icon_pack_duotone
+                "solid" -> R.string.feature_icon_pack_solid
+                else -> R.string.feature_icon_pack_default
+            })
+        }.toTypedArray()
         val selected = values.indexOf(FeatureFlags.iconPackSelection()).coerceAtLeast(0)
         val host = requireContext()
         val builder = AlertDialog.Builder(host).setTitle(R.string.feature_icon_pack)

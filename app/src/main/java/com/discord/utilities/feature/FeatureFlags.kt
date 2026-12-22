@@ -22,10 +22,9 @@ object FeatureFlags {
         ClientSettings.iconPackSelection.set(SharedPreferencesProvider.get(), normalizeIconPack(selection))
     fun activeIconPack(): String? = iconPackSelection().takeIf { iconPackEnabled() && it != "default" }
     fun minimalIconsEnabled() = activeIconPack() == "minimal"
-    internal fun normalizeIconPack(selection: String?): String = when (selection) {
-        "minimal", "duotone" -> selection
-        else -> "default"
-    }
+    internal val iconPackSelections = listOf("default", "minimal", "duotone", "solid")
+    internal fun normalizeIconPack(selection: String?): String =
+        selection?.takeIf(iconPackSelections::contains) ?: "default"
 
     fun latexRendererEnabled() = enabled(ClientSettings.latexRenderer)
     fun setLatexRendererEnabled(enabled: Boolean) = setEnabled(ClientSettings.latexRenderer, enabled)
