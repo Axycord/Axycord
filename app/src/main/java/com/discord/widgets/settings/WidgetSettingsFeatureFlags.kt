@@ -65,10 +65,13 @@ class WidgetSettingsFeatureFlags : AppFragment(R.layout.widget_settings_feature_
             setOnCheckedListener(FeatureFlags::setLatexRendererEnabled)
             setLabelTagVisibility(false)
         }
-        binding.settingsFeatureIconPack.apply {
+        binding.settingsFeatureCodeSyntax.apply {
+            isChecked = FeatureFlags.codeSyntaxHighlightingEnabled()
+            setOnCheckedListener(FeatureFlags::setCodeSyntaxHighlightingEnabled)
             setLabelTagText(R.string.feature_new_43)
             setLabelTagVisibility(true)
         }
+        binding.settingsFeatureIconPack.setLabelTagVisibility(false)
         bindCustomizable(binding.settingsFeatureIconPack, R.string.feature_icon_pack,
             FeatureFlags.iconPackEnabled(), { enabled ->
                 if (!ThemeRuntime.isSupported) {

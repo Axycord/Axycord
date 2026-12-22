@@ -76,6 +76,36 @@ class ClientPreferenceSnapshotTest {
         assertEquals("minimal", FeatureFlags.activeIconPack())
     }
 
+    @Test fun syntaxHighlightingDefaultsOffAndRoundTripsThroughBackup() {
+        val source = preferences()
+        val destination = preferences()
+        val key = "prefs:default/feature_code_syntax_highlighting"
+        SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+        assertEquals(false, FeatureFlags.codeSyntaxHighlightingEnabled())
+        for (enabled in listOf(true, false)) {
+            SharedPreferencesProvider.setInstanceForTesting(source.getValue("default"))
+            FeatureFlags.setCodeSyntaxHighlightingEnabled(enabled)
+            val payload = ClientPreferenceSnapshot.capture(source)
+            assertEquals(enabled, payload.booleans[key])
+            ClientPreferenceSnapshot.restore(destination, requireNotNull(
+                AxycordSettingsBackupCodec.decode(AxycordSettingsBackupCodec.encodeForUpload("", payload).settings),
+            ))
+            SharedPreferencesProvider.setInstanceForTesting(destination.getValue("default"))
+            assertEquals(enabled, FeatureFlags.codeSyntaxHighlightingEnabled())
+            val fence = "```cpp\nint main() { return 0; }\n```"
+            val block = com.discord.utilities.textprocessing.DiscordParser.parse(fence)
+                .filterIsInstance<com.discord.utilities.textprocessing.node.BlockBackgroundNode<*>>().single()
+            assertEquals(if (enabled) "cpp" else null, block.syntaxLanguage)
+            assertEquals("int main() { return 0; }", block.copySpan.source)
+        }
+        FeatureFlags.setCodeSyntaxHighlightingEnabled(true)
+        val math = com.discord.utilities.textprocessing.DiscordParser.parse("```latex\n\\frac{1}{2}\n```")
+            .filterIsInstance<com.discord.utilities.textprocessing.node.BlockBackgroundNode<*>>().single()
+        assertNull(math.syntaxLanguage)
+        ClientPreferenceSnapshot.restore(destination, Payload(emptyMap(), emptyMap()))
+        assertEquals(false, FeatureFlags.codeSyntaxHighlightingEnabled())
+    }
+
     @Test fun `native latex defaults off and restores both explicit states through cloud backup`() {
         val source = preferences()
         val destination = preferences()

@@ -281,6 +281,8 @@ class WidgetChatListAdapter @JvmOverloads constructor(
      * the handlers publish into a store and must not keep doing so while the screen is away.
      */
     private var latexFlagSubscription: rx.Subscription? = null
+    private var syntaxFlagSubscription: rx.Subscription? = null
+    private var syntaxWasEnabled = com.discord.utilities.feature.FeatureFlags.codeSyntaxHighlightingEnabled()
     private var latexWasEnabled = com.discord.utilities.feature.FeatureFlags.latexRendererEnabled()
 
     fun setHandlers() {
@@ -292,6 +294,14 @@ class WidgetChatListAdapter @JvmOverloads constructor(
                         if (!enabled) com.discord.utilities.textprocessing.latex.ChatLatex.close()
                         notifyDataSetChanged()
                     }
+                }
+            }
+        }
+        if (syntaxFlagSubscription == null) {
+            syntaxFlagSubscription = com.discord.utilities.feature.FeatureFlags.observeCodeSyntaxHighlightingEnabled().subscribe { enabled ->
+                if (enabled != syntaxWasEnabled) {
+                    syntaxWasEnabled = enabled
+                    recycler.post(::notifyDataSetChanged)
                 }
             }
         }
@@ -366,6 +376,8 @@ class WidgetChatListAdapter @JvmOverloads constructor(
     fun disposeHandlers() {
         latexFlagSubscription?.unsubscribe()
         latexFlagSubscription = null
+        syntaxFlagSubscription?.unsubscribe()
+        syntaxFlagSubscription = null
         pluginMessageRegistration?.unregister()
         pluginMessageRegistration = null
         setOnUpdated { _, _ -> }

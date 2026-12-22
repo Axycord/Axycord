@@ -23,6 +23,7 @@ import com.discord.simpleast.core.parser.Parser
 import com.discord.simpleast.core.parser.Rule
 import com.discord.simpleast.core.simple.SimpleMarkdownRules
 import com.discord.utilities.color.ColorCompat
+import com.discord.utilities.feature.FeatureFlags
 import com.discord.utilities.textprocessing.node.AttachmentLinkNode
 import com.discord.utilities.textprocessing.node.BasicRenderContext
 import com.discord.utilities.textprocessing.node.BlockBackgroundNode
@@ -307,7 +308,7 @@ object Rules {
     /** ```` ```lang ... ``` ```` fenced code with per-language syntax highlighting. */
     fun <RC : BasicRenderContext, S : BlockQuoteState<S>> createCodeBlockRule(): Rule<RC, Node<RC>, S> {
         val codeStyleProviders = createCodeStyleProviders<RC>()
-        return CodeRules.createCodeRule(
+        val legacy = CodeRules.createCodeRule<RC, S>(
             codeStyleProviders.defaultStyleProvider,
             CodeRules.createCodeLanguageMap(codeStyleProviders),
         ) { codeNode: CodeNode<RC>, isBlock: Boolean, state: S ->
@@ -327,6 +328,22 @@ object Rules {
                         )
                     }
                 }
+            }
+        }
+
+        // Keep the existing parser for plain code, unknown languages, LaTeX and disabled flags.
+        // The bundled SimpleAST grammar set misses common desktop tags such as cpp and java.
+        return object : Rule<RC, Node<RC>, S>(CodeRules.PATTERN_CODE_BLOCK) {
+            override fun parse(
+                matcher: Matcher, parser: Parser<RC, in Node<RC>, S>, state: S,
+            ): ParseSpec<RC, S> {
+                val tag = matcher.group(1)
+                if (!FeatureFlags.codeSyntaxHighlightingEnabled() || !CodeSyntaxHighlighter.supports(tag)) {
+                    return legacy.parse(matcher, parser, state)
+                }
+                val body = matcher.group(3).orEmpty()
+                val rawCode = CodeNode<RC>(CodeNode.Content.Raw(body), tag, codeStyleProviders.defaultStyleProvider)
+                return ParseSpec.createTerminal(BlockBackgroundNode(state.isInQuote, rawCode, tag), state)
             }
         }
     }

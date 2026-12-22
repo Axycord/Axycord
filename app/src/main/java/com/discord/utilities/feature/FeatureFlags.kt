@@ -31,6 +31,10 @@ object FeatureFlags {
     fun setLatexRendererEnabled(enabled: Boolean) = setEnabled(ClientSettings.latexRenderer, enabled)
     internal fun observeLatexRendererEnabled() = observeEnabled(ClientSettings.latexRenderer)
 
+    fun codeSyntaxHighlightingEnabled() = enabled(ClientSettings.codeSyntaxHighlighting)
+    fun setCodeSyntaxHighlightingEnabled(enabled: Boolean) = setEnabled(ClientSettings.codeSyntaxHighlighting, enabled)
+    internal fun observeCodeSyntaxHighlightingEnabled() = observeEnabled(ClientSettings.codeSyntaxHighlighting)
+
     private fun observeEnabled(setting: ClientSettings.BooleanSetting): Observable<Boolean> = Observable.defer {
         val preferences = SharedPreferencesProvider.getOrNull()
         if (preferences == null) Observable.just(setting.default)

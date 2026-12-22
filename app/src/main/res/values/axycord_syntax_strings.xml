@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_code_syntax_highlighting">Syntax Highlighting</string>
+    <string name="feature_code_syntax_highlighting_description">Colour keywords, strings, numbers, comments and other syntax in tagged code blocks, similar to Discord on desktop. Supports C++, Java, Python and more.</string>
+</resources>
