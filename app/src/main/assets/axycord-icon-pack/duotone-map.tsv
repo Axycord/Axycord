@@ -64,6 +64,8 @@ ic_audit_webhook_grey_24dp	graph
 ic_audit_webhook_white_24dp	graph
 ic_authed_apps_24dp	shield-check
 ic_automod_24dp	robot
+ic_axycord_feature_flags_24dp	flag
+ic_axycord_plugins_24dp	puzzle-piece
 ic_axycord_quests	selection-all
 ic_axycord_shop	shopping-bag
 ic_backspace_grey_24dp	backspace
