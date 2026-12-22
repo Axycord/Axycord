@@ -79,8 +79,7 @@ internal object CodeSyntaxHighlighter {
             while (end < code.length && code[end].isWhitespace()) end++
             return end
         }
-        fun lineEnd(from: Int) = code.indexOf('
-', from).let { if (it < 0) code.length else it }
+        fun lineEnd(from: Int) = code.indexOf('\n', from).let { if (it < 0) code.length else it }
         fun closing(delimiter: String, from: Int): Int =
             code.indexOf(delimiter, from).let { if (it < 0) code.length else it + delimiter.length }
         fun quotedEnd(start: Int): Int {

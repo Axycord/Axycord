@@ -9,8 +9,7 @@ class CodeSyntaxHighlighterTest {
         CodeSyntaxHighlighter.tokenize(tag, text).map { text.substring(it.start, it.end) to it.kind }
 
     @Test fun cppAndJavaGetDesktopStyleRoles() {
-        val cpp = "#include <iostream>
-int main() { std::cout << \"Hello\"; return 42; } // end"
+        val cpp = "#include <iostream>\nint main() { std::cout << \"Hello\"; return 42; } // end"
         val c = tokens("C++", cpp)
         assertTrue(("#include <iostream>" to Kind.META) in c)
         assertTrue(("int" to Kind.TYPE) in c)
@@ -26,8 +25,7 @@ int main() { std::cout << \"Hello\"; return 42; } // end"
     }
 
     @Test fun commentsAndQuotedKeywordsRemainSingleTokens() {
-        val code = "def greet():
-    print(\"return # not a comment\") # return"
+        val code = "def greet():\n    print(\"return # not a comment\") # return"
         val actual = tokens("python", code)
         assertTrue(("def" to Kind.KEYWORD) in actual)
         assertTrue(("\"return # not a comment\"" to Kind.STRING) in actual)
@@ -53,10 +51,8 @@ int main() { std::cout << \"Hello\"; return 42; } // end"
     }
 
     @Test fun tokenOffsetsNeverLoseSourceTextOrOverlap() {
-        val code = "const greeting = \"\uD83D\uDE00\"; // emoji
-" +
-            "let value = 123e-5;
-".repeat(2_000)
+        val code = "const greeting = \"\uD83D\uDE00\"; // emoji\n" +
+            "let value = 123e-5;\n".repeat(2_000)
         val spans = CodeSyntaxHighlighter.tokenize("js", code)
         assertTrue(spans.isNotEmpty())
         assertTrue(spans.all { it.start >= 0 && it.end <= code.length && it.start < it.end })
