@@ -24,16 +24,16 @@ extensions. Built with Kotlin and Android Views, it is maintained by **Maarij**.
 
 ## Download
 
-**Current release:** [Axycord 6.0](https://github.com/Axycord/Axycord/releases/tag/v6.0)
-— released 22 December 2026. Requires **Android 6.0 or newer**.
+**Current release:** [Axycord 6.1](https://github.com/Axycord/Axycord/releases/tag/v6.1)
+— released 23 December 2026. Requires **Android 6.0 or newer**.
 
 | Build | Recommended for |
 | --- | --- |
-| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v6.0/app-universal-release.apk) | Any supported device; choose this if you are unsure |
-| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v6.0/app-arm64-v8a-release.apk) | Most current Android phones |
-| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v6.0/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
-| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v6.0/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
-| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v6.0/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
+| [Universal APK](https://github.com/Axycord/Axycord/releases/download/v6.1/app-universal-release.apk) | Any supported device; choose this if you are unsure |
+| [ARM64 APK](https://github.com/Axycord/Axycord/releases/download/v6.1/app-arm64-v8a-release.apk) | Most current Android phones |
+| [ARMv7 APK](https://github.com/Axycord/Axycord/releases/download/v6.1/app-armeabi-v7a-release.apk) | Devices running 32-bit ARM Android |
+| [x86-64 APK](https://github.com/Axycord/Axycord/releases/download/v6.1/app-x86_64-release.apk) | Devices and emulators running 64-bit x86 Android |
+| [x86 APK](https://github.com/Axycord/Axycord/releases/download/v6.1/app-x86-release.apk) | Devices and emulators running 32-bit x86 Android |
 
 Download an APK, open it on your device, and follow Android's installation
 prompt. To update, install over your existing Axycord installation and restart
@@ -44,8 +44,8 @@ Axycord checks GitHub for stable updates and provides manual checks through its
 **Updates** screen. You control downloads and installation; the updater checks
 APK integrity, package, version, and signing identity before installation.
 
-[Release notes](https://github.com/Axycord/Axycord/releases/tag/v6.0) ·
-[Checksums](https://github.com/Axycord/Axycord/releases/download/v6.0/SHA256SUMS.txt) ·
+[Release notes](https://github.com/Axycord/Axycord/releases/tag/v6.1) ·
+[Checksums](https://github.com/Axycord/Axycord/releases/download/v6.1/SHA256SUMS.txt) ·
 [Release history](https://github.com/Axycord/Axycord/releases)
 
 ## Features
@@ -55,18 +55,24 @@ APK integrity, package, version, and signing identity before installation.
 - **Voice and media.** Voice and video calls, screen sharing, and voice-message
   playback with an in-app mini player and background controls.
 - **Server management.** Modern settings for roles, members, moderation,
-  expressions, invites, and channel creation, plus AutoMod and app-wide command
-  permissions for installed apps.
+  expressions, invites, and channel creation, plus AutoMod, accurate ban counts
+  in the Bans header, and app-wide command permissions for installed apps.
 - **Favorites.** Keep channels, voice channels, threads, and conversations together
   in a synced Favorites section with categories, nicknames, and reordering.
 - **Media controls.** Optional tap-to-load Data Saving Mode, video duration
   badges, and expression grids that adapt to the available chat width.
-- **Personalization.** Custom themes, profile cosmetics, display styles, and
-  separate controls for chat and header status indicators. Choose Default,
-  Minimal, or Duotone interface icons on Android 11 or newer through
-  Feature Flags > Extra (Axycord Only).
-- **Typing indicators.** Customize emojis, animations and supported typing
-  phrases with live previews. Full Nitro is required to save account styles.
+- **Personalization.** Custom themes, profile cosmetics, native Nitro display
+  name fonts and effects, and separate controls for chat and header status
+  indicators. Choose Default, Minimal, Duotone, Solid, Rounded, or Glass
+  interface icons on Android 11 or newer through Feature Flags > Extra
+  (Axycord Only). Icon pack preferences are included in Cloud Backup.
+- **Typing indicators.** Select eligible server emojis individually, customize
+  animations and supported typing phrases, and see live previews. Full Nitro
+  is required to save account styles.
+- **Syntax highlighting.** Optional offline, theme-aware colouring for tagged
+  code blocks in C/C++, Java, Python, JavaScript, TypeScript, Kotlin, Rust,
+  and other supported languages. Enable Syntax Highlighting in Extra
+  (Axycord Only); the setting is included in Cloud Backup.
 - **LaTeX.** Optional offline mathematical rendering in chat, including fractions,
   integrals and matrices. Enable LaTeX Renderer in Extra (Axycord Only).
 - **Video quests and Orbs Shop.** Complete supported mobile video quests,
@@ -206,4 +212,4 @@ Axycord is independently maintained and is not affiliated with Discord Inc.
 
 ---
 
-<p align="center">Maintained by Maarij · README updated 22 December 2026</p>
+<p align="center">Maintained by Maarij · README updated 23 December 2026</p>

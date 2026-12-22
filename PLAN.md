@@ -8,6 +8,15 @@ contains the detailed development rules.
 
 ## Current baseline
 
+[Axycord v6.1](https://github.com/Axycord/Axycord/releases/tag/v6.1) adds
+Solid, Rounded and Glass icon packs, native optional syntax highlighting,
+and the server Bans header count. It also repairs manual typing indicator
+emoji selection and Nitro display name style hydration, rendering and cache
+persistence. The three new packs share 486 mapped UI resource names with
+Minimal and Duotone; Glass uses shared gradients to avoid resource duplication.
+The account presentation cache has a new version; authentication storage is
+unchanged. Full phone coverage remains to be checked.
+
 [Axycord v6.0](https://github.com/Axycord/Axycord/releases/tag/v6.0) adds
 optional native LaTeX, customizable typing indicators, Minimal and Duotone
 icon packs, a refreshed video-only Quests screen, and recycled Orbs Shop
@@ -38,30 +47,35 @@ complete backend, device or feature parity.
 
 ### Integrations and feature gaps
 
-- Optional Minimal icon pack: default-off Feature Flags > Extra (Axycord
-  Only), with an inline gear for Default/Minimal. Both the toggle and selection
-  use the native cloud-backup registry. The existing API 30+ theme resource
-  loader replaces 476 mapped vector resource names using bundled Lucide
-  0.468.0 geometry (license included); unmapped, multicolored, decorative,
-  brand, and status assets fall back to their original drawables. The feature
-  does not replace original files. The maintainer verified the replacement
-  icons on a OnePlus 8T; the selector now uses the Discord font and active
-  theme text color. Full device-wide icon coverage remains unverified.
-
-- Optional Duotone icon pack: add a third choice alongside Default and
-  Minimal. Reuse the existing 476 mapped drawable IDs with Phosphor 2.1.1
-  Duotone artwork (MIT license and mapping included). Distinct opacity layers
-  survive tinting; switching pack identity refreshes the overlay and cache.
-  Default remains the original icons. Cloud backup stores and validates all
-  three choices. All 26 focused tests passed; the signed test APK contains
-  476 Minimal and 476 Duotone vectors including video. Device visual
-  coverage remains unverified; maintainer approved committing the test build.
+- Optional icon packs: default-off Feature Flags > Extra (Axycord Only),
+  with an inline gear for Default, Minimal, Duotone, Solid, Rounded and Glass.
+  All five alternatives cover 486 mapped UI drawable names; Default retains
+  original art. Use the existing API 30+ theme resource loader and native
+  cloud-backup registry. Unmapped, multicolored, decorative, brand and status
+  assets keep their original drawables. Distinct settings, video and locked
+  channel icons are included; Glass has 55 shared gradients instead of 982
+  inline instances. Final resource linking and focused selector tests passed;
+  full device-wide icon coverage remains unverified.
+- Syntax Highlighting is default-off under Extra (Axycord Only) and uses
+  Cloud Backup. The offline tokenizer preserves source text and leaves
+  unfamiliar languages and ordinary code or LaTeX fallbacks intact. Recheck
+  appearance on custom themes and large messages on a phone.
+- Nitro display name styles preserve account and server font/effect/color through
+  partial updates, explicit clears and account-cache restoration. The shared
+  profile renderer gives the chosen font priority over the app's ordinary font;
+  compact user-name rows use the appropriate font-only rendering. Profile and
+  font tests passed; verify live account, guild and accessibility behavior.
+- Server Bans header resolves the unfiltered count from paginated responses
+  while visible; it displays a lower bound until the final page and updates
+  with ban/unban events. Verify very large guilds and live moderation changes.
 
 - Custom Typing Indicator uses the observed Discord account PATCH and TYPING_START
   event. Confirm save/reset, full Nitro eligibility, multi-typer fallback, emoji
   permissions, experimental words and account switching on a private test build.
   The editor includes live emoji previews, permitted server-emoji randomization,
-  and power-of-two CDN sizing independent of viewer guild membership. The
+  and power-of-two CDN sizing independent of viewer guild membership. Manual
+  selection now follows the same eligible emoji policy as Surprise Me, with
+  separate slot results instead of the reaction picker context. The
   maintainer approved the private build after feedback; 25 focused checks passed.
   Broader cross-account and permission combinations remain unverified.
 - Native LaTeX renders supported math in chat code spans offline. It defaults off
